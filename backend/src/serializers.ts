@@ -40,13 +40,17 @@ type Badges = Awaited<ReturnType<typeof sellerBadges>>;
 
 // A listing posted under a store shows the store and its badge; one posted as
 // the person shows them (blue tick if verified, crown if Premium).
-export function serializeListing<T extends { seller: User; storeId?: string | null }>(listing: T, ratings?: Map<string, SellerRating>, badges?: Badges) {
+// Moderation notes and the publish key are for the seller and staff only.
+const PRIVATE_LISTING_FIELDS = ["clientRequestId", "holdReason", "rejectReason", "reviewedAt"] as const;
+
+export function serializeListing<T extends { seller: User; storeId?: string | null }>(listing: T, ratings?: Map<string, SellerRating>, badges?: Badges, opts?: { owner?: boolean }) {
   const b = badges?.get(listing.seller.id);
   const asStore = !!b?.store && !!listing.storeId && listing.storeId === b.store.id;
   const badge = b?.premium ? "PREMIUM" : asStore ? "STORE" : b?.verified ? "VERIFIED" : null;
   const store = asStore && b?.store ? { name: b.store.name, slug: b.store.slug, logoUrl: b.store.logoUrl } : null;
   // View counts are the seller's own (Premium stats), never shown to others.
   const { views: _views, ...rest } = listing as T & { views?: number };
+  if (!opts?.owner) for (const k of PRIVATE_LISTING_FIELDS) delete (rest as Record<string, unknown>)[k];
   return {
     ...rest,
     seller: { ...publicUser(listing.seller), rating: ratings?.get(listing.seller.id) ?? { average: 0, count: 0 }, badge, store },
@@ -56,10 +60,10 @@ export function serializeListing<T extends { seller: User; storeId?: string | nu
 // Serialises a batch of listings with one query each for seller ratings and
 // badges (Verified / Store / Premium).
 // Also marks listings whose seller takes Alibe Pay (once it's launched).
-export async function serializeListings<T extends { seller: User }>(listings: T[]) {
+export async function serializeListings<T extends { seller: User }>(listings: T[], opts?: { owner?: boolean }) {
   const ids = listings.map((l) => l.seller.id);
   const [ratings, badges, alibePay] = await Promise.all([ratingsFor(ids), sellerBadges(ids), alibePayBadges(ids)]);
-  return listings.map((l) => ({ ...serializeListing(l, ratings, badges), alibePay: alibePay.has(l.seller.id) }));
+  return listings.map((l) => ({ ...serializeListing(l, ratings, badges, opts), alibePay: alibePay.has(l.seller.id) }));
 }
 
 export function serializeConversation<T extends { seller: User; buyer: User }>(c: T) {

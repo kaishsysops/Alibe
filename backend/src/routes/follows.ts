@@ -36,6 +36,8 @@ followsRouter.post("/", async (req, res) => {
   if (userId === sellerId) return res.status(400).json({ error: "You can't follow yourself." });
   const seller = await prisma.user.findUnique({ where: { id: sellerId }, select: { bannedAt: true } });
   if (!seller || seller.bannedAt) return res.status(404).json({ error: "This seller isn't on Alibe any more." });
+  const blocked = await prisma.block.findFirst({ where: { OR: [{ blockerId: userId, blockedId: sellerId }, { blockerId: sellerId, blockedId: userId }] } });
+  if (blocked) return res.status(403).json({ error: "You can't follow this seller." });
   await prisma.follow.upsert({ where: { followerId_sellerId: { followerId: userId, sellerId } }, update: {}, create: { followerId: userId, sellerId } });
   res.status(201).json({ following: true, followers: await prisma.follow.count({ where: { sellerId } }) });
 });

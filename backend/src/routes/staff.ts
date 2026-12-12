@@ -135,7 +135,7 @@ staffRouter.get("/posts", requireRole("POST_APPROVER"), async (_req, res) => {
     _count: { _all: true },
   });
   const byId = new Map(counts.map((c) => [c.sellerId, c._count._all]));
-  const items = await serializeListings(listings);
+  const items = await serializeListings(listings, { owner: true });
   res.json(items.map((l) => ({ ...l, sellerPublishedCount: byId.get(l.sellerId) ?? 0, sellerEmail: listings.find((x) => x.id === l.id)?.seller.email ?? null })));
 });
 

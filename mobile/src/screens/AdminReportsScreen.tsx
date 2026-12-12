@@ -123,8 +123,8 @@ function AdminReportsScreenInner() {
             </Tap>
           )}
           {canBan && (
-            <Tap style={[styles.action, { backgroundColor: colors.danger, borderColor: colors.danger }]} onPress={() => confirmBan(item)} scaleTo={0.95}>
-              <Text style={[styles.actionText, { color: "#fff" }]}>Ban</Text>
+            <Tap style={[styles.action, { borderColor: `${colors.danger}66` }]} onPress={() => confirmBan(item)} scaleTo={0.95}>
+              <Text style={[styles.actionText, { color: colors.danger }]}>Ban account</Text>
             </Tap>
           )}
         </View>

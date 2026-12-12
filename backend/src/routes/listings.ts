@@ -207,7 +207,7 @@ listingsRouter.get("/:id", async (req, res) => {
   if (req.userId !== listing.sellerId) prisma.listing.updateMany({ where: { id: listing.id }, data: { views: { increment: 1 } } }).catch(() => {});
   // Card payments (Premium sellers and stores): buyers see they can pay by card.
   const card = await sellerCardState(listing.sellerId);
-  res.json({ ...serializeListing(listing, ratings, badges), acceptsCard: card.accepts && (await buyerCanPayByCard(req.userId)) });
+  res.json({ ...serializeListing(listing, ratings, badges, { owner: req.userId === listing.sellerId }), acceptsCard: card.accepts && (await buyerCanPayByCard(req.userId)) });
 });
 
 // Premium: move a live listing back to the top of "newest", once a day per item.
@@ -298,7 +298,7 @@ listingsRouter.post("/", async (req, res) => {
   // returns the listing that was already created instead of a duplicate.
   if (clientRequestId) {
     const existing = await prisma.listing.findUnique({ where: { clientRequestId }, include: listingInclude });
-    if (existing) return res.status(200).json(serializeListing(existing));
+    if (existing) return res.status(200).json(serializeListing(existing, undefined, undefined, { owner: true }));
   }
   const block = await listingBlock(parsed.data.sellerId);
   if (block) return res.status(block.status).json({ error: block.error, code: block.code });
@@ -324,11 +324,11 @@ listingsRouter.post("/", async (req, res) => {
     const listing = await prisma.listing.create({ data: { ...fields, attributes, storeId, status: holdReason ? "PENDING" : "ACTIVE", holdReason }, include: listingInclude });
     checkListingPhotosLater(listing.id);
     if (listing.status === "ACTIVE") void notifyFollowers(listing).catch((e) => console.error("[follow] notify", e));
-    res.status(201).json((await serializeListings([listing]))[0]);
+    res.status(201).json((await serializeListings([listing], { owner: true }))[0]);
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002" && clientRequestId) {
       const existing = await prisma.listing.findUniqueOrThrow({ where: { clientRequestId }, include: listingInclude });
-      return res.status(200).json(serializeListing(existing));
+      return res.status(200).json(serializeListing(existing, undefined, undefined, { owner: true }));
     }
     throw e;
   }
@@ -345,7 +345,7 @@ listingsRouter.get("/mine/:sellerId", async (req, res) => {
     prisma.listing.findMany({ where: { sellerId: req.params.sellerId, status: parsed.data.status ?? undefined }, include: listingInclude, orderBy: { createdAt: "desc" } }),
     standing(req.params.sellerId),
   ]);
-  const items = await serializeListings(listings);
+  const items = await serializeListings(listings, { owner: true });
   // Premium: views and saves on each item (others see them locked).
   if (!st?.premium) return res.json(items.map((l) => ({ ...l, stats: null })));
   const saves = await prisma.favorite.groupBy({ by: ["listingId"], where: { listingId: { in: listings.map((l) => l.id) } }, _count: { _all: true } });
@@ -434,7 +434,7 @@ listingsRouter.patch("/:id", async (req, res) => {
     const savers = await prisma.favorite.findMany({ where: { listingId: listing.id }, select: { userId: true } });
     for (const { userId } of savers) notifyUser(userId, "Back in stock", `${listing.title} is available again.`, { type: "listing", listingId: listing.id });
   }
-  res.json((await serializeListings([listing]))[0]);
+  res.json((await serializeListings([listing], { owner: true }))[0]);
 });
 
 listingsRouter.delete("/:id", async (req, res) => {
