@@ -33,6 +33,12 @@ const app = express();
 // Behind nginx (TRUST_PROXY=1) the visitor's IP comes from X-Forwarded-For.
 if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
 app.disable("x-powered-by");
+// Browsers use the type we send and never guess it (the web nginx in front
+// adds the other security headers, see mobile/nginx-headers.conf).
+app.use((_req, res, next) => {
+  res.set("X-Content-Type-Options", "nosniff");
+  next();
+});
 // CORS_ORIGINS (or WEB_ORIGIN, the app's own web address) limits which websites
 // may call the API from a browser. Native apps send no Origin and aren't affected.
 const allowedOrigins = (process.env.CORS_ORIGINS || process.env.WEB_ORIGIN)?.split(",").map((o) => o.trim()).filter(Boolean);
@@ -111,7 +117,13 @@ app.post("/payments/bml/webhook", (req, res) => {
 app.use("/share", shareRouter);
 // The logo in emails (email apps need a plain PNG at a public address).
 app.use("/brand", express.static(path.resolve("assets"), { maxAge: "30d" }));
-app.use("/uploads", uploadsRouter, express.static(UPLOAD_DIR, { maxAge: "30d", immutable: true }));
+// Uploaded files can never run as a page: no scripts, no loading anything,
+// sandboxed (on top of nosniff), whatever someone managed to upload.
+const uploadHeaders: express.RequestHandler = (_req, res, next) => {
+  res.set("Content-Security-Policy", "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox");
+  next();
+};
+app.use("/uploads", uploadHeaders, uploadsRouter, express.static(UPLOAD_DIR, { maxAge: "30d", immutable: true }));
 
 app.use((_req, res) => res.status(404).json({ error: "We couldn't find what you were looking for." }));
 

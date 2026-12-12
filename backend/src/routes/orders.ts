@@ -189,11 +189,14 @@ ordersRouter.post("/:id/confirm", async (req, res) => {
     return res.status(409).json({ error: order.status === "AWAITING_DISPATCH" ? "Mark the item as sent or ready for pickup first." : "This order can't be confirmed any more." });
   }
   // Brute-force guard: 10,000 possible codes, so lock after a few misses.
-  if (order.codeAttempts >= MAX_CODE_ATTEMPTS) {
+  // Each try spends an attempt before the comparison (one atomic update), so
+  // guesses sent in parallel can't get more than MAX_CODE_ATTEMPTS between them.
+  const spent = await prisma.order.updateMany({ where: { id: order.id, codeAttempts: { lt: MAX_CODE_ATTEMPTS } }, data: { codeAttempts: { increment: 1 } } });
+  if (!spent.count) {
     return res.status(423).json({ error: "Too many wrong codes. Ask the buyer to create a new code in their order." });
   }
   if (code !== order.handoverCode) {
-    const updated = await prisma.order.update({ where: { id: order.id }, data: { codeAttempts: { increment: 1 } } });
+    const updated = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, select: { codeAttempts: true } });
     const left = MAX_CODE_ATTEMPTS - updated.codeAttempts;
     return res.status(400).json({
       error: left > 0 ? `That code doesn't match. ${left} attempt${left === 1 ? "" : "s"} left.` : "That code doesn't match, and the code is now locked. Ask the buyer to create a new one.",

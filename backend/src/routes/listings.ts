@@ -253,7 +253,13 @@ const createListingSchema = z.object({
   categoryId: z.string(),
   islandId: z.string(),
   sellerId: z.string(),
-  images: z.array(z.string()).default([]),
+  // Only files uploaded to this server (never outside links, which would skip
+  // the photo checks and could track viewers). 12 is the most any plan allows.
+  // Listings made from the iBay catalogue (routes/ibay.ts) keep iBay's photos.
+  images: z
+    .array(z.string().regex(/^(\/uploads\/[\w-]+\.(jpg|jpeg|png|webp|heic|gif|mp4|mov|webm)|https:\/\/img\d\.ibay\.com\.mv\/[^\s"'<>]{1,300})$/i, "Photos must be uploaded to Alibe."))
+    .max(12)
+    .default([]),
   deliveryOptions: deliveryField.default(["PICKUP"]),
   deliveryNote: z.string().trim().max(200).nullable().optional(),
   clientRequestId: z.string().max(64).optional(),
