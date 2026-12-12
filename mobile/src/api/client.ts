@@ -254,6 +254,9 @@ export type Listing = {
   createdAt: string;
   // Set after a real price drop: shown as "was MVR X".
   previousPrice?: number | null;
+  // Stock: left to sell, and delivered so far.
+  quantity?: number;
+  soldCount?: number;
   hiddenAt?: string | null;
   // Set on items from iBay mixed into a feed. These open the iBay item page.
   ibayItemId?: string;
@@ -354,6 +357,8 @@ export type Order = {
   sellerReceivedAt?: string | null;
   // Bank transfer: the seller's account (only shown to the buyer).
   sellerBank?: { bankName: string; accountName: string; accountNumber: string } | null;
+  // How many of the item (amount is the total).
+  quantity?: number;
   id: string;
   listingId: string;
   conversationId: string;
@@ -693,6 +698,7 @@ export type ListingInput = {
   title: string;
   description: string;
   price: number;
+  quantity?: number;
   condition: Listing["condition"];
   categoryId: string;
   islandId: string;
@@ -826,8 +832,8 @@ export const api = {
 
   orders: (userId: string, role?: "BUYING" | "SELLING") => request<Order[]>(`/orders/mine/${userId}${role ? `?role=${role}` : ""}`),
   order: (id: string, userId: string) => request<Order>(`/orders/${id}?userId=${userId}`),
-  sellToBuyer: (conversationId: string, sellerId: string, amount?: number) =>
-    request<Order>(`/orders`, { method: "POST", body: JSON.stringify({ conversationId, sellerId, amount }) }),
+  sellToBuyer: (conversationId: string, sellerId: string, amount?: number, quantity?: number) =>
+    request<Order>(`/orders`, { method: "POST", body: JSON.stringify({ conversationId, sellerId, amount, quantity }) }),
   orderDispute: (id: string) => request<DisputeInfo>(`/orders/${id}/dispute`),
   addDisputeEvidence: (id: string, userId: string, text: string, photoUrl?: string) =>
     request<{ ok: true }>(`/orders/${id}/evidence`, { method: "POST", body: JSON.stringify({ userId, text, photoUrl }) }),

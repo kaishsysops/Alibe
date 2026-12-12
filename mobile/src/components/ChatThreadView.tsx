@@ -16,6 +16,8 @@ import { ContactIconButtons } from "./ContactButtons";
 import { Skeleton, SkeletonGroup } from "./Skeleton";
 import { OfferSheet, ReviewSheet } from "./TrustSheets";
 import MediaViewer from "./MediaViewer";
+import { Sheet } from "./Sheet";
+import QuantityStepper from "./QuantityStepper";
 import EmptyState from "./EmptyState";
 import { useToast } from "./Toast";
 import Tap from "./Tap";
@@ -238,10 +240,14 @@ export default function ChatThreadView({
   };
 
   // Seller sells straight to this buyer at the asking price (no offer needed).
+  // With several in stock, they pick how many in a sheet first.
+  const [sellSheet, setSellSheet] = useState(false);
+  const [sellCount, setSellCount] = useState(1);
   const [sell] = useSingleFlight(async () => {
     if (!user || !conversation) return;
+    setSellSheet(false);
     try {
-      const created = await api.sellToBuyer(conversation.id, user.id);
+      const created = await api.sellToBuyer(conversation.id, user.id, undefined, sellCount);
       navigation.navigate("OrderDetail", { id: created.id });
     } catch (e) {
       toast.error(errorMessage(e, "Couldn't start the sale. Please try again."));
@@ -251,6 +257,10 @@ export default function ChatThreadView({
   });
   const confirmSell = () => {
     if (!conversation) return;
+    if ((conversation.listing.quantity ?? 1) > 1) {
+      setSellCount(1);
+      return setSellSheet(true);
+    }
     const buyerName = conversation.buyer.name;
     showAlert({
       title: `Sell to ${buyerName}?`,
@@ -609,6 +619,16 @@ export default function ChatThreadView({
         </View>
       )}
 
+      <Sheet visible={sellSheet} onClose={() => setSellSheet(false)} title={`Sell to ${other?.name ?? "this buyer"}`}>
+        <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.md, gap: spacing.md }}>
+          <Text style={styles.sellSheetText}>How many is {other?.name ?? "the buyer"} getting? You have {listing.quantity ?? 1}.</Text>
+          <QuantityStepper value={sellCount} onChange={setSellCount} max={listing.quantity ?? 1} label="How many to sell" />
+          <Text style={styles.sellSheetTotal}>Total MVR {(listing.price * sellCount).toLocaleString("en-US")}</Text>
+          <Tap style={styles.sellSheetBtn} onPress={sell} scaleTo={0.98}>
+            <Text style={styles.sellSheetBtnText}>Sell {sellCount}</Text>
+          </Tap>
+        </View>
+      </Sheet>
       <OfferSheet visible={offerSheet} onClose={() => setOfferSheet(false)} listingPrice={listing.price} title={isBuyer ? "Make an offer" : "Send a price"} onSubmit={sendOffer} />
       {other && <ReviewSheet visible={reviewSheet} onClose={() => setReviewSheet(false)} listingId={listing.id} sellerName={other.name} />}
       <MediaViewer uri={viewer?.uri ?? null} type={viewer?.type ?? "IMAGE"} onClose={() => setViewer(null)} />
@@ -617,6 +637,10 @@ export default function ChatThreadView({
 }
 
 const useStyles = makeStyles((colors) => ({
+  sellSheetText: { fontSize: fontSize.base, color: colors.text, lineHeight: fontSize.base * 1.45 },
+  sellSheetTotal: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
+  sellSheetBtn: { height: 52, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  sellSheetBtnText: { color: "#fff", fontSize: fontSize.base, fontWeight: fontWeight.bold },
   payTip: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, marginHorizontal: spacing.md, marginTop: spacing.sm, padding: spacing.sm + 4, borderRadius: radius.md, backgroundColor: `${colors.gold}1F` },
   payTipText: { flex: 1, fontSize: fontSize.sm, lineHeight: 19, color: colors.text },
   listingBanner: {

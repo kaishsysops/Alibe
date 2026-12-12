@@ -154,6 +154,10 @@ model Listing {
   title         String
   description   String
   price         Int
+  // Stock: how many are left to sell (an order takes from it, a cancelled
+  // order puts it back) and how many have been delivered.
+  quantity      Int            @default(1)
+  soldCount     Int            @default(0)
   condition     Condition      @default(GOOD)
   status        ListingStatus  @default(ACTIVE)
   images        String[]
@@ -324,6 +328,8 @@ model Order {
   // Card payments for this order (Premium sellers and stores), held by Alibe until delivery.
   cardPayments   CardPayment[]
   amount         Int
+  // How many of the item (amount is the total).
+  quantity       Int            @default(1)
   status         OrderStatus    @default(AWAITING_DISPATCH)
   deliveryMethod DeliveryOption?
   // Ferry shipments must name the boat so the buyer knows what to meet.

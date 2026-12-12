@@ -333,6 +333,19 @@ export default function ProductDetailScreen() {
         <View style={[styles.tag, { backgroundColor: `${conditionColors[listing.condition]}18`, borderColor: "transparent" }]}>
           <Text style={[styles.tagText, { color: conditionColors[listing.condition] }]}>{conditionLabel(listing.condition)}</Text>
         </View>
+        {/* Stock: only worth saying when there's more than one, or it's nearly gone after selling some. */}
+        {available && (listing.quantity ?? 1) > 1 && (
+          <View style={[styles.tag, (listing.quantity ?? 0) <= 3 && { backgroundColor: `${colors.danger}12`, borderColor: "transparent" }]}>
+            <Text style={[styles.tagText, (listing.quantity ?? 0) <= 3 && { color: colors.danger }]}>
+              {(listing.quantity ?? 0) <= 3 ? `Only ${listing.quantity} left` : `${listing.quantity} available`}
+            </Text>
+          </View>
+        )}
+        {(listing.soldCount ?? 0) > 0 && (
+          <View style={styles.tag}>
+            <Text style={styles.tagText}>{listing.soldCount} sold</Text>
+          </View>
+        )}
         <View style={styles.metaItem}>
           <MapPin size={14} color={colors.textMuted} />
           <Text style={styles.metaText} numberOfLines={1}>

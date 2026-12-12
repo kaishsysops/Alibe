@@ -4,7 +4,7 @@ import { prisma } from "../db.js";
 import { safeRouter, sendValidationError } from "../http.js";
 import { listingInclude, serializeConversation, serializeListing } from "../serializers.js";
 import { notifyUser } from "../push.js";
-import { createOrder } from "./orders.js";
+import { createOrder, StockError } from "./orders.js";
 import { scanMessage } from "../safety.js";
 import { chatLimitReached } from "../moderation.js";
 
@@ -251,7 +251,7 @@ conversationsRouter.post("/offers/:offerId/respond", async (req, res) => {
   // Validation gate: only a pending offer can change. A repeated tap (or a
   // stale screen) gets the current state back instead of a second action.
   const result = await prisma.$transaction(async (tx) => {
-    // An item can only be sold once: if it's already reserved for someone
+    // An item can only be sold as many times as there are in stock: if it's already reserved for someone
     // else, this offer can't be accepted.
     // (A repeat tap on an already-accepted offer skips this and falls through
     // to the "nothing changed" path below.)
@@ -275,7 +275,7 @@ conversationsRouter.post("/offers/:offerId/respond", async (req, res) => {
     if (action !== "ACCEPT") return { orderId: "", closed: [] as Array<{ conversationId: string; buyerId: string; sellerId: string; amount: number }> };
 
     // Accepting turns the offer into an order the seller must deliver.
-    const { order } = await createOrder(tx, {
+    const { order, left } = await createOrder(tx, {
       listingId: offer.listingId,
       conversationId: conversation.id,
       buyerId: conversation.buyerId,
@@ -283,8 +283,9 @@ conversationsRouter.post("/offers/:offerId/respond", async (req, res) => {
       amount: offer.amount,
       offerId: offer.id,
     });
-    // Every other open offer on this item is closed, and those buyers are told.
-    const others = await tx.offer.findMany({
+    // Sold out: every other open offer on this item is closed, and those
+    // buyers are told. (With stock left, other offers stay open.)
+    const others = left !== 0 ? [] : await tx.offer.findMany({
       where: { listingId: offer.listingId, status: "PENDING", id: { not: offer.id } },
       include: { conversation: true },
     });
@@ -298,6 +299,9 @@ conversationsRouter.post("/offers/:offerId/respond", async (req, res) => {
       }
     }
     return { orderId: order.id, closed: others.map((o) => ({ conversationId: o.conversationId, buyerId: o.conversation.buyerId, sellerId: o.conversation.sellerId, amount: o.amount })) };
+  }).catch((e) => {
+    if (e instanceof StockError) return "UNAVAILABLE" as const;
+    throw e;
   });
   if (result === "UNAVAILABLE") {
     return res.status(409).json({ error: "This item is already reserved for another buyer, so this offer can't be accepted." });

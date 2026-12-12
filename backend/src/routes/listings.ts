@@ -249,6 +249,8 @@ const createListingSchema = z.object({
   title: z.string().trim().min(3).max(80),
   description: z.string().trim().min(1).max(2000),
   price: z.number().int().nonnegative(),
+  // How many the seller has (an order takes from it).
+  quantity: z.number().int().min(1).max(999).optional(),
   condition: z.enum(["NEW", "LIKE_NEW", "GOOD", "FAIR"]),
   categoryId: z.string(),
   islandId: z.string(),
@@ -356,6 +358,8 @@ const updateListingSchema = createListingSchema
   .extend({
     sellerId: z.string(),
     status: z.enum(["ACTIVE", "RESERVED", "SOLD", "DRAFT"]).optional(),
+    // 0 = out of stock (on edit).
+    quantity: z.number().int().min(0).max(999).optional(),
   });
 
 listingsRouter.patch("/:id", async (req, res) => {
@@ -404,6 +408,14 @@ listingsRouter.patch("/:id", async (req, res) => {
     const storeId = asStore ? await approvedStoreId(existing.sellerId) : null;
     if (asStore && !storeId) return res.status(400).json({ error: "Your store isn't approved yet, so this stays under your name." });
     storeMove = { storeId };
+  }
+  // Stock and status stay in step: restocking a sold-out item puts it back
+  // on sale, marking it sold empties the stock, relisting needs at least one.
+  if (data.status === "SOLD") data.quantity = 0;
+  else if (data.status === "ACTIVE" && (data.quantity ?? existing.quantity) === 0) data.quantity = 1;
+  else if (data.status === undefined && data.quantity !== undefined) {
+    if (data.quantity > 0 && (existing.status === "SOLD" || existing.status === "RESERVED")) data.status = "ACTIVE";
+    if (data.quantity === 0 && existing.status === "ACTIVE") data.status = "SOLD";
   }
   const listing = await prisma.listing.update({ where: { id: req.params.id }, data: { ...data, ...fields, attributes, ...review, ...storeMove }, include: listingInclude });
   if (alert && listing.status === "ACTIVE" && !listing.hiddenAt) {

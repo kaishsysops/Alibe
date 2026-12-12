@@ -1,3 +1,4 @@
+import QuantityStepper from "../components/QuantityStepper";
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, TextInput, ScrollView, ActivityIndicator, Image, KeyboardAvoidingView, Platform } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -41,6 +42,9 @@ type Form = {
   images: string[];
   title: string;
   price: string;
+  // Left to sell; only sent when changed (0 = sold out).
+  quantity: number;
+  startQuantity: number;
   description: string;
   condition: Listing["condition"];
   categoryId: string;
@@ -51,7 +55,7 @@ type Form = {
   asStore?: boolean;
 };
 
-const EMPTY: Form = { loaded: false, images: [], title: "", price: "", description: "", condition: "GOOD", categoryId: "", islandId: "", deliveryOptions: ["PICKUP"], deliveryNote: "" };
+const EMPTY: Form = { loaded: false, images: [], title: "", price: "", quantity: 1, startQuantity: 1, description: "", condition: "GOOD", categoryId: "", islandId: "", deliveryOptions: ["PICKUP"], deliveryNote: "" };
 
 export default function EditListingScreen() {
   const styles = useStyles();
@@ -89,6 +93,8 @@ export default function EditListingScreen() {
           images: l.images,
           title: l.title,
           price: String(l.price),
+          quantity: l.quantity ?? 1,
+          startQuantity: l.quantity ?? 1,
           description: l.description,
           condition: l.condition,
           categoryId: l.category.id,
@@ -129,6 +135,7 @@ export default function EditListingScreen() {
       await api.updateListing(id, user.id, {
         title: form.title.trim(),
         price: Number(form.price),
+        ...(form.quantity !== form.startQuantity ? { quantity: form.quantity } : {}),
         description: form.description.trim() || "No description provided.",
         condition: form.condition,
         categoryId: form.categoryId,
@@ -235,6 +242,11 @@ export default function EditListingScreen() {
             <TextInput style={styles.input} value={form.title} onChangeText={(t) => set({ title: t })} maxLength={80} placeholderTextColor={colors.textMuted} />
             <Text style={styles.label}>Price (MVR)</Text>
             <TextInput style={styles.input} value={form.price} onChangeText={(t) => set({ price: t.replace(/\D/g, "") })} keyboardType="number-pad" maxLength={9} placeholderTextColor={colors.textMuted} />
+            <Text style={styles.label}>In stock</Text>
+            <QuantityStepper value={form.quantity} onChange={(n) => set({ quantity: n })} min={0} label="How many are left" />
+            <Text style={styles.hint}>
+              {form.quantity === 0 ? "Sold out. Add stock to put it back on sale." : form.startQuantity === 0 && form.quantity > 0 ? "Saving puts it back on sale." : "How many you still have to sell."}
+            </Text>
             <Text style={styles.label}>Description</Text>
             <TextInput style={[styles.input, styles.textArea]} value={form.description} onChangeText={(t) => set({ description: t })} multiline maxLength={2000} placeholderTextColor={colors.textMuted} />
           </View>
@@ -297,6 +309,7 @@ const useStyles = makeStyles((colors) => ({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...cardShadow },
   sectionTitle: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text },
   helper: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2, marginBottom: spacing.sm },
+  hint: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 6 },
   label: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text, marginBottom: 6, marginTop: spacing.sm },
   input: { height: controlHeight.input, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, fontSize: fontSize.md, color: colors.text, backgroundColor: colors.background, outlineStyle: "none" as any },
   textArea: { height: 120, paddingTop: spacing.sm + 2, textAlignVertical: "top" },

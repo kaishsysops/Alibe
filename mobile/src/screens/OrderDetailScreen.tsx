@@ -176,7 +176,10 @@ export default function OrderDetailScreen() {
           <Text style={styles.itemTitle} numberOfLines={2}>
             {order.listing.title}
           </Text>
-          <Text style={styles.itemPrice}>{formatMvr(order.amount)}</Text>
+          <Text style={styles.itemPrice}>
+            {formatMvr(order.amount)}
+            {(order.quantity ?? 1) > 1 && <Text style={styles.itemQty}>{`  for ${order.quantity}`}</Text>}
+          </Text>
           <Text style={styles.itemMeta} numberOfLines={1}>
             {isSeller ? `Sold to ${order.buyer.name}` : `From ${order.seller.name}`}
           </Text>
@@ -1160,6 +1163,7 @@ const useStyles = makeStyles((colors) => ({
   itemCard: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow },
   itemThumb: { width: 72, height: 72, borderRadius: radius.md, backgroundColor: colors.skeleton },
   itemTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
+  itemQty: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted },
   itemPrice: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.price, marginTop: 2 },
   itemMeta: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 },
 

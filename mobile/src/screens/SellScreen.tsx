@@ -1,3 +1,4 @@
+import QuantityStepper from "../components/QuantityStepper";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, TextInput, Image, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, BackHandler } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -51,6 +52,8 @@ type Draft = {
   title: string;
   description: string;
   price: string;
+  // How many the seller has.
+  quantity?: number;
   condition: Listing["condition"];
   categoryId?: string;
   // Answers to the category's questions (brand, storage, year...).
@@ -70,6 +73,7 @@ const emptyDraft = (): Draft => ({
   title: "",
   description: "",
   price: "",
+  quantity: 1,
   condition: "GOOD",
   deliveryOptions: ["PICKUP"],
   deliveryNote: "",
@@ -223,6 +227,7 @@ function SellForm() {
         title: title.trim(),
         description: description.trim() || "No description provided.",
         price: Number(price),
+        quantity: draft.quantity ?? 1,
         condition,
         categoryId,
         attributes,
@@ -333,6 +338,9 @@ function SellForm() {
           <TextInput style={styles.priceInput} value={price} onChangeText={(t) => update({ price: t.replace(/\D/g, "") })} keyboardType="number-pad" placeholder="0" placeholderTextColor={colors.textMuted} maxLength={9} />
         </View>
         {hintText && <Text style={styles.helper}>{hintText}</Text>}
+        <Text style={styles.fieldLabel}>How many do you have?</Text>
+        <QuantityStepper value={draft.quantity ?? 1} onChange={(n) => update({ quantity: n })} label="How many do you have" />
+        {(draft.quantity ?? 1) > 1 && <Text style={styles.helper}>Buyers can order until all {draft.quantity} are gone. The price is for one.</Text>}
         <Text style={styles.fieldLabel}>Description</Text>
         <TextInput
           style={[styles.input, styles.textArea]}

@@ -17,18 +17,45 @@ const newHandoverCode = () => String(crypto.randomInt(1000, 10000));
 
 type Tx = Prisma.TransactionClient;
 
-// Creates the order for a sale and reserves the listing. Used when a seller
-// accepts an offer and when they sell directly to a buyer from a chat. One
-// live order per listing: a second attempt is rejected.
+// Not enough left to sell (createOrder).
+export class StockError extends Error {}
+
+const LIVE_ORDER = ["AWAITING_DISPATCH", "DISPATCHED"] as const;
+
+// Creates the order for a sale and takes it from the listing's stock. Used
+// when a seller accepts an offer and when they sell directly to a buyer from
+// a chat. One live order per chat; the listing is reserved once nothing is
+// left. The listing row is locked so two sales can't take the last one.
 export async function createOrder(
   tx: Tx,
-  input: { listingId: string; conversationId: string; buyerId: string; sellerId: string; amount: number; offerId?: string }
+  input: { listingId: string; conversationId: string; buyerId: string; sellerId: string; amount: number; offerId?: string; quantity?: number }
 ) {
-  const live = await tx.order.findFirst({ where: { listingId: input.listingId, status: { in: ["AWAITING_DISPATCH", "DISPATCHED", "DELIVERED"] } } });
-  if (live) return { order: live, created: false };
-  const order = await tx.order.create({ data: { ...input, handoverCode: newHandoverCode() } });
-  await tx.listing.update({ where: { id: input.listingId }, data: { status: "RESERVED" } });
-  return { order, created: true };
+  const quantity = Math.max(1, input.quantity ?? 1);
+  const mine = await tx.order.findFirst({ where: { listingId: input.listingId, conversationId: input.conversationId, status: { in: [...LIVE_ORDER] } } });
+  if (mine) return { order: mine, created: false, left: -1 };
+  await tx.$queryRaw`SELECT id FROM "Listing" WHERE id = ${input.listingId} FOR UPDATE`;
+  const listing = await tx.listing.findUniqueOrThrow({ where: { id: input.listingId }, select: { quantity: true, status: true } });
+  if (listing.status !== "ACTIVE" || listing.quantity < quantity) {
+    throw new StockError(listing.status === "ACTIVE" && listing.quantity > 0 ? `Only ${listing.quantity} left.` : "This item is already reserved or sold.");
+  }
+  const left = listing.quantity - quantity;
+  const order = await tx.order.create({ data: { ...input, quantity, handoverCode: newHandoverCode() } });
+  await tx.listing.update({ where: { id: input.listingId }, data: { quantity: left, ...(left === 0 ? { status: "RESERVED" } : {}) } });
+  return { order, created: true, left };
+}
+
+// After a delivery: count the sale; the listing is sold out once nothing is
+// left and no other order is still on its way.
+export async function afterDelivery(tx: Tx, order: { listingId: string; quantity: number }) {
+  const l = await tx.listing.update({ where: { id: order.listingId }, data: { soldCount: { increment: order.quantity } }, select: { quantity: true } });
+  const live = await tx.order.count({ where: { listingId: order.listingId, status: { in: [...LIVE_ORDER] } } });
+  if (l.quantity === 0 && live === 0) await tx.listing.update({ where: { id: order.listingId }, data: { status: "SOLD" } });
+}
+
+// A cancelled order puts its stock back, and a reserved listing is for sale again.
+export async function restock(tx: Tx, order: { listingId: string; quantity: number }) {
+  const l = await tx.listing.update({ where: { id: order.listingId }, data: { quantity: { increment: order.quantity } }, select: { status: true } });
+  if (l.status === "RESERVED") await tx.listing.update({ where: { id: order.listingId }, data: { status: "ACTIVE" } });
 }
 
 const orderInclude = { listing: { include: listingInclude }, buyer: true, seller: true, cardPayments: { orderBy: { createdAt: "desc" } } } as const;
@@ -88,7 +115,7 @@ ordersRouter.get("/:id", async (req, res) => {
 
 // Seller sells directly to the buyer in a chat (no offer), at the asking
 // price unless they enter another amount.
-const directSchema = z.object({ conversationId: z.string(), sellerId: z.string(), amount: z.number().int().nonnegative().optional() });
+const directSchema = z.object({ conversationId: z.string(), sellerId: z.string(), amount: z.number().int().nonnegative().optional(), quantity: z.number().int().min(1).max(999).optional() });
 
 ordersRouter.post("/", async (req, res) => {
   const parsed = directSchema.safeParse(req.body);
@@ -102,12 +129,19 @@ ordersRouter.post("/", async (req, res) => {
     if (existing) return res.status(200).json(await serializeOrder(existing, parsed.data.sellerId));
     return res.status(409).json({ error: "This item is already reserved or sold." });
   }
-  const amount = parsed.data.amount ?? conversation.listing.price;
-  const { order } = await prisma.$transaction(async (tx) => {
-    const result = await createOrder(tx, { listingId: conversation.listingId, conversationId: conversation.id, buyerId: conversation.buyerId, sellerId: conversation.sellerId, amount });
-    if (result.created) await systemMessage(tx, result.order, conversation.sellerId, `Sold to you for ${formatMvr(amount)}. The seller will arrange delivery.`);
-    return result;
-  });
+  const quantity = parsed.data.quantity ?? 1;
+  const amount = parsed.data.amount ?? conversation.listing.price * quantity;
+  let order: Order;
+  try {
+    ({ order } = await prisma.$transaction(async (tx) => {
+      const result = await createOrder(tx, { listingId: conversation.listingId, conversationId: conversation.id, buyerId: conversation.buyerId, sellerId: conversation.sellerId, amount, quantity });
+      if (result.created) await systemMessage(tx, result.order, conversation.sellerId, `Sold to you${quantity > 1 ? ` (${quantity} of them)` : ""} for ${formatMvr(amount)}. The seller will arrange delivery.`);
+      return result;
+    }));
+  } catch (e) {
+    if (e instanceof StockError) return res.status(409).json({ error: e.message });
+    throw e;
+  }
   notifyUser(order.buyerId, "Your order is confirmed", `${conversation.listing.title} for ${formatMvr(amount)}`, { type: "order", orderId: order.id, conversationId: order.conversationId });
   const full = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
   res.status(201).json(await serializeOrder(full, parsed.data.sellerId));
@@ -214,7 +248,7 @@ ordersRouter.post("/:id/confirm", async (req, res) => {
       data: { status: "DELIVERED", deliveredAt: new Date(), verifiedBy: "HANDOVER_CODE" },
     });
     if (!changed.count) return false;
-    await tx.listing.update({ where: { id: order.listingId }, data: { status: "SOLD" } });
+    await afterDelivery(tx, order);
     await cardOnDelivered(tx, order.id);
     await systemMessage(tx, order, userId, "Delivered and verified with the buyer's handover code.");
     return true;
@@ -286,7 +320,7 @@ ordersRouter.post("/:id/cancel", async (req, res) => {
   const changed = await prisma.$transaction(async (tx) => {
     const c = await tx.order.updateMany({ where: { id: order.id, status: "AWAITING_DISPATCH" }, data: { status: "CANCELLED" } });
     if (!c.count) return false;
-    await tx.listing.update({ where: { id: order.listingId }, data: { status: "ACTIVE" } });
+    await restock(tx, order);
     const refund = await cardOnCancelled(tx, order.id, "The seller cancelled the order.");
     await systemMessage(tx, order, order.sellerId, `Cancelled this order. The item is available again.${refund ? " Alibe will refund the buyer's card payment." : ""}`);
     return refund ? "REFUND" : true;
@@ -440,7 +474,10 @@ ordersRouter.post("/:id/resolve", async (req, res) => {
     });
     if (!c.count) return false;
     let refund = false;
-    if (outcome === "DELIVERED") await cardOnDelivered(tx, order.id);
+    if (outcome === "DELIVERED") {
+      await afterDelivery(tx, order);
+      await cardOnDelivered(tx, order.id);
+    }
     else refund = await cardOnCancelled(tx, order.id, "Staff settled the dispute for the buyer.");
     const text =
       outcome === "DELIVERED"

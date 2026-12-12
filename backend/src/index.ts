@@ -26,6 +26,7 @@ import { alibePayPublic } from "./alibePay.js";
 import { shareRouter } from "./routes/share.js";
 import { sellersRouter, storesRouter } from "./routes/sellers.js";
 import { bmlWebhook } from "./routes/purchases.js";
+import { bmlWebhookSigned } from "./bml.js";
 import { promotionsNow } from "./promotions.js";
 import { staffRouter } from "./routes/staff.js";
 import { ipCeiling, accountLimits } from "./rateLimit.js";
@@ -114,6 +115,9 @@ app.get("/site/now", async (_req, res, next) => {
 });
 
 app.post("/payments/bml/webhook", (req, res) => {
+  const signed = bmlWebhookSigned({ nonce: req.get("x-signature-nonce"), timestamp: req.get("x-signature-timestamp"), signature: req.get("x-signature") });
+  // Unsigned calls are still only a hint: the transaction is looked up with BML.
+  if (!signed) console.warn("[bml] webhook without a valid signature");
   void bmlWebhook(req.body);
   res.status(200).json({ ok: true });
 });

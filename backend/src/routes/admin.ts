@@ -1,3 +1,4 @@
+import { restock } from "./orders.js";
 import { NextFunction, Request, Response } from "express";
 import { z } from "zod";
 import { prisma } from "../db.js";
@@ -334,7 +335,7 @@ async function banUser(userId: string): Promise<{ status: number; message: strin
   // the buyer can still confirm it or report a problem.
   const stranded = await prisma.order.findMany({
     where: { status: "AWAITING_DISPATCH", OR: [{ sellerId: userId }, { buyerId: userId }] },
-    select: { id: true, sellerId: true, buyerId: true },
+    select: { id: true, sellerId: true, buyerId: true, listingId: true, quantity: true },
   });
   await prisma.$transaction([
     prisma.user.update({ where: { id: userId }, data: { bannedAt: now } }),
@@ -344,6 +345,8 @@ async function banUser(userId: string): Promise<{ status: number; message: strin
     prisma.order.updateMany({ where: { id: { in: stranded.map((o) => o.id) } }, data: { status: "CANCELLED" } }),
     prisma.report.updateMany({ where: { resolvedAt: null, OR: [{ reportedUserId: userId }, { listing: { sellerId: userId } }] }, data: { resolvedAt: now } }),
   ]);
+  // A banned buyer's orders give the stock back to their sellers.
+  for (const o of stranded) if (o.sellerId !== userId) await prisma.$transaction((tx) => restock(tx, o)).catch(() => {});
   // Card payments on those orders go back to the buyer.
   const refunded = new Set<string>();
   for (const o of stranded) if (await prisma.$transaction((tx) => cardOnCancelled(tx, o.id, "The order was cancelled: the other account was closed."))) refunded.add(o.id);
