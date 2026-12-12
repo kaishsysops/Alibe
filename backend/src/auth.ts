@@ -101,6 +101,32 @@ const SELF_PATHS: Array<[string | null, RegExp]> = [
   ["DELETE", /^\/users\/([^/]+)$/],
 ];
 
+// Express matches routes case-insensitively and ignores trailing slashes, so
+// /USERS/<id>/ reaches the same handler as /users/<id>. The checks here must
+// see paths the same way, or such a spelling would skip them.
+export function routePath(raw: string) {
+  return raw.replace(/\/{2,}/g, "/").replace(/(.)\/+$/, "$1");
+}
+const ci = (re: RegExp) => new RegExp(re.source, re.flags.includes("i") ? re.flags : `${re.flags}i`);
+const SELF_PATHS_CI = SELF_PATHS.map(([method, re]) => [method, ci(re)] as const);
+
+// The user a "this must be you" path names (/users/:id/..., /orders/mine/:id),
+// or null when the path names nobody. `path` is already routePath()-ed.
+export function selfPathOwner(method: string, path: string): string | null {
+  for (const [m, re] of SELF_PATHS_CI) {
+    if (m && m !== method) continue;
+    const match = path.match(re);
+    if (match) {
+      try {
+        return decodeURIComponent(match[1]);
+      } catch {
+        return "";
+      }
+    }
+  }
+  return null;
+}
+
 const unauthorized = (res: Response) => res.status(401).json({ error: "Please sign in again.", code: "SIGNED_OUT" });
 const forbidden = (res: Response) => res.status(403).json({ error: "You can't do that from this account." });
 
@@ -121,7 +147,7 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
       }
     }
 
-    const path = req.path;
+    const path = routePath(req.path);
     const isPublic = PUBLIC.some(([method, re]) => method === req.method && re.test(path));
     if (!req.userId) {
       // A public read that names a viewer still needs proof of who that is.
@@ -134,11 +160,8 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
         if (value !== undefined && value !== req.userId) return forbidden(res);
       }
     }
-    for (const [method, re] of SELF_PATHS) {
-      if (method && method !== req.method) continue;
-      const m = path.match(re);
-      if (m && decodeURIComponent(m[1]) !== req.userId) return forbidden(res);
-    }
+    const owner = selfPathOwner(req.method, path);
+    if (owner !== null && owner !== req.userId) return forbidden(res);
     next();
   } catch (e) {
     next(e);
