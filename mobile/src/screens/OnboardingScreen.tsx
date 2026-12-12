@@ -1036,7 +1036,7 @@ export default function OnboardingScreen() {
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={styles.summaryTitle}>{chosenIsland.island.name}</Text>
                         <Text style={styles.summaryMeta} numberOfLines={1}>
-                          {nearby === null ? "Looking around..." : nearby > 0 ? `${nearby.toLocaleString()} ${nearby === 1 ? "thing" : "things"} for sale in ${ATOLL_GEO[chosenIsland.atoll.code]?.short ?? chosenIsland.atoll.name}` : `Be the first to sell in ${ATOLL_GEO[chosenIsland.atoll.code]?.short ?? chosenIsland.atoll.name}`}
+                          {nearby === null ? "Looking around..." : nearby > 0 ? `${nearby.toLocaleString("en-US")} ${nearby === 1 ? "thing" : "things"} for sale in ${ATOLL_GEO[chosenIsland.atoll.code]?.short ?? chosenIsland.atoll.name}` : `Be the first to sell in ${ATOLL_GEO[chosenIsland.atoll.code]?.short ?? chosenIsland.atoll.name}`}
                         </Text>
                       </View>
                     </View>

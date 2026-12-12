@@ -181,7 +181,7 @@ export default function PurchasesScreen() {
         <Text style={styles.status}>{statusText(p)}</Text>
         {p.kind === "AD" && p.status === "ACTIVE" && (
           <Text style={styles.stats}>
-            {p.impressions.toLocaleString()} views · {p.clicks.toLocaleString()} taps
+            {p.impressions.toLocaleString("en-US")} views · {p.clicks.toLocaleString("en-US")} taps
           </Text>
         )}
 
@@ -196,7 +196,7 @@ export default function PurchasesScreen() {
                     <>
                       <CreditCard size={20} color="#fff" />
                       <Text style={styles.buttonText}>
-                        Pay MVR {p.amount.toLocaleString()} by card{cardMode === "simulated" ? " (test)" : ""}
+                        Pay MVR {p.amount.toLocaleString("en-US")} by card{cardMode === "simulated" ? " (test)" : ""}
                       </Text>
                     </>
                   )}
@@ -215,7 +215,7 @@ export default function PurchasesScreen() {
                 <Text style={styles.stepNumText}>1</Text>
               </View>
               <View style={{ flex: 1, gap: spacing.sm }}>
-                <Text style={styles.stepTitle}>Send MVR {p.amount.toLocaleString()} to Alibe</Text>
+                <Text style={styles.stepTitle}>Send MVR {p.amount.toLocaleString("en-US")} to Alibe</Text>
                 <View style={styles.bankCard}>
                   <Text style={styles.bankLabel}>Bank</Text>
                   <Text style={styles.bankValue}>{bank?.bankName}</Text>

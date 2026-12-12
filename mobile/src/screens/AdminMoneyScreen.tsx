@@ -110,7 +110,7 @@ function AdminMoneyScreenInner() {
 
   const confirmApprove = (p: Purchase) =>
     showAlert({
-      title: `Is MVR ${p.amount.toLocaleString()} in the bank?`,
+      title: `Is MVR ${p.amount.toLocaleString("en-US")} in the bank?`,
       message: `Check your bank for reference ${p.reference}. A slip alone doesn't prove the money arrived.`,
       kind: "info",
       buttons: [{ text: "Not yet", style: "cancel" }, { text: "Yes, approve", onPress: () => act(p, { action: "APPROVE" }, "Approved.") }],
@@ -197,7 +197,7 @@ function AdminMoneyScreenInner() {
           <Text style={styles.reference} selectable numberOfLines={1}>
             {p.reference}
           </Text>
-          <Text style={styles.amount}>MVR {p.amount.toLocaleString()}</Text>
+          <Text style={styles.amount}>MVR {p.amount.toLocaleString("en-US")}</Text>
         </View>
         <Text style={styles.title} numberOfLines={2}>
           {p.itemTitle ?? p.adTitle ?? KIND_LABEL[p.kind]}
@@ -210,7 +210,7 @@ function AdminMoneyScreenInner() {
           <View style={[styles.statusDot, { backgroundColor: st.color }]} />
           <Text style={[styles.statusText, { color: st.color }]}>{st.label}</Text>
         </View>
-        {!!p.itemPrice && <Text style={styles.meta}>Seller's price: MVR {p.itemPrice.toLocaleString()} (customers don't see this)</Text>}
+        {!!p.itemPrice && <Text style={styles.meta}>Seller's price: MVR {p.itemPrice.toLocaleString("en-US")} (customers don't see this)</Text>}
         {!!p.deliveryNote && (
           <Text style={styles.meta}>
             Deliver to: {p.deliveryNote} · Call {p.contactPhone}

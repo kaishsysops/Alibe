@@ -188,7 +188,7 @@ export default function ProductDetailScreen() {
       const conversation = await api.startConversation(listing.id, user.id);
       await api.makeOffer(conversation.id, user.id, amount, newClientId());
       setOfferOpen(false);
-      toast.success(`Offer of MVR ${amount.toLocaleString()} sent.`);
+      toast.success(`Offer of MVR ${amount.toLocaleString("en-US")} sent.`);
       openChat(conversation.id);
     } catch (e) {
       toast.error(errorMessage(e, "Couldn't send your offer."));
@@ -215,6 +215,7 @@ export default function ProductDetailScreen() {
       payload={listing ? listingPayload(listing) : null}
       title={shareOpen === "posted" ? "Your listing is live" : "Share listing"}
       subtitle={shareOpen === "posted" ? "Share it to your groups and chats. Items that get shared sell faster." : undefined}
+      dismissLabel={shareOpen === "posted" ? "Not now" : "Cancel"}
     />
   );
 
@@ -313,14 +314,14 @@ export default function ProductDetailScreen() {
   const specs = tree
     .attributesOf(listing.category.slug)
     .filter((def) => listing.attributes?.[def.key] !== undefined)
-    .map((def) => ({ label: def.label, value: `${typeof listing.attributes![def.key] === "number" ? Number(listing.attributes![def.key]).toLocaleString() : listing.attributes![def.key]}${def.unit ? ` ${def.unit}` : ""}` }));
+    .map((def) => ({ label: def.label, value: `${typeof listing.attributes![def.key] === "number" ? Number(listing.attributes![def.key]).toLocaleString("en-US") : listing.attributes![def.key]}${def.unit ? ` ${def.unit}` : ""}` }));
 
   // What you need to decide: price, what it is, where and when.
   const headline = (
     <>
       <View style={styles.priceRow}>
-        <Text style={styles.price}>MVR {listing.price.toLocaleString()}</Text>
-        {!!listing.previousPrice && <Text style={styles.wasPrice}>was {listing.previousPrice.toLocaleString()}</Text>}
+        <Text style={styles.price}>MVR {listing.price.toLocaleString("en-US")}</Text>
+        {!!listing.previousPrice && <Text style={styles.wasPrice}>was {listing.previousPrice.toLocaleString("en-US")}</Text>}
         {!available && (
           <View style={[styles.soldBadge, isReserved && { backgroundColor: colors.gold }]}>
             <Text style={styles.soldBadgeText}>{isReserved ? "Reserved" : "Sold"}</Text>

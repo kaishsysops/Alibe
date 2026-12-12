@@ -91,7 +91,7 @@ function AdminReportsScreenInner() {
               {item.listing ? item.listing.title : item.user?.name}
             </Text>
             <Text style={styles.meta} numberOfLines={1}>
-              {item.listing ? `MVR ${item.listing.price.toLocaleString()} · by ${item.user?.name}` : "Reported account"}
+              {item.listing ? `MVR ${item.listing.price.toLocaleString("en-US")} · by ${item.user?.name}` : "Reported account"}
             </Text>
             {!!item.listing?.hiddenAt && (
               <View style={styles.hiddenTag}>

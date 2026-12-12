@@ -8,7 +8,7 @@ import PhotoBadge from "./PhotoBadge";
 import { makeStyles } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
 
-export const ibayPrice = (item: Pick<IbayItemSummary, "price" | "currency">) => (item.price ? `${item.currency ?? "MVR"} ${item.price.toLocaleString()}` : "Ask the seller");
+export const ibayPrice = (item: Pick<IbayItemSummary, "price" | "currency">) => (item.price ? `${item.currency ?? "MVR"} ${item.price.toLocaleString("en-US")}` : "Ask the seller");
 
 export default function IbayCard({ item, width }: { item: IbayItemSummary; width: number }) {
   const styles = useStyles();

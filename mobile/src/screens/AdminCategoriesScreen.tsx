@@ -249,7 +249,7 @@ const useStyles = makeStyles((colors) => ({
   meta: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
   actions: { flexDirection: "row", gap: spacing.xs, marginTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm },
   action: { flex: 1, alignItems: "center", gap: 2, paddingVertical: 4, borderRadius: radius.sm },
-  actionText: { fontSize: 11, fontWeight: fontWeight.semibold },
+  actionText: { fontSize: fontSize.caption, fontWeight: fontWeight.semibold },
   label: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
   input: { height: controlHeight.input, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: spacing.md, fontSize: fontSize.md, color: colors.text, backgroundColor: colors.background },
   save: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginTop: spacing.md },

@@ -25,7 +25,7 @@ export function storeUrl(slug: string) {
 export type SharePayload = { title: string; text: string; url: string };
 
 export function listingPayload(listing: Pick<Listing, "id" | "title" | "price">): SharePayload {
-  return { title: listing.title, text: `${listing.title} for MVR ${listing.price.toLocaleString()} on Alibe`, url: listingUrl(listing.id) };
+  return { title: listing.title, text: `${listing.title} for MVR ${listing.price.toLocaleString("en-US")} on Alibe`, url: listingUrl(listing.id) };
 }
 
 export function storePayload(store: { name: string; slug: string }): SharePayload {

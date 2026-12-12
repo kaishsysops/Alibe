@@ -62,7 +62,7 @@ export default function BuyForYouScreen() {
               </Text>
               <View style={styles.line}>
                 <Text style={styles.lineLabel}>Alibe price, service included</Text>
-                <Text style={styles.lineValue}>{item.price ? `MVR ${item.price.toLocaleString()}` : "We'll tell you"}</Text>
+                <Text style={styles.lineValue}>{item.price ? `MVR ${item.price.toLocaleString("en-US")}` : "We'll tell you"}</Text>
               </View>
               <View style={styles.line}>
                 <Text style={styles.lineLabel}>Delivery</Text>

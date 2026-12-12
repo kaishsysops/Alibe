@@ -31,7 +31,7 @@ export default function SubcategoryCards({ tree, slug, onPress, horizontalPaddin
           <FadeIn key={c.id} delay={Math.min(i, 8) * 35}>
             <CategoryTile
               name={c.name}
-              subtitle={`${(c.listingCount ?? 0).toLocaleString()}${inside ? "  ›" : ""}`}
+              subtitle={`${(c.listingCount ?? 0).toLocaleString("en-US")}${inside ? "  ›" : ""}`}
               image={c.photo ?? undefined}
               Icon={Icon}
               color={color}

@@ -78,7 +78,7 @@ export default function OrdersScreen() {
     {
       key: "completed",
       title: "Completed",
-      note: completed.length ? `${completed.length} ${tab === "SELLING" ? "sold" : "bought"} · MVR ${completedTotal.toLocaleString()}` : "",
+      note: completed.length ? `${completed.length} ${tab === "SELLING" ? "sold" : "bought"} · MVR ${completedTotal.toLocaleString("en-US")}` : "",
       data: completed,
     },
     { key: "cancelled", title: "Cancelled", note: "", data: cancelled },
@@ -153,7 +153,7 @@ export default function OrdersScreen() {
                 {item.listing.title}
               </Text>
               <Text style={styles.meta} numberOfLines={1}>
-                MVR {item.amount.toLocaleString()} {item.role === "SELLER" ? "to" : "from"} {other.name}
+                MVR {item.amount.toLocaleString("en-US")} {item.role === "SELLER" ? "to" : "from"} {other.name}
               </Text>
               <View style={styles.statusRow}>
                 <View style={[styles.status, { backgroundColor: `${meta.color}1A` }]}>

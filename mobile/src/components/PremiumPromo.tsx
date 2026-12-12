@@ -88,7 +88,7 @@ export default function PremiumPromo({ variant = "card", style }: { variant?: "c
       </View>
       <View style={styles.foot}>
         <Text style={styles.price}>
-          MVR {price.toLocaleString()}
+          MVR {price.toLocaleString("en-US")}
           <Text style={styles.per}> / month</Text>
         </Text>
         <View style={styles.cta}>

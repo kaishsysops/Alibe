@@ -504,7 +504,7 @@ export default function SearchScreen() {
                     <Text style={styles.filterCatName} numberOfLines={1}>
                       {c.name}
                     </Text>
-                    <Text style={styles.filterCatCount}>{(c.listingCount ?? 0).toLocaleString()}</Text>
+                    <Text style={styles.filterCatCount}>{(c.listingCount ?? 0).toLocaleString("en-US")}</Text>
                     {deeper && <ChevronRight size={16} color={colors.textMuted} />}
                   </Tap>
                 );
@@ -601,8 +601,8 @@ export default function SearchScreen() {
     ...(reduced ? [{ key: "reduced", label: "Price dropped", clear: () => setReduced(false) }] : []),
     ...(alibeOnly ? [{ key: "alibeOnly", label: "Alibe sellers only", clear: () => setAlibeOnly(false) }] : []),
     ...(condition ? [{ key: "condition", label: conditionLabel(condition), clear: () => setCondition(undefined) }] : []),
-    ...(minPrice ? [{ key: "min", label: `From MVR ${Number(minPrice).toLocaleString()}`, clear: () => setMinPrice("") }] : []),
-    ...(maxPrice ? [{ key: "max", label: `Up to MVR ${Number(maxPrice).toLocaleString()}`, clear: () => setMaxPrice("") }] : []),
+    ...(minPrice ? [{ key: "min", label: `From MVR ${Number(minPrice).toLocaleString("en-US")}`, clear: () => setMinPrice("") }] : []),
+    ...(maxPrice ? [{ key: "max", label: `Up to MVR ${Number(maxPrice).toLocaleString("en-US")}`, clear: () => setMaxPrice("") }] : []),
     ...(delivery ? [{ key: "delivery", label: DELIVERIES.find((d) => d.key === delivery)!.label, clear: () => setDelivery(undefined) }] : []),
     ...categoryAttributes.flatMap((def) => {
       const v = attrs[def.key];
@@ -712,7 +712,7 @@ export default function SearchScreen() {
             <CategoryTile
               key={c.id}
               name={c.name}
-              subtitle={`${(c.listingCount ?? 0).toLocaleString()} ${c.listingCount === 1 ? "listing" : "listings"}`}
+              subtitle={`${(c.listingCount ?? 0).toLocaleString("en-US")} ${c.listingCount === 1 ? "listing" : "listings"}`}
               image={latestPhoto.get(c.slug)}
               Icon={Icon}
               color={tint}
@@ -795,10 +795,10 @@ export default function SearchScreen() {
             understanding.categoryPath?.[understanding.categoryPath.length - 1],
             understanding.filters.condition && conditionLabel(understanding.filters.condition),
             understanding.filters.minPrice !== undefined && understanding.filters.maxPrice !== undefined
-              ? `MVR ${understanding.filters.minPrice.toLocaleString()} to ${understanding.filters.maxPrice.toLocaleString()}`
+              ? `MVR ${understanding.filters.minPrice.toLocaleString("en-US")} to ${understanding.filters.maxPrice.toLocaleString("en-US")}`
               : understanding.filters.maxPrice !== undefined
-              ? `up to MVR ${understanding.filters.maxPrice.toLocaleString()}`
-              : understanding.filters.minPrice !== undefined && `from MVR ${understanding.filters.minPrice.toLocaleString()}`,
+              ? `up to MVR ${understanding.filters.maxPrice.toLocaleString("en-US")}`
+              : understanding.filters.minPrice !== undefined && `from MVR ${understanding.filters.minPrice.toLocaleString("en-US")}`,
             understanding.atollName,
           ]
             .filter((x): x is string => !!x)
@@ -838,7 +838,7 @@ export default function SearchScreen() {
                   </Text>
                 )}
               </View>
-              <Text style={styles.subMeta}>{(c.listingCount ?? 0).toLocaleString()}</Text>
+              <Text style={styles.subMeta}>{(c.listingCount ?? 0).toLocaleString("en-US")}</Text>
               <ChevronRight size={16} color={colors.textMuted} />
             </Tap>
           );

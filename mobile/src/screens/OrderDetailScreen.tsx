@@ -76,7 +76,7 @@ function departureIso(dayIso: string, time: string, pm: boolean) {
   return `${dayIso}T${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}:00+05:00`;
 }
 
-const formatMvr = (n: number) => `MVR ${n.toLocaleString()}`;
+const formatMvr = (n: number) => `MVR ${n.toLocaleString("en-US")}`;
 const formatWhen = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Indian/Maldives" });
 
@@ -562,7 +562,7 @@ function SendItemCard({ order, onChange }: { order: Order; onChange: (o: Order) 
       </View>
 
       {form.method === "PICKUP" && (
-        <Field label="Where and when to meet" optional value={form.pickupNote} onChangeText={(t) => set({ pickupNote: t })} placeholder="e.g. Male' ferry terminal, 5pm" maxLength={200} />
+        <Field label="Where and when to meet" optional value={form.pickupNote} onChangeText={(t) => set({ pickupNote: t })} placeholder="e.g. Malé ferry terminal, 5pm" maxLength={200} />
       )}
 
       {form.method === "FERRY" && (

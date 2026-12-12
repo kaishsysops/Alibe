@@ -81,7 +81,7 @@ export default function TestCheckoutScreen() {
             <View style={{ alignItems: "flex-end" }}>
               <Text style={styles.muted}>Amount</Text>
               <Text style={styles.amount}>
-                {tx.currency} {tx.amount.toLocaleString()}
+                {tx.currency} {tx.amount.toLocaleString("en-US")}
               </Text>
             </View>
           </View>
@@ -110,7 +110,7 @@ export default function TestCheckoutScreen() {
               <>
                 <Lock size={17} color="#fff" />
                 <Text style={styles.payText}>
-                  Pay {tx.currency} {tx.amount.toLocaleString()}
+                  Pay {tx.currency} {tx.amount.toLocaleString("en-US")}
                 </Text>
               </>
             )}

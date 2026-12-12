@@ -75,13 +75,13 @@ export default function NotificationsScreen() {
   const metaFor = (item: NotificationItem): Meta => {
     switch (item.type) {
       case "purchase":
-        return { Icon: Wallet, tint: colors.gold, title: `Pay MVR ${item.amount.toLocaleString()}`, body: "Transfer the money and upload your slip.", sub: item.label, action: "Pay" };
+        return { Icon: Wallet, tint: colors.gold, title: `Pay MVR ${item.amount.toLocaleString("en-US")}`, body: "Transfer the money and upload your slip.", sub: item.label, action: "Pay" };
       case "price_drop":
-        return { Icon: TrendingDown, tint: colors.success, title: `Price drop: MVR ${item.price.toLocaleString()}`, body: `Was MVR ${item.previousPrice.toLocaleString()}. You saved this item.`, sub: item.listingTitle };
+        return { Icon: TrendingDown, tint: colors.success, title: `Price drop: MVR ${item.price.toLocaleString("en-US")}`, body: `Was MVR ${item.previousPrice.toLocaleString("en-US")}. You saved this item.`, sub: item.listingTitle };
       case "message":
         return { Icon: MessageCircle, tint: colors.primary, title: item.count > 1 ? `${item.count} new messages from ${item.fromName}` : `${item.fromName} sent a message`, body: item.preview, sub: item.listingTitle };
       case "offer":
-        return { Icon: Tag, tint: colors.gold, title: `${item.fromName} offered MVR ${item.amount.toLocaleString()}`, body: "Accept, counter or decline.", sub: item.listingTitle, action: "Reply" };
+        return { Icon: Tag, tint: colors.gold, title: `${item.fromName} offered MVR ${item.amount.toLocaleString("en-US")}`, body: "Accept, counter or decline.", sub: item.listingTitle, action: "Reply" };
       case "order":
         return item.role === "SELLER"
           ? { Icon: Package, tint: colors.primary, title: `Send ${item.listingTitle} to ${item.fromName}`, body: "You're responsible for delivery. Open the order to send it.", sub: item.listingTitle, action: "Send" }

@@ -93,7 +93,7 @@ export default function BoostScreen() {
               <Text style={styles.featuredText}>Featured</Text>
             </View>
             <View style={styles.previewBody}>
-              <Text style={styles.previewPrice}>{listing ? `MVR ${listing.price.toLocaleString()}` : " "}</Text>
+              <Text style={styles.previewPrice}>{listing ? `MVR ${listing.price.toLocaleString("en-US")}` : " "}</Text>
               <Text style={styles.previewTitle} numberOfLines={1}>
                 {listing?.title ?? " "}
               </Text>
@@ -175,15 +175,15 @@ export default function BoostScreen() {
                     </Text>
                   </View>
                   <View style={{ alignItems: "flex-end" }}>
-                    {!!discount && <Text style={styles.wasPrice}>MVR {basePrice(p.days).toLocaleString()}</Text>}
-                    <Text style={styles.optionPrice}>MVR {price(p.days).toLocaleString()}</Text>
+                    {!!discount && <Text style={styles.wasPrice}>MVR {basePrice(p.days).toLocaleString("en-US")}</Text>}
+                    <Text style={styles.optionPrice}>MVR {price(p.days).toLocaleString("en-US")}</Text>
                   </View>
                   <Radio on={on} color={colors.primary} />
                 </Tap>
               );
             })}
             <Tap style={[styles.button, { backgroundColor: useFree ? colors.gold : colors.primary }]} onPress={() => buy()} disabled={buying} scaleTo={0.97}>
-              {buying ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{useFree ? "Boost now, free" : `Continue · MVR ${price(days).toLocaleString()}`}</Text>}
+              {buying ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{useFree ? "Boost now, free" : `Continue · MVR ${price(days).toLocaleString("en-US")}`}</Text>}
             </Tap>
             <Text style={styles.small}>{useFree ? "Starts straight away." : "Pay by bank transfer on the next step. Your boost starts once we've confirmed it."}</Text>
             {!me!.premium && (
@@ -212,7 +212,7 @@ const useStyles = makeStyles((colors) => ({
   preview: { width: 150, backgroundColor: colors.card, borderRadius: radius.md, overflow: "hidden", transform: [{ rotate: "-4deg" }], ...cardShadow },
   previewImage: { width: "100%", height: 110 },
   featured: { position: "absolute", top: 8, left: 8, flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 7, height: 20, borderRadius: 10, backgroundColor: colors.gold },
-  featuredText: { color: "#fff", fontSize: 10, fontWeight: fontWeight.extrabold },
+  featuredText: { color: "#fff", fontSize: fontSize.micro, fontWeight: fontWeight.extrabold },
   previewBody: { padding: 8 },
   previewPrice: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: colors.text },
   previewTitle: { fontSize: fontSize.caption, color: colors.textMuted },
@@ -234,7 +234,7 @@ const useStyles = makeStyles((colors) => ({
   wasPrice: { fontSize: fontSize.caption, color: colors.textMuted, textDecorationLine: "line-through" },
   optionPrice: { fontSize: fontSize.base, fontWeight: fontWeight.extrabold, color: colors.text },
   popular: { paddingHorizontal: 7, height: 18, borderRadius: 9, backgroundColor: colors.primary, justifyContent: "center" },
-  popularText: { fontSize: 10, fontWeight: fontWeight.extrabold, color: "#fff" },
+  popularText: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, color: "#fff" },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
   button: { height: controlHeight.primary, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginTop: spacing.sm },
   buttonText: { color: "#fff", fontWeight: fontWeight.extrabold, fontSize: fontSize.md },

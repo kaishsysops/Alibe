@@ -254,7 +254,7 @@ export default function ChatThreadView({
     const buyerName = conversation.buyer.name;
     showAlert({
       title: `Sell to ${buyerName}?`,
-      message: `${conversation.listing.title} for MVR ${conversation.listing.price.toLocaleString()}. It will be reserved for ${buyerName} and you'll arrange delivery. Agreed a different price? Use "Send a price" instead.`,
+      message: `${conversation.listing.title} for MVR ${conversation.listing.price.toLocaleString("en-US")}. It will be reserved for ${buyerName} and you'll arrange delivery. Agreed a different price? Use "Send a price" instead.`,
       kind: "info",
       buttons: [
         { text: "Not yet", style: "cancel" },
@@ -364,7 +364,7 @@ export default function ChatThreadView({
           <Tag size={14} color={colors.primary} />
           <Text style={styles.offerLabel}>{offer.fromId === conversation.sellerId ? "Counter-offer" : "Offer"}</Text>
         </View>
-        <Text style={styles.offerAmount}>MVR {offer.amount.toLocaleString()}</Text>
+        <Text style={styles.offerAmount}>MVR {offer.amount.toLocaleString("en-US")}</Text>
         <Text style={[styles.offerStatus, offer.status === "ACCEPTED" && { color: colors.success }]}>{OFFER_STATUS_LABEL[offer.status]}</Text>
         {actionable && !mine && (
           <View style={styles.offerActions}>
@@ -400,7 +400,7 @@ export default function ChatThreadView({
             {listing.title}
           </Text>
           <Text style={styles.listingPrice}>
-            MVR {listing.price.toLocaleString()}
+            MVR {listing.price.toLocaleString("en-US")}
             {listing.status === "RESERVED" ? "  ·  Reserved" : listing.status === "SOLD" ? "  ·  Sold" : ""}
           </Text>
         </View>

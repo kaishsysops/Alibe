@@ -192,7 +192,7 @@ export default function SellerProfileScreen() {
 
 const useStyles = makeStyles((colors) => ({
   storeLink: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", marginTop: 10, paddingHorizontal: 12, height: 34, borderRadius: 17, backgroundColor: colors.primaryTint },
-  storeLinkText: { fontSize: 13, fontWeight: "700", color: colors.primary },
+  storeLinkText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
   container: { flex: 1, backgroundColor: colors.background },
   desktopColumn: { maxWidth: MAX_CONTENT_WIDTH, width: "100%", alignSelf: "center", paddingTop: spacing.lg, flex: 1 },
   card: { flexDirection: "row", gap: spacing.md, alignItems: "center", backgroundColor: colors.card, borderRadius: radius.lg, ...cardShadow, padding: spacing.md, marginTop: spacing.sm },

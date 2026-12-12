@@ -371,7 +371,7 @@ function SellForm() {
             <Text style={styles.priceHintText}>
               {selectedCategory.name} usually sells for{" "}
               <Text style={styles.priceHintStrong}>
-                MVR {priceHint.min.toLocaleString()} to {priceHint.max.toLocaleString()}
+                MVR {priceHint.min.toLocaleString("en-US")} to {priceHint.max.toLocaleString("en-US")}
               </Text>
               .
             </Text>
@@ -449,7 +449,7 @@ function SellForm() {
                 <Text style={styles.reviewTitle} numberOfLines={2}>
                   {title || "Untitled"}
                 </Text>
-                <Text style={styles.reviewPrice}>MVR {Number(price || 0).toLocaleString()}</Text>
+                <Text style={styles.reviewPrice}>MVR {Number(price || 0).toLocaleString("en-US")}</Text>
               </View>
             </View>
           )}

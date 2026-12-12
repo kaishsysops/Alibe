@@ -26,12 +26,15 @@ export default function ShareSheet({
   payload,
   title = "Share",
   subtitle,
+  dismissLabel = "Cancel",
 }: {
   visible: boolean;
   onClose: () => void;
   payload: SharePayload | null;
   title?: string;
   subtitle?: string;
+  // "Cancel" like every other sheet; "Not now" when we're inviting them to share.
+  dismissLabel?: string;
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -80,7 +83,7 @@ export default function ShareSheet({
         ))}
       </View>
       <Tap style={styles.cancel} onPress={onClose} scaleTo={0.98}>
-        <Text style={styles.cancelText}>Not now</Text>
+        <Text style={styles.cancelText}>{dismissLabel}</Text>
       </Tap>
     </Sheet>
   );

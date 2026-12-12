@@ -399,8 +399,8 @@ function PlanCard({
           {graceUntil ? <Text style={[styles.planActive, { color: colors.danger }]}>Ended · renew by {graceUntil}</Text> : activeUntil ? <Text style={[styles.planActive, { color: colors.success }]}>Active until {activeUntil}</Text> : save > 0 ? <Text style={[styles.planActive, { color: tint }]}>Save {save}% yearly</Text> : null}
         </View>
         <View style={{ alignItems: "flex-end" }}>
-          {wasPrice !== undefined && <Text style={styles.planWas}>MVR {wasPrice.toLocaleString()}</Text>}
-          <Text style={styles.planPrice}>MVR {price.toLocaleString()}</Text>
+          {wasPrice !== undefined && <Text style={styles.planWas}>MVR {wasPrice.toLocaleString("en-US")}</Text>}
+          <Text style={styles.planPrice}>MVR {price.toLocaleString("en-US")}</Text>
           {!!offer && <Text style={[styles.planOffer, { color: tint }]}>{offer}</Text>}
           <Text style={styles.planPer}>a {per}</Text>
         </View>

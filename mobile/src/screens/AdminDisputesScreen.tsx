@@ -71,7 +71,7 @@ function AdminDisputesScreenInner() {
                       {d.listing.title}
                     </Text>
                     <Text style={styles.meta} numberOfLines={1}>
-                      MVR {d.amount.toLocaleString()} · {d.buyer.name} bought from {d.seller.name}
+                      MVR {d.amount.toLocaleString("en-US")} · {d.buyer.name} bought from {d.seller.name}
                     </Text>
                     <Text style={styles.meta} numberOfLines={2}>
                       {d.problem ?? "No details"} · {d.evidenceCount} {d.evidenceCount === 1 ? "reply" : "replies"} · {timeAgo(d.updatedAt, true)}

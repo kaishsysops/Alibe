@@ -114,8 +114,8 @@ export default function ListingCard({
       </View>
       <View style={styles.body}>
         <View style={styles.priceRow}>
-          <Text style={styles.price}>{ibayItemId && !listing.price ? "Ask the seller" : `MVR ${listing.price.toLocaleString()}`}</Text>
-          {!!listing.previousPrice && <Text style={styles.wasPrice}>{listing.previousPrice.toLocaleString()}</Text>}
+          <Text style={styles.price}>{ibayItemId && !listing.price ? "Ask the seller" : `MVR ${listing.price.toLocaleString("en-US")}`}</Text>
+          {!!listing.previousPrice && <Text style={styles.wasPrice}>{listing.previousPrice.toLocaleString("en-US")}</Text>}
           {!sellerView && !!listing.seller.badge && (
             <View style={{ marginLeft: "auto" }}>
               <SellerBadgeIcon badge={listing.seller.badge} verified={listing.seller.verified} size={15} />
@@ -140,7 +140,7 @@ export default function ListingCard({
 
 const useStyles = makeStyles((colors) => ({
   reviewTag: { position: "absolute", left: spacing.sm, bottom: spacing.sm, paddingHorizontal: 8, height: 22, borderRadius: 11, justifyContent: "center" },
-  reviewTagText: { color: "#fff", fontSize: 11, fontWeight: "800" },
+  reviewTagText: { color: "#fff", fontSize: fontSize.micro, fontWeight: fontWeight.extrabold },
   card: { marginBottom: spacing.md },
   cardDefaultWidth: { width: "48%" },
   imageWrap: { position: "relative", borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.skeleton },

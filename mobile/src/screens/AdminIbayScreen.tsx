@@ -95,7 +95,7 @@ function AdminIbayScreenInner() {
         <Text style={styles.title} numberOfLines={2}>
           {item.title}
         </Text>
-        <Text style={styles.price}>{item.price !== null ? `${item.currency ?? "MVR"} ${item.price.toLocaleString()}` : "No price given"}</Text>
+        <Text style={styles.price}>{item.price !== null ? `${item.currency ?? "MVR"} ${item.price.toLocaleString("en-US")}` : "No price given"}</Text>
         <Text style={styles.meta} numberOfLines={1}>
           {[item.category, item.condition].filter(Boolean).join(" · ")}
         </Text>
@@ -127,7 +127,7 @@ function AdminIbayScreenInner() {
           <View style={styles.switchRow}>
             <View style={{ flex: 1 }}>
               <Text style={styles.switchLabel}>Show iBay items in the app</Text>
-              <Text style={styles.count}>{total.toLocaleString()} items. {showcaseOn ? "Everyone can see recent ones." : "Only staff can see these."}</Text>
+              <Text style={styles.count}>{total.toLocaleString("en-US")} items. {showcaseOn ? "Everyone can see recent ones." : "Only staff can see these."}</Text>
             </View>
             <Switch value={showcaseOn} onValueChange={toggleShowcase} trackColor={{ true: colors.primary, false: colors.border }} thumbColor="#fff" accessibilityLabel="Show iBay items in the app" />
           </View>

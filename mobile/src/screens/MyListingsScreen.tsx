@@ -117,7 +117,7 @@ export default function MyListingsScreen() {
           <View style={styles.statDivider} />
           <View style={styles.stat}>
             <Text style={styles.statValue} numberOfLines={1}>
-              {soldValue >= 10000 ? `${Math.round(soldValue / 1000)}k` : soldValue.toLocaleString()}
+              {soldValue >= 10000 ? `${Math.round(soldValue / 1000)}k` : soldValue.toLocaleString("en-US")}
             </Text>
             <Text style={styles.statLabel}>MVR sold</Text>
           </View>

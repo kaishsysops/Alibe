@@ -115,13 +115,13 @@ export default function CategoriesScreen() {
                   {here?.name ?? "All categories"}
                 </Text>
                 <Text style={styles.heroMeta}>
-                  {total.toLocaleString()} items{children.length ? ` · ${children.length} ${here ? "subcategories" : "categories"}` : ""}
+                  {total.toLocaleString("en-US")} items{children.length ? ` · ${children.length} ${here ? "subcategories" : "categories"}` : ""}
                 </Text>
               </View>
             </View>
             {(!here || total > 0) && (
             <Tap style={styles.seeAll} onPress={() => shop(here)} scaleTo={0.96} accessibilityLabel={here ? `See all ${total} items in ${here.name}` : "See everything for sale"}>
-              <Text style={[styles.seeAllText, { color: look.color }]}>{here ? `See all ${total.toLocaleString()} items` : "See everything for sale"}</Text>
+              <Text style={[styles.seeAllText, { color: look.color }]}>{here ? `See all ${total.toLocaleString("en-US")} items` : "See everything for sale"}</Text>
               <ChevronRight size={18} color={look.color} strokeWidth={2.6} />
             </Tap>
             )}
@@ -155,7 +155,7 @@ export default function CategoriesScreen() {
                   <FadeIn key={c.id} delay={Math.min(i, 9) * 40}>
                     <CategoryTile
                       name={c.name}
-                      subtitle={`${(c.listingCount ?? 0).toLocaleString()} items${inside ? "  ›" : ""}`}
+                      subtitle={`${(c.listingCount ?? 0).toLocaleString("en-US")} items${inside ? "  ›" : ""}`}
                       image={c.photo ?? undefined}
                       Icon={TileIcon}
                       color={color}

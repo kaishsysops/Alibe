@@ -80,7 +80,7 @@ export default function PostsScreen() {
             )}
             <View style={styles.titleRow}>
               <Text style={styles.title}>{p.title}</Text>
-              <Text style={styles.price}>MVR {p.price.toLocaleString()}</Text>
+              <Text style={styles.price}>MVR {p.price.toLocaleString("en-US")}</Text>
             </View>
             <Text style={styles.meta}>
               {p.category?.name} · {p.condition.replace("_", " ").toLowerCase()} · sent {timeAgo(p.createdAt, true)}

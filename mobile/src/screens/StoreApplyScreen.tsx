@@ -93,7 +93,7 @@ export default function StoreApplyScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.feeTitle}>
-                Stores pay MVR {me.prices.storeMonthly.toLocaleString()} a month or MVR {me.prices.storeYearly.toLocaleString()} a year
+                Stores pay MVR {me.prices.storeMonthly.toLocaleString("en-US")} a month or MVR {me.prices.storeYearly.toLocaleString("en-US")} a year
               </Text>
               <Text style={styles.feeText}>Applying is free. You pay for the Store plan only once your store is approved; your store page opens when the payment is confirmed.</Text>
             </View>

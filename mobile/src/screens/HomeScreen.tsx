@@ -392,7 +392,7 @@ export default function HomeScreen() {
             <Text style={[styles.sectionTitle, { paddingHorizontal: gutter, marginTop: spacing.sm }]}>Fresh listings</Text>
             <StaticProductGrid data={latest.slice(0, 20)} onPressItem={goToProduct} containerWidth={width} horizontalPadding={gutter} />
             <Tap style={[styles.moreButton, { marginHorizontal: gutter }]} onPress={() => goToSearch({})}>
-              <Text style={styles.moreButtonText}>{totalListings > 0 ? `See all ${totalListings.toLocaleString()} listings` : "See all listings"}</Text>
+              <Text style={styles.moreButtonText}>{totalListings > 0 ? `See all ${totalListings.toLocaleString("en-US")} listings` : "See all listings"}</Text>
             </Tap>
           </>
         )}

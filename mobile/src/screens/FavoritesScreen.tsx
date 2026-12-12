@@ -70,7 +70,7 @@ export default function FavoritesScreen() {
               <Text style={styles.dropTitle}>
                 {dropped.length} {dropped.length === 1 ? "item is" : "items are"} cheaper now
               </Text>
-              <Text style={styles.dropText}>MVR {savings.toLocaleString()} less than when you saved them</Text>
+              <Text style={styles.dropText}>MVR {savings.toLocaleString("en-US")} less than when you saved them</Text>
             </View>
           </Tap>
         )}

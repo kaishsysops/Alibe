@@ -99,11 +99,11 @@ export function OfferSheet({
           <Text style={styles.currency}>MVR</Text>
           <TextInput style={styles.amountInput} value={amount} onChangeText={(t) => setAmount(t.replace(/\D/g, ""))} keyboardType="number-pad" autoFocus maxLength={9} placeholderTextColor={colors.textMuted} placeholder="0" accessibilityLabel="Offer amount" />
         </View>
-        <Text style={styles.helper}>Asking price MVR {listingPrice.toLocaleString()}</Text>
+        <Text style={styles.helper}>Asking price MVR {listingPrice.toLocaleString("en-US")}</Text>
         <View style={styles.quickRow}>
           {quick.map((q) => (
             <Tap key={q} style={[styles.quick, value === q && styles.quickActive]} onPress={() => setAmount(String(q))} scaleTo={0.92}>
-              <Text style={[styles.quickText, value === q && { color: colors.primary }]}>{q.toLocaleString()}</Text>
+              <Text style={[styles.quickText, value === q && { color: colors.primary }]}>{q.toLocaleString("en-US")}</Text>
             </Tap>
           ))}
         </View>

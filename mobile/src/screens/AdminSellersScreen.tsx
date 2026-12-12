@@ -213,7 +213,7 @@ function AdminSellersScreenInner() {
               <Text style={[styles.chipText, bannedOnly === f.value && styles.chipTextActive]}>{f.label}</Text>
             </Tap>
           ))}
-          {!!sellers && <Text style={styles.count}>{total.toLocaleString()} {total === 1 ? "seller" : "sellers"}</Text>}
+          {!!sellers && <Text style={styles.count}>{total.toLocaleString("en-US")} {total === 1 ? "seller" : "sellers"}</Text>}
         </View>
       </View>
       {!sellers ? (

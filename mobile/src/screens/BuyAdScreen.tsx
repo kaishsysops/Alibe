@@ -172,8 +172,8 @@ export default function BuyAdScreen() {
               <Text style={styles.totalSub}>{draft.days} days on the home page</Text>
             </View>
             <View style={{ alignItems: "flex-end" }}>
-              {!!discount && basePrice !== null && <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textDecorationLine: "line-through" }}>MVR {basePrice.toLocaleString()}</Text>}
-              <Text style={styles.totalPrice}>{price !== null ? `MVR ${price.toLocaleString()}` : "..."}</Text>
+              {!!discount && basePrice !== null && <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textDecorationLine: "line-through" }}>MVR {basePrice.toLocaleString("en-US")}</Text>}
+              <Text style={styles.totalPrice}>{price !== null ? `MVR ${price.toLocaleString("en-US")}` : "..."}</Text>
             </View>
           </View>
           <Tap style={[styles.button, !ready && { opacity: 0.45 }]} onPress={() => buy()} disabled={buying || !config} scaleTo={0.97}>
@@ -211,7 +211,7 @@ const useStyles = makeStyles((colors) => ({
   previewEmpty: { alignItems: "center", justifyContent: "center", backgroundColor: colors.skeleton },
   previewShade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "60%", backgroundColor: "rgba(0,0,0,0.35)" },
   adTag: { position: "absolute", top: 10, left: 10, paddingHorizontal: 8, height: 20, borderRadius: 6, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "center" },
-  adTagText: { color: "#fff", fontSize: 11, fontWeight: fontWeight.extrabold },
+  adTagText: { color: "#fff", fontSize: fontSize.micro, fontWeight: fontWeight.extrabold },
   previewTitle: { color: "#fff", fontSize: fontSize.lg, fontWeight: fontWeight.extrabold },
   section: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm + 4, ...cardShadow },
   sectionHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },

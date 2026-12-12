@@ -78,11 +78,11 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
               : `${item.listingTitle} is on its way`;
           const body =
             item.type === "price_drop"
-              ? `Now MVR ${item.price.toLocaleString()}, was MVR ${item.previousPrice.toLocaleString()}.`
+              ? `Now MVR ${item.price.toLocaleString("en-US")}, was MVR ${item.previousPrice.toLocaleString("en-US")}.`
               : item.type === "message"
               ? item.preview
               : item.type === "offer"
-              ? `MVR ${item.amount.toLocaleString()} for ${item.listingTitle}`
+              ? `MVR ${item.amount.toLocaleString("en-US")} for ${item.listingTitle}`
               : item.role === "SELLER"
               ? "You're responsible for delivery. Open the order to send it."
               : "Confirm in the app once you have it.";
