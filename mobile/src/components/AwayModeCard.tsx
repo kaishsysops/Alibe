@@ -58,7 +58,7 @@ export default function AwayModeCard() {
         </Tap>
       ) : (
         <>
-          <TextInput style={styles.input} value={note} onChangeText={setNote} placeholder="Note for buyers (optional), e.g. Orders ship on the 20th" placeholderTextColor={colors.textMuted} maxLength={140} />
+          <TextInput style={styles.input} value={note} onChangeText={setNote} placeholder="Note for buyers (optional)" placeholderTextColor={colors.textMuted} maxLength={140} />
           <View style={styles.row}>
             {LENGTHS.map((l) => (
               <Tap key={l.days} style={styles.chip} onPress={() => save(new Date(Date.now() + l.days * 86_400_000))} disabled={busy} scaleTo={0.95} accessibilityLabel={`Away for ${l.label}`}>

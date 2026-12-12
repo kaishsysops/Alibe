@@ -24,6 +24,18 @@ export default function SalesSummary() {
     }, [user?.id])
   );
   if (!s || (s.month.amount === 0 && s.lastMonthAmount === 0 && s.toSend === 0)) return null;
+  // No sales yet: just the job at hand, not a discouraging "MVR 0".
+  if (s.month.amount === 0 && s.lastMonthAmount === 0) {
+    return (
+      <Tap style={styles.card} onPress={() => navigation.navigate("Orders", { tab: "SELLING" })} scaleTo={0.98} accessibilityRole="button">
+        <PackageCheck size={20} color={colors.primary} />
+        <Text style={[styles.subText, { flex: 1, color: colors.text, fontSize: fontSize.base, fontWeight: fontWeight.bold }]}>
+          {s.toSend} order{s.toSend === 1 ? "" : "s"} to send
+        </Text>
+        <Text style={[styles.subText, { color: colors.primary, fontWeight: fontWeight.bold }]}>Open</Text>
+      </Tap>
+    );
+  }
   const up = s.month.amount >= s.lastMonthAmount;
   const Trend = up ? TrendingUp : TrendingDown;
   const monthName = new Date().toLocaleDateString("en-GB", { month: "long" });
