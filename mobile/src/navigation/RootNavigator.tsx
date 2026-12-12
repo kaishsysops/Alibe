@@ -1,3 +1,4 @@
+import { openSignIn } from "../hooks/useSignInGate";
 import React from "react";
 import { View } from "react-native";
 import { NavigationContainer, DefaultTheme, useIsFocused } from "@react-navigation/native";
@@ -137,9 +138,19 @@ const ProfileTabScreen = settle(ProfileScreen);
 function Tabs() {
   const { isDesktopWeb } = useResponsive();
   const { data: notifications } = useNotifications();
+  const { user } = useAuth();
 
   return (
     <Tab.Navigator
+      // Guests can use Home and Search; the other tabs need an account.
+      screenListeners={({ route }) => ({
+        tabPress: (e) => {
+          if (!user && route.name !== "HomeTab" && route.name !== "SearchTab") {
+            e.preventDefault();
+            openSignIn();
+          }
+        },
+      })}
       // Desktop web uses the top nav bar instead.
       tabBar={(props) => (isDesktopWeb ? null : <FloatingTabBar {...props} />)}
       screenOptions={{ headerShown: false }}
@@ -179,7 +190,20 @@ export default function RootNavigator() {
       {/* Same slide-in on both platforms (Android's default is a plain fade). */}
       <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: "slide_from_right" }}>
         {!user ? (
-          <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ animation: "fade" }} />
+          <>
+            {/* Guests start at the welcome screen but can look around: browsing,
+                items, sellers and stores work signed out (shared links open
+                straight to the item). Anything needing an account opens
+                sign-in (src/hooks/useSignInGate.ts). */}
+            <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ animation: "fade" }} />
+            <Stack.Screen name="Tabs" component={Tabs} options={{ animation: "fade" }} />
+            <Stack.Screen name="ProductDetail" component={ProductDetailScreen} />
+            <Stack.Screen name="SellerProfile" component={SellerProfileScreen} />
+            <Stack.Screen name="Store" component={StoreScreen} />
+            <Stack.Screen name="Categories" component={CategoriesScreen} />
+            <Stack.Screen name="Safety" component={SafetyScreen} />
+            <Stack.Screen name="AlibePay" component={AlibePayScreen} />
+          </>
         ) : (
           <>
             <Stack.Screen name="Tabs" component={Tabs} options={{ animation: "fade" }} />

@@ -1,3 +1,4 @@
+import { openSignIn } from "../hooks/useSignInGate";
 import React, { useState } from "react";
 import { View, Text, TextInput } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -49,8 +50,11 @@ function WebNavBarInner({ active, onSearch }: NavProps) {
     onSearch?.(query.trim());
     navigation.navigate("Tabs", { screen: "SearchTab", params: { q: query.trim() } });
   };
+  // Guests: browsing and help are open; the rest asks them to sign in.
   const go = (route: string) =>
-    ["HomeTab", "SearchTab", "SellTab", "ChatsTab", "ProfileTab"].includes(route)
+    !user && !["HomeTab", "SearchTab", "Help", "Categories", "AlibePay", "Safety"].includes(route)
+      ? openSignIn()
+      : ["HomeTab", "SearchTab", "SellTab", "ChatsTab", "ProfileTab"].includes(route)
       ? navigation.navigate("Tabs", { screen: route })
       : navigation.navigate(route);
 
@@ -66,7 +70,7 @@ function WebNavBarInner({ active, onSearch }: NavProps) {
         </Tap>
 
         <View style={styles.links}>
-          {LINKS.map((item) => {
+          {LINKS.filter((l) => user || (l.key !== "mylistings" && l.key !== "chats")).map((item) => {
             const isActive = active === item.key;
             return (
               <Tap key={item.key} style={[styles.link, isActive && styles.linkActive]} onPress={() => go(item.route)} scaleTo={0.95}>
@@ -100,6 +104,18 @@ function WebNavBarInner({ active, onSearch }: NavProps) {
         )}
 
         <View style={styles.actions}>
+          {!user ? (
+            <>
+              <Tap style={styles.signIn} onPress={openSignIn} scaleTo={0.95}>
+                <Text style={styles.signInText}>Sign in</Text>
+              </Tap>
+              <Tap style={styles.sellButton} onPress={openSignIn}>
+                <Plus size={16} color="#fff" strokeWidth={2.6} />
+                <Text style={styles.sellText}>Sell</Text>
+              </Tap>
+            </>
+          ) : (
+          <>
           <Tap style={styles.iconButton} onPress={() => go("Favorites")} accessibilityLabel="Saved items" scaleTo={0.9}>
             <Heart size={18} color={active === "saved" ? colors.primary : colors.text} />
           </Tap>
@@ -124,6 +140,8 @@ function WebNavBarInner({ active, onSearch }: NavProps) {
             <Text style={styles.avatarText}>{(user?.name ?? "?").charAt(0).toUpperCase()}</Text>
             <AvatarPhoto uri={user?.avatarUrl} />
           </Tap>
+          </>
+          )}
         </View>
       </View>
       {showBack && (
@@ -175,6 +193,8 @@ const useStyles = makeStyles((colors) => ({
   searchInput: { flex: 1, height: "100%", paddingHorizontal: spacing.sm, fontSize: fontSize.base, color: colors.text, outlineStyle: "none" as any },
   actions: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   iconButton: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
+  signIn: { height: 40, paddingHorizontal: spacing.md, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.border },
+  signInText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
   sellButton: {
     flexDirection: "row",
     alignItems: "center",

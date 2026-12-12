@@ -684,6 +684,10 @@ export default function OnboardingScreen() {
                 I already have an account · <Text style={{ fontWeight: fontWeight.extrabold }}>Sign in</Text>
               </Text>
             </Tap>
+            {/* Look before signing up (or back to what they were looking at). */}
+            <Tap style={styles.lookAround} onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate("Tabs"))} scaleTo={0.97} accessibilityRole="link">
+              <Text style={styles.lookAroundText}>{navigation.canGoBack() ? "Not now" : "Look around first"}</Text>
+            </Tap>
             <View style={styles.trustRow}>
               {["Free to use", "No passwords", "Made in the Maldives"].map((t, i) => (
                 <React.Fragment key={t}>
@@ -1135,6 +1139,8 @@ const useStyles = makeStyles((colors) => ({
   slideTag: { paddingHorizontal: 12, height: 26, borderRadius: 13, backgroundColor: "rgba(255,255,255,0.2)", borderWidth: 1, borderColor: "rgba(255,255,255,0.35)", justifyContent: "center", marginBottom: spacing.sm + 2 },
   slideTagText: { color: "#fff", fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, letterSpacing: 0.6, textTransform: "uppercase" },
   haveAccount: { alignItems: "center", paddingVertical: spacing.sm + 4 },
+  lookAround: { alignSelf: "center", paddingVertical: spacing.sm, paddingHorizontal: spacing.md },
+  lookAroundText: { color: "rgba(255,255,255,0.85)", fontSize: fontSize.sm, fontWeight: fontWeight.bold, textDecorationLine: "underline" },
   haveAccountText: { color: "#fff", fontSize: fontSize.base, fontWeight: fontWeight.semibold },
   trustRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, flexWrap: "wrap" },
   trustText: { color: "rgba(255,255,255,0.78)", fontSize: fontSize.caption, fontWeight: fontWeight.semibold },

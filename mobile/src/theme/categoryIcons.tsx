@@ -25,6 +25,12 @@ export const categoryIcons: Record<string, { Icon: LucideIcon; color: string }> 
   services: { Icon: Wrench, color: "#B8860B" },
   jobs: { Icon: Briefcase, color: "#5B4FE9" },
   other: { Icon: Package, color: "#6B7280" },
+  // Categories added by staff.
+  "boats-marine": { Icon: Ship, color: "#0369A1" },
+  "fishing-diving": { Icon: Fish, color: "#0891B2" },
+  sports: { Icon: Dumbbell, color: "#0B7285" },
+  "beauty-health": { Icon: Sparkles, color: "#DB2777" },
+  hobbies: { Icon: Guitar, color: "#7C3AED" },
 };
 
 // Icon names used in the category tree (backend/src/categoryTree.ts) and by staff.

@@ -1,3 +1,4 @@
+import { openSignIn } from "../hooks/useSignInGate";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, ScrollView, RefreshControl, Image } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -313,6 +314,12 @@ export default function HomeScreen() {
               <SeasonalMark size={14} />
             </View>
             <View style={styles.heroActions}>
+            {!user ? (
+              <Tap style={styles.signIn} onPress={openSignIn} scaleTo={0.94}>
+                <Text style={styles.signInText}>Sign in</Text>
+              </Tap>
+            ) : (
+            <>
             <Tap style={styles.bell} onPress={() => navigation.navigate("Notifications")} scaleTo={0.88} accessibilityLabel={`Notifications${notifications.total ? `, ${notifications.total} new` : ""}`}>
               <Bell size={20} color={colors.text} />
               <CountBadge count={notifications.total} style={styles.bellBadge} />
@@ -326,6 +333,8 @@ export default function HomeScreen() {
               <Text style={styles.avatarText}>{(user?.name ?? "?").charAt(0).toUpperCase()}</Text>
               <AvatarPhoto uri={user?.avatarUrl} />
             </Tap>
+            </>
+            )}
             </View>
           </View>
           <HomeSearchBar onSubmit={(q) => goToSearch({ q })} />
@@ -416,6 +425,8 @@ export default function HomeScreen() {
 }
 
 const useStyles = makeStyles((colors) => ({
+  signIn: { height: 40, paddingHorizontal: spacing.md + 2, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  signInText: { color: "#fff", fontSize: fontSize.sm, fontWeight: fontWeight.bold },
   container: { flex: 1, backgroundColor: colors.background },
   desktopColumn: { maxWidth: MAX_CONTENT_WIDTH, width: "100%", alignSelf: "center", paddingTop: spacing.lg, paddingBottom: spacing.xl * 2 },
   banner: {

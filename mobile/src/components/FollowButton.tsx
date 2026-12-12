@@ -1,7 +1,7 @@
+import { openSignIn } from "../hooks/useSignInGate";
 import React, { useEffect, useState } from "react";
 import { Text } from "react-native";
 import { Check, Plus } from "lucide-react-native";
-import { useNavigation } from "@react-navigation/native";
 import { api, errorMessage } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
@@ -49,13 +49,12 @@ export default function FollowButton({ sellerId, name, onChange, compact }: { se
   const { colors } = useTheme();
   const styles = useStyles();
   const toast = useToast();
-  const navigation = useNavigation<any>();
   const following = useFollowing(sellerId);
   const [busy, setBusy] = useState(false);
   if (user?.id === sellerId) return null;
 
   const toggle = async () => {
-    if (!user) return navigation.navigate("Welcome");
+    if (!user) return openSignIn();
     if (busy) return;
     setBusy(true);
     const next = !following;

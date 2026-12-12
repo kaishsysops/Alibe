@@ -1,3 +1,4 @@
+import { openSignIn } from "../hooks/useSignInGate";
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { api, errorMessage } from "./client";
 import { useAuth } from "./AuthContext";
@@ -75,7 +76,7 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
 
   const toggleFavorite = useCallback(
     (listingId: string) => {
-      if (!user) return;
+      if (!user) return openSignIn();
       const next = new Set(localIds.current);
       if (next.has(listingId)) next.delete(listingId);
       else next.add(listingId);

@@ -1,3 +1,4 @@
+import { openSignIn } from "../hooks/useSignInGate";
 import AwayNotice from "../components/AwayNotice";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, Image, ScrollView, ActivityIndicator, NativeSyntheticEvent, NativeScrollEvent, useWindowDimensions, Animated, Platform } from "react-native";
@@ -168,7 +169,8 @@ export default function ProductDetailScreen() {
   }, [listing?.id]);
 
   const [messageSeller, startingChat] = useSingleFlight(async () => {
-    if (!user || !listing) return;
+    if (!user) return openSignIn();
+    if (!listing) return;
     try {
       const conversation = await api.startConversation(listing.id, user.id);
       if (isDesktopWeb) navigation.navigate("Tabs", { screen: "ChatsTab", params: { id: conversation.id } });
@@ -287,7 +289,7 @@ export default function ProductDetailScreen() {
     </>
   );
 
-  const favoriteButton = listing && !isOwner && user && (
+  const favoriteButton = listing && !isOwner && (
     <Tap style={styles.circleButton} onPress={onFavorite} scaleTo={0.85} accessibilityLabel={favorited ? "Remove from saved" : "Save listing"}>
       <Animated.View style={{ transform: [{ scale: heartPop }] }}>
         <Heart size={20} color={favorited ? colors.accent : colors.text} fill={favorited ? colors.accent : "transparent"} />
@@ -484,7 +486,7 @@ export default function ProductDetailScreen() {
   ) : (
     <View style={{ flexDirection: "row", gap: spacing.sm }}>
       {available && listing.acceptsOffers !== false && (
-        <Tap style={[styles.primaryButton, styles.secondaryButton, { paddingHorizontal: spacing.md }]} onPress={() => setOfferOpen(true)}>
+        <Tap style={[styles.primaryButton, styles.secondaryButton, { paddingHorizontal: spacing.md }]} onPress={() => (user ? setOfferOpen(true) : openSignIn())}>
           <Tag size={17} color={colors.primary} />
           <Text style={[styles.primaryButtonText, { color: colors.primary }]}>Offer</Text>
         </Tap>
@@ -513,11 +515,8 @@ export default function ProductDetailScreen() {
         <WebNavBar />
         <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}>
           <View style={[styles.desktopColumn, { paddingHorizontal: gutter }]}>
-            <Tap style={styles.backLink} onPress={goBack} scaleTo={0.96}>
-              <ChevronLeft size={18} color={colors.textMuted} />
-              <Text style={styles.backLinkText}>Back</Text>
-            </Tap>
-            <View style={styles.desktopLayout}>
+            {/* The top bar has the Back button on desktop. */}
+            <View style={[styles.desktopLayout, { marginTop: spacing.lg }]}>
               <DesktopGallery images={listing.images} />
               <View style={styles.desktopInfo}>
                 <View style={styles.desktopInfoCard}>
