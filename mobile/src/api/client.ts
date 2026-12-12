@@ -215,6 +215,8 @@ export type DeliveryOption = "PICKUP" | "FERRY" | "COURIER";
 export type PublicSeller = {
   id: string;
   name: string;
+  // Away mode (only while it's on).
+  away?: { until: string; note: string | null } | null;
   verified?: boolean;
   rating?: SellerRating;
   username?: string | null;
@@ -257,6 +259,9 @@ export type Listing = {
   // Stock: left to sell, and delivered so far.
   quantity?: number;
   soldCount?: number;
+  // false: fixed price (no offers). deliveryFee: MVR when sent, 0 = free.
+  acceptsOffers?: boolean;
+  deliveryFee?: number | null;
   hiddenAt?: string | null;
   // Set on items from iBay mixed into a feed. These open the iBay item page.
   ibayItemId?: string;
@@ -272,6 +277,9 @@ export type Listing = {
 export type PaymentMethod = "CASH" | "BANK_TRANSFER";
 export type User = {
   id: string;
+  // Away mode: back on this date.
+  awayUntil?: string | null;
+  awayNote?: string | null;
   // Sign-in methods. An account always has at least one of them.
   phone: string | null;
   email?: string | null;
@@ -304,7 +312,8 @@ export type FullUser = Required<Omit<User, "createdAt">> & {
   paymentMethod: PaymentMethod | null;
   promoOptIn: boolean;
 };
-export type PublicUser = PublicSeller & { bio: string | null; createdAt: string; activeListingsCount: number; rating: SellerRating; deliveredCount: number };
+export type PublicUser = PublicSeller & { bio: string | null; createdAt: string; activeListingsCount: number; rating: SellerRating; deliveredCount: number; followers?: number };
+export type Following = { sellers: Array<PublicSeller & { store: { name: string; slug: string; logoUrl: string | null } | null; followedAt: string }>; listings: Listing[] };
 export type AdminSeller = {
   id: string;
   name: string;
@@ -610,6 +619,8 @@ export type Conversation = {
   unreadCount?: number;
 };
 export type ProfileUpdate = Partial<{
+  awayUntil: string | null;
+  awayNote: string | null;
   name: string;
   username: string | null;
   bio: string | null;
@@ -699,6 +710,8 @@ export type ListingInput = {
   description: string;
   price: number;
   quantity?: number;
+  acceptsOffers?: boolean;
+  deliveryFee?: number | null;
   condition: Listing["condition"];
   categoryId: string;
   islandId: string;
@@ -914,6 +927,9 @@ export const api = {
   notifications: (userId: string) => request<Notifications>(`/notifications/${userId}`),
 
   favorites: (userId: string) => request<Listing[]>(`/favorites/${userId}`),
+  following: (userId: string) => request<Following>(`/follows/${userId}`),
+  follow: (userId: string, sellerId: string) => request<{ following: boolean; followers: number }>(`/follows`, { method: "POST", body: JSON.stringify({ userId, followeeId: sellerId }) }),
+  unfollow: (userId: string, sellerId: string) => request<{ following: boolean; followers: number }>(`/follows/${userId}/${sellerId}`, { method: "DELETE" }),
   addFavorite: (userId: string, listingId: string) =>
     request(`/favorites`, { method: "POST", body: JSON.stringify({ userId, listingId }) }),
   removeFavorite: (userId: string, listingId: string) =>

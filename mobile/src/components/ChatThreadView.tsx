@@ -1,3 +1,4 @@
+import AwayNotice from "./AwayNotice";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, TextInput, FlatList, Platform, AppState, Image, ActivityIndicator } from "react-native";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
@@ -351,7 +352,8 @@ export default function ChatThreadView({
 
   const listing = conversation.listing;
   const pendingOffer = offers.find((o) => o.status === "PENDING");
-  const canOffer = listing.status === "ACTIVE" && !blocked;
+  // Fixed-price items: buyers can't haggle (the seller can still send a price).
+  const canOffer = listing.status === "ACTIVE" && !blocked && (!isBuyer || listing.acceptsOffers !== false);
   // Rating only makes sense once the buyer actually has the item.
   const canRate = isBuyer && order?.status === "DELIVERED";
   // Plain-language pointer to the order and whose turn it is.
@@ -403,6 +405,7 @@ export default function ChatThreadView({
 
   return (
     <View style={{ flex: 1 }}>
+      {isBuyer && other && <AwayNotice seller={other} style={{ marginHorizontal: spacing.md, marginTop: spacing.sm }} />}
       <Tap style={styles.listingBanner} onPress={() => navigation.navigate("ProductDetail", { id: listing.id })} scaleTo={0.98}>
         <ListingImage uri={mediaUrl(listing.images[0])} style={styles.listingThumb} />
         <View style={{ flex: 1, minWidth: 0 }}>

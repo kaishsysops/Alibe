@@ -1,3 +1,4 @@
+import AwayModeCard from "../components/AwayModeCard";
 import React, { useCallback, useRef, useState } from "react";
 import { View, Text, ScrollView, ActivityIndicator, RefreshControl } from "react-native";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
@@ -256,6 +257,7 @@ export default function SellerAccountScreen() {
         )}
 
         {/* Alibe Pay: card payments for item sales. */}
+        <AwayModeCard />
         <CardPaymentsSettings />
 
         <View style={styles.rules}>

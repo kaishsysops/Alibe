@@ -92,6 +92,7 @@ const SELF_PATHS: Array<[string | null, RegExp]> = [
   [null, /^\/orders\/mine\/([^/]+)/],
   [null, /^\/listings\/mine\/([^/]+)/],
   [null, /^\/favorites\/([^/]+)/],
+  [null, /^\/follows\/([^/]+)/],
   [null, /^\/notifications\/([^/]+)/],
   [null, /^\/blocks\/([^/]+)/],
   ["GET", /^\/saved-searches\/([^/]+)$/],

@@ -54,6 +54,8 @@ type Draft = {
   price: string;
   // How many the seller has.
   quantity?: number;
+  acceptsOffers?: boolean;
+  deliveryFee?: string;
   condition: Listing["condition"];
   categoryId?: string;
   // Answers to the category's questions (brand, storage, year...).
@@ -228,6 +230,8 @@ function SellForm() {
         description: description.trim() || "No description provided.",
         price: Number(price),
         quantity: draft.quantity ?? 1,
+        acceptsOffers: draft.acceptsOffers ?? true,
+        deliveryFee: draft.deliveryFee ? Number(draft.deliveryFee) : null,
         condition,
         categoryId,
         attributes,
@@ -341,6 +345,20 @@ function SellForm() {
         <Text style={styles.fieldLabel}>How many do you have?</Text>
         <QuantityStepper value={draft.quantity ?? 1} onChange={(n) => update({ quantity: n })} label="How many do you have" />
         {(draft.quantity ?? 1) > 1 && <Text style={styles.helper}>Buyers can order until all {draft.quantity} are gone. The price is for one.</Text>}
+        <Text style={styles.fieldLabel}>Offers</Text>
+        <View style={{ flexDirection: "row", gap: spacing.sm }}>
+          {[
+            { on: true, label: "Open to offers" },
+            { on: false, label: "Fixed price" },
+          ].map((o) => {
+            const active = (draft.acceptsOffers ?? true) === o.on;
+            return (
+              <Tap key={o.label} style={[styles.offerChip, active && styles.offerChipOn]} onPress={() => update({ acceptsOffers: o.on })} scaleTo={0.96} accessibilityRole="radio" accessibilityState={{ selected: active }}>
+                <Text style={[styles.offerChipText, active && { color: colors.primary }]}>{o.label}</Text>
+              </Tap>
+            );
+          })}
+        </View>
         <Text style={styles.fieldLabel}>Description</Text>
         <TextInput
           style={[styles.input, styles.textArea]}
@@ -446,6 +464,15 @@ function SellForm() {
             placeholderTextColor={colors.textMuted}
             maxLength={200}
           />
+        )}
+        {(draft.deliveryOptions.includes("FERRY") || draft.deliveryOptions.includes("COURIER")) && (
+          <>
+            <Text style={styles.fieldLabel}>Delivery fee (optional)</Text>
+            <View style={styles.priceField}>
+              <Text style={styles.currency}>MVR</Text>
+              <TextInput style={styles.priceInput} value={draft.deliveryFee ?? ""} onChangeText={(t) => update({ deliveryFee: t.replace(/\D/g, "") })} keyboardType="number-pad" placeholder="0 for free delivery" placeholderTextColor={colors.textMuted} maxLength={6} />
+            </View>
+          </>
         )}
 
         <Text style={[styles.fieldLabel, { marginTop: spacing.lg }]}>Review</Text>
@@ -689,6 +716,9 @@ const useStyles = makeStyles((colors) => ({
   },
   textArea: { height: 130, paddingTop: spacing.sm + 4, textAlignVertical: "top" },
   counter: { fontSize: fontSize.caption, color: colors.textMuted, alignSelf: "flex-end", marginTop: 4 },
+  offerChip: { flex: 1, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: "center", justifyContent: "center" },
+  offerChipOn: { borderColor: colors.primary, backgroundColor: colors.primaryTint },
+  offerChipText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
   priceField: { flexDirection: "row", alignItems: "center", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, height: 50, paddingHorizontal: spacing.md },
   currency: { fontSize: fontSize.md, color: colors.textMuted, fontWeight: fontWeight.semibold, marginRight: spacing.sm },
   priceInput: { flex: 1, height: "100%", fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text, outlineStyle: "none" as any },

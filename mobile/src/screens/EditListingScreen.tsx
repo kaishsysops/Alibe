@@ -45,6 +45,8 @@ type Form = {
   // Left to sell; only sent when changed (0 = sold out).
   quantity: number;
   startQuantity: number;
+  acceptsOffers?: boolean;
+  deliveryFee?: string;
   description: string;
   condition: Listing["condition"];
   categoryId: string;
@@ -95,6 +97,8 @@ export default function EditListingScreen() {
           price: String(l.price),
           quantity: l.quantity ?? 1,
           startQuantity: l.quantity ?? 1,
+          acceptsOffers: l.acceptsOffers ?? true,
+          deliveryFee: l.deliveryFee != null ? String(l.deliveryFee) : "",
           description: l.description,
           condition: l.condition,
           categoryId: l.category.id,
@@ -136,6 +140,8 @@ export default function EditListingScreen() {
         title: form.title.trim(),
         price: Number(form.price),
         ...(form.quantity !== form.startQuantity ? { quantity: form.quantity } : {}),
+        acceptsOffers: form.acceptsOffers ?? true,
+        deliveryFee: form.deliveryFee ? Number(form.deliveryFee) : null,
         description: form.description.trim() || "No description provided.",
         condition: form.condition,
         categoryId: form.categoryId,
@@ -279,8 +285,17 @@ export default function EditListingScreen() {
               )}
             </View>
             {form.deliveryOptions.some((d) => d !== "PICKUP") && (
-              <TextInput style={[styles.input, { marginTop: spacing.sm }]} value={form.deliveryNote} onChangeText={(t) => set({ deliveryNote: t })} placeholder="Delivery note (optional)" placeholderTextColor={colors.textMuted} maxLength={200} />
+              <>
+                <TextInput style={[styles.input, { marginTop: spacing.sm }]} value={form.deliveryNote} onChangeText={(t) => set({ deliveryNote: t })} placeholder="Delivery note (optional)" placeholderTextColor={colors.textMuted} maxLength={200} />
+                <Text style={styles.label}>Delivery fee, MVR (optional)</Text>
+                <TextInput style={styles.input} value={form.deliveryFee ?? ""} onChangeText={(t) => set({ deliveryFee: t.replace(/\D/g, "") })} keyboardType="number-pad" placeholder="0 for free delivery" placeholderTextColor={colors.textMuted} maxLength={6} />
+              </>
             )}
+            <Text style={styles.label}>Offers</Text>
+            <View style={styles.chipGrid}>
+              {chip("Open to offers", form.acceptsOffers !== false, () => set({ acceptsOffers: true }))}
+              {chip("Fixed price", form.acceptsOffers === false, () => set({ acceptsOffers: false }))}
+            </View>
           </View>
 
           <Tap style={styles.deleteButton} onPress={confirmDelete} disabled={deleting}>

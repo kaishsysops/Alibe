@@ -1,3 +1,4 @@
+import { notifyFollowers } from "./follows.js";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db.js";
@@ -251,6 +252,8 @@ const createListingSchema = z.object({
   price: z.number().int().nonnegative(),
   // How many the seller has (an order takes from it).
   quantity: z.number().int().min(1).max(999).optional(),
+  acceptsOffers: z.boolean().optional(),
+  deliveryFee: z.number().int().min(0).max(100_000).nullable().optional(),
   condition: z.enum(["NEW", "LIKE_NEW", "GOOD", "FAIR"]),
   categoryId: z.string(),
   islandId: z.string(),
@@ -320,6 +323,7 @@ listingsRouter.post("/", async (req, res) => {
     if (asStore && !storeId) return res.status(400).json({ error: "Your store isn't approved yet, so post this as yourself for now." });
     const listing = await prisma.listing.create({ data: { ...fields, attributes, storeId, status: holdReason ? "PENDING" : "ACTIVE", holdReason }, include: listingInclude });
     checkListingPhotosLater(listing.id);
+    if (listing.status === "ACTIVE") void notifyFollowers(listing).catch((e) => console.error("[follow] notify", e));
     res.status(201).json((await serializeListings([listing]))[0]);
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002" && clientRequestId) {
@@ -425,6 +429,11 @@ listingsRouter.patch("/:id", async (req, res) => {
     }
   }
   if (data.images) checkListingPhotosLater(listing.id);
+  // Back in stock: people who saved it while it was sold out hear about it.
+  if ((existing.status === "SOLD" || existing.status === "RESERVED") && existing.quantity === 0 && listing.status === "ACTIVE" && listing.quantity > 0 && !listing.hiddenAt) {
+    const savers = await prisma.favorite.findMany({ where: { listingId: listing.id }, select: { userId: true } });
+    for (const { userId } of savers) notifyUser(userId, "Back in stock", `${listing.title} is available again.`, { type: "listing", listingId: listing.id });
+  }
   res.json((await serializeListings([listing]))[0]);
 });
 

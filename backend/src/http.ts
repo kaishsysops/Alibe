@@ -28,6 +28,10 @@ const FIELD_LABELS: Record<string, string> = {
   text: "Message",
   whatsappNumber: "WhatsApp number",
   viberNumber: "Viber number",
+  awayUntil: "Away date",
+  awayNote: "Away note",
+  quantity: "Quantity",
+  deliveryFee: "Delivery fee",
 };
 
 // Turns a zod error into one human sentence the app can show in a toast,
@@ -36,7 +40,11 @@ export function sendValidationError(res: Response, error: ZodError) {
   const issue = error.issues[0];
   const field = String(issue?.path[0] ?? "");
   const label = FIELD_LABELS[field] ?? "Some details";
-  let message = `${label} looks invalid.`;
+  // A field we have a name for reads "Title looks wrong"; anything else gets
+  // a plain sentence (never "Some details looks invalid").
+  const wrong = FIELD_LABELS[field] ? `${label} doesn't look right.` : "Something in that doesn't look right. Please check and try again.";
+  let message = wrong;
+  if (field === "awayUntil") message = "Away mode can last up to 90 days.";
   if (issue?.code === "too_small" && issue.type === "string") {
     message = issue.minimum === 1 ? `${label} can't be empty.` : `${label} must be at least ${issue.minimum} characters.`;
   } else if (issue?.code === "too_big" && issue.type === "string") {
@@ -44,7 +52,7 @@ export function sendValidationError(res: Response, error: ZodError) {
   } else if (issue?.code === "invalid_string" && issue.validation === "email") {
     message = "Please enter a valid email address.";
   } else if (issue?.code === "invalid_string" && issue.validation === "regex") {
-    message = field === "username" ? "Usernames can only use letters, numbers and underscores." : `${label} looks invalid.`;
+    message = field === "username" ? "Usernames can only use letters, numbers and underscores." : wrong;
   }
   return res.status(400).json({ error: message });
 }

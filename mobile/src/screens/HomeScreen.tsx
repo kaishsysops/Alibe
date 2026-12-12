@@ -44,6 +44,14 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const { user } = useAuth();
+  // New items from sellers and stores this person follows.
+  const [fromFollowed, setFromFollowed] = useState<Listing[]>([]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!user) return setFromFollowed([]);
+      api.following(user.id).then((f) => setFromFollowed(f.listings)).catch(() => {});
+    }, [user?.id])
+  );
   const { isDesktopWeb, width, gutter, contentWidth } = useResponsive();
   const [categories, setCategories] = useState<Category[]>([]);
   // The whole tree too, for a category's subcategory cards.
@@ -357,6 +365,9 @@ export default function HomeScreen() {
           failed ? listingsError : emptyMarket
         ) : (
           <>
+            {fromFollowed.length > 0 && (
+              <HomeRail title="From sellers you follow" data={fromFollowed.slice(0, 12)} onPressItem={goToProduct} horizontalPadding={gutter} />
+            )}
             {recentlyViewed.length >= 2 && (
               <HomeRail title="Recently viewed" data={recentlyViewed.slice(0, 12)} onPressItem={goToProduct} horizontalPadding={gutter} />
             )}

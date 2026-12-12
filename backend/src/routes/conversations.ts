@@ -211,6 +211,8 @@ conversationsRouter.post("/:id/offers", async (req, res) => {
   if (!conversation) return res.status(404).json({ error: "This conversation no longer exists." });
   if (fromId !== conversation.buyerId && fromId !== conversation.sellerId) return res.status(403).json({ error: "You're not part of this chat." });
   if (conversation.listing.status !== "ACTIVE") return res.status(409).json({ error: "This item isn't available for offers any more." });
+  // Fixed price: buyers can't haggle (the seller can still send a price).
+  if (!conversation.listing.acceptsOffers && fromId === conversation.buyerId) return res.status(409).json({ error: "This item is a fixed price, so it doesn't take offers." });
   if (await isBlockedBetween(conversation.buyerId, conversation.sellerId)) return res.status(403).json({ error: "You can't send offers in this chat." });
 
   const offer = await prisma.$transaction(async (tx) => {

@@ -17,6 +17,8 @@ export function publicUser(u: User) {
     phone: u.showPhone ? u.phone : null,
     whatsapp: u.whatsappEnabled ? u.whatsappNumber || u.phone : null,
     viber: u.viberEnabled ? u.viberNumber || u.phone : null,
+    // Away mode, only while it's in the future.
+    away: u.awayUntil && u.awayUntil > new Date() ? { until: u.awayUntil, note: u.awayNote } : null,
   };
 }
 

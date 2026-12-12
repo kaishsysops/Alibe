@@ -118,6 +118,12 @@ model User {
   disputeEvidence        DisputeEvidence[]
   // Where Alibe pays out card sales (kept apart so no user lookup can expose it).
   payoutAccount  PayoutAccount?
+  // Away mode: the seller is on a break until this date (listings stay up,
+  // buyers are told replies may be slow).
+  awayUntil     DateTime?
+  awayNote      String?
+  following     Follow[]       @relation("Following")
+  followers     Follow[]       @relation("Followers")
 }
 
 enum Condition {
@@ -158,6 +164,10 @@ model Listing {
   // order puts it back) and how many have been delivered.
   quantity      Int            @default(1)
   soldCount     Int            @default(0)
+  // false: fixed price, buyers can't send offers.
+  acceptsOffers Boolean        @default(true)
+  // Delivery cost in MVR when it's sent (null: not set, 0: free delivery).
+  deliveryFee   Int?
   condition     Condition      @default(GOOD)
   status        ListingStatus  @default(ACTIVE)
   images        String[]
@@ -818,4 +828,18 @@ model PayoutAdjustment {
   createdAt     DateTime      @default(now())
 
   @@index([userId, createdAt])
+}
+
+// A buyer following a seller (or their store): new posts show in their
+// Following feed and, at most every few hours, as a notification.
+model Follow {
+  followerId String
+  follower   User      @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
+  sellerId   String
+  seller     User      @relation("Followers", fields: [sellerId], references: [id], onDelete: Cascade)
+  notifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@id([followerId, sellerId])
+  @@index([sellerId])
 }

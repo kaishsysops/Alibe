@@ -1,3 +1,4 @@
+import AwayNotice from "../components/AwayNotice";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, Image, ScrollView, ActivityIndicator, NativeSyntheticEvent, NativeScrollEvent, useWindowDimensions, Animated, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -341,6 +342,11 @@ export default function ProductDetailScreen() {
             </Text>
           </View>
         )}
+        {listing.acceptsOffers === false && (
+          <View style={styles.tag}>
+            <Text style={styles.tagText}>Fixed price</Text>
+          </View>
+        )}
         {(listing.soldCount ?? 0) > 0 && (
           <View style={styles.tag}>
             <Text style={styles.tagText}>{listing.soldCount} sold</Text>
@@ -386,6 +392,7 @@ export default function ProductDetailScreen() {
         </View>
         <ChevronRight size={18} color={colors.textMuted} />
       </Tap>
+      {!isOwner && available && <AwayNotice seller={listing.seller} style={{ marginTop: spacing.sm }} />}
 
       {!isOwner && available && (
         <Tap style={styles.safetyRow} onPress={() => navigation.navigate("Safety")} scaleTo={0.98} accessibilityLabel="How Alibe keeps you safe">
@@ -454,6 +461,9 @@ export default function ProductDetailScreen() {
         <>
           <Text style={styles.sectionTitle}>Where it is and how to get it</Text>
           <ListingLocationCard island={listing.island} deliveryOptions={listing.deliveryOptions} />
+          {listing.deliveryFee != null && listing.deliveryOptions?.some((d) => d !== "PICKUP") && (
+            <Text style={styles.deliveryFee}>{listing.deliveryFee === 0 ? "Free delivery" : `Delivery MVR ${listing.deliveryFee.toLocaleString("en-US")}`}</Text>
+          )}
           {!!listing.deliveryNote && <Text style={styles.deliveryNote}>{listing.deliveryNote}</Text>}
         </>
       )}
@@ -473,7 +483,7 @@ export default function ProductDetailScreen() {
     </View>
   ) : (
     <View style={{ flexDirection: "row", gap: spacing.sm }}>
-      {available && (
+      {available && listing.acceptsOffers !== false && (
         <Tap style={[styles.primaryButton, styles.secondaryButton, { paddingHorizontal: spacing.md }]} onPress={() => setOfferOpen(true)}>
           <Tag size={17} color={colors.primary} />
           <Text style={[styles.primaryButtonText, { color: colors.primary }]}>Offer</Text>
@@ -645,6 +655,7 @@ const useStyles = makeStyles((colors) => ({
   deliveryRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   deliveryChip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.sm + 4, height: 34, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
   deliveryText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
+  deliveryFee: { marginTop: spacing.sm, fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.success },
   deliveryNote: { marginTop: spacing.sm, fontSize: fontSize.sm, color: colors.textMuted, lineHeight: fontSize.sm * 1.45 },
   description: { color: colors.text, fontSize: fontSize.md, lineHeight: fontSize.md * 1.55 },
   footer: {

@@ -1,3 +1,5 @@
+import FollowButton from "../components/FollowButton";
+import AwayNotice from "../components/AwayNotice";
 import React, { useEffect, useState } from "react";
 import { View, Text } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -101,6 +103,16 @@ export default function SellerProfileScreen() {
             {seller.username ? `@${seller.username}  ·  ` : ""}Since {memberSince}
           </Text>
           <TrustBadge userId={seller.id} />
+          {!isMe && (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, marginTop: spacing.sm }}>
+              <FollowButton sellerId={seller.id} name={seller.name} compact onChange={(followers) => setSeller((s) => (s ? { ...s, followers } : s))} />
+              {(seller.followers ?? 0) > 0 && (
+                <Text style={styles.meta}>
+                  {seller.followers} follower{seller.followers === 1 ? "" : "s"}
+                </Text>
+              )}
+            </View>
+          )}
           {!!seller.bio && <Text style={styles.bio}>{seller.bio}</Text>}
           {!!seller.store && (
             <Tap style={styles.storeLink} onPress={() => navigation.navigate("Store", { slug: seller.store!.slug })} scaleTo={0.97} accessibilityLabel={`Visit ${seller.store.name}`}>
@@ -110,6 +122,7 @@ export default function SellerProfileScreen() {
           )}
         </View>
       </View>
+      {!isMe && <AwayNotice seller={seller} style={{ marginTop: spacing.md }} />}
       {!isMe && hasContactOptions(seller) && (
         <View style={styles.contactRow}>
           <Text style={styles.contactLabel}>Contact</Text>

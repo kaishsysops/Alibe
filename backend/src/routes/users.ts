@@ -56,6 +56,7 @@ usersRouter.get("/:id", async (req, res) => {
     activeListingsCount: user._count.listings,
     rating: ratings.get(user.id) ?? { average: 0, count: 0 },
     deliveredCount: await deliveredCount(user.id),
+    followers: await prisma.follow.count({ where: { followerId: { not: user.id }, sellerId: user.id } }),
     badge: b?.badge ?? null,
     store: b?.store ?? null,
   });
@@ -99,6 +100,9 @@ const updateSchema = z.object({
   whatsappNumber: phoneField.nullable().optional(),
   viberEnabled: z.boolean().optional(),
   viberNumber: phoneField.nullable().optional(),
+  // Away mode: back on this date (null: here). Up to 90 days ahead.
+  awayUntil: z.coerce.date().refine((d) => d.getTime() < Date.now() + 91 * 86_400_000, "away").nullable().optional(),
+  awayNote: z.string().trim().max(140).nullable().optional(),
 });
 
 usersRouter.patch("/:id", async (req, res) => {

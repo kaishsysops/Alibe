@@ -1,3 +1,4 @@
+import FollowButton from "../components/FollowButton";
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, ActivityIndicator, RefreshControl } from "react-native";
 import { Image } from "expo-image";
@@ -69,6 +70,7 @@ export default function StoreScreen() {
             <MessageCircle size={17} color="#fff" />
             <Text style={styles.primaryText}>Contact the store</Text>
           </Tap>
+          <FollowButton sellerId={page.owner.id} name={page.store.name} />
           <Tap style={styles.secondary} onPress={share} scaleTo={0.95} accessibilityLabel="Share this store">
             <Share2 size={18} color={colors.text} />
           </Tap>
