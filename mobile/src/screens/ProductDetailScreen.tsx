@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, Image, ScrollView, ActivityIndicator, NativeSyntheticEvent, NativeScrollEvent, useWindowDimensions, Animated, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { MapPin, MessageCircle, Heart, CheckCircle2, RotateCcw, PackageSearch, ChevronRight, ChevronLeft, Clock, Tag, Share2, MoreHorizontal, Pencil, Truck, Ship, Hand, Flag, Ban, ShieldCheck, Rocket, CreditCard } from "lucide-react-native";
+import { Copy, MapPin, MessageCircle, Heart, CheckCircle2, RotateCcw, PackageSearch, ChevronRight, ChevronLeft, Clock, Tag, Share2, MoreHorizontal, Pencil, Truck, Ship, Hand, Flag, Ban, ShieldCheck, Rocket, CreditCard } from "lucide-react-native";
 import { api, Category, errorMessage, Listing, newClientId, DeliveryOption } from "../api/client";
 import { buildCategoryTree } from "../utils/categoryTree";
 import { VerifiedBadge, SellerBadgeIcon } from "../components/Badges";
@@ -473,6 +473,7 @@ export default function ProductDetailScreen() {
   );
 
   const primaryAction = isOwner ? (
+    <View style={{ gap: spacing.sm }}>
     <View style={{ flexDirection: "row", gap: spacing.sm }}>
       <Tap style={[styles.primaryButton, styles.secondaryButton, { paddingHorizontal: spacing.md }]} onPress={() => navigation.navigate("EditListing", { id: listing.id })} accessibilityLabel="Edit listing">
         <Pencil size={17} color={colors.primary} />
@@ -482,6 +483,12 @@ export default function ProductDetailScreen() {
         {!available ? <RotateCcw size={18} color={colors.primary} /> : <CheckCircle2 size={18} color="#fff" />}
         <Text style={[styles.primaryButtonText, !available && { color: colors.primary }]}>{!available ? "Mark as available" : "Mark as sold"}</Text>
       </Tap>
+    </View>
+    {/* Repeat sellers: start a new post from this one (photos aside). */}
+    <Tap style={styles.copyLink} onPress={() => navigation.navigate("Tabs", { screen: "SellTab", params: { copyFrom: listing.id } })} scaleTo={0.97} accessibilityRole="link">
+      <Copy size={15} color={colors.textMuted} />
+      <Text style={styles.copyLinkText}>Sell another like this</Text>
+    </Tap>
     </View>
   ) : (
     <View style={{ flexDirection: "row", gap: spacing.sm }}>
@@ -654,6 +661,8 @@ const useStyles = makeStyles((colors) => ({
   deliveryRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   deliveryChip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.sm + 4, height: 34, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
   deliveryText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
+  copyLink: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 6 },
+  copyLinkText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted },
   deliveryFee: { marginTop: spacing.sm, fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.success },
   deliveryNote: { marginTop: spacing.sm, fontSize: fontSize.sm, color: colors.textMuted, lineHeight: fontSize.sm * 1.45 },
   description: { color: colors.text, fontSize: fontSize.md, lineHeight: fontSize.md * 1.55 },

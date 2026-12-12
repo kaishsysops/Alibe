@@ -2,7 +2,7 @@ import QuantityStepper from "../components/QuantityStepper";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, TextInput, Image, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, BackHandler } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import { ImagePlus, ChevronLeft, ChevronRight, Check, TrendingUp, Star, X, Plus, Phone, ShieldCheck } from "lucide-react-native";
 import { api, Category, Atoll, Island, newClientId, errorMessage, Listing, ListingAttributes, DeliveryOption, uploadMedia, mediaUrl, SellerMe } from "../api/client";
@@ -119,6 +119,32 @@ function SellForm() {
   const [atolls, setAtolls] = useState<Atoll[]>([]);
   const [priceHint, setPriceHint] = useState<{ min: number; max: number } | null>(null);
   const [draft, setDraft, { hydrated, clear }] = usePersistentState<Draft>(`${DRAFT_PREFIX}sell.${user?.id}`, emptyDraft());
+  // "Sell another like this": start from one of the seller's listings, without its photos.
+  const copyFrom: string | undefined = (useRoute() as any).params?.copyFrom;
+  useEffect(() => {
+    if (!hydrated || !copyFrom) return;
+    api
+      .listing(copyFrom)
+      .then((l) => {
+        setDraft({
+          ...emptyDraft(),
+          title: l.title,
+          description: l.description,
+          price: String(l.price),
+          condition: l.condition,
+          categoryId: l.category.id,
+          attributes: l.attributes ?? {},
+          islandId: l.island.id,
+          deliveryOptions: l.deliveryOptions?.length ? l.deliveryOptions : ["PICKUP"],
+          deliveryNote: l.deliveryNote ?? "",
+          acceptsOffers: l.acceptsOffers ?? true,
+          deliveryFee: l.deliveryFee != null ? String(l.deliveryFee) : "",
+        });
+        toast.success("Copied. Add photos and it's ready to post.");
+      })
+      .catch(() => {})
+      .finally(() => (navigation as any).setParams({ copyFrom: undefined }));
+  }, [hydrated, copyFrom]);
   const update = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
   const { step, images, coverIndex, title, description, price, condition, categoryId, islandId } = draft;
   const attributes = draft.attributes ?? {};

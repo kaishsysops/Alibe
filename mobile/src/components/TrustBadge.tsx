@@ -1,3 +1,4 @@
+import { useAuth } from "../api/AuthContext";
 import React, { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { ShieldAlert, ShieldCheck, Shield, Sparkles } from "lucide-react-native";
@@ -64,6 +65,8 @@ export function trustFacts(t: TrustSummary) {
 
 // Pill + optional facts line. `compact` shows the pill only.
 export default function TrustBadge({ userId, compact, showFacts = true }: { userId: string; compact?: boolean; showFacts?: boolean }) {
+  // The "take extra care" warning is for buyers, never about yourself.
+  const { user } = useAuth();
   const styles = useStyles();
   const { colors } = useTheme();
   const trust = useTrust(userId);
@@ -76,7 +79,7 @@ export default function TrustBadge({ userId, compact, showFacts = true }: { user
         <Text style={[styles.pillText, { color: meta.color }]}>{meta.label}</Text>
       </View>
       {!compact && showFacts && <Text style={styles.facts}>{trustFacts(trust)}</Text>}
-      {!compact && trust.level === "NEW" && <Text style={[styles.facts, { color: colors.text }]}>New accounts can be genuine, but take extra care: meet in person or pay only at handover.</Text>}
+      {!compact && trust.level === "NEW" && user?.id !== userId && <Text style={[styles.facts, { color: colors.text }]}>New accounts can be genuine, but take extra care: meet in person or pay only at handover.</Text>}
       {!compact && trust.level === "CAUTION" && <Text style={[styles.facts, { color: colors.danger }]}>Several people reported this account recently. Be very careful.</Text>}
     </View>
   );
