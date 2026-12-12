@@ -89,7 +89,11 @@ shareRouter.get("/home", async (_req, res) => {
       prisma.listing.findMany({ where: liveListing, select: itemSelect, orderBy: { createdAt: "desc" }, take: 40 }),
       prisma.listing.count({ where: liveListing }),
     ]);
-    const description = `Buy and sell in the Maldives on Alibe: ${total.toLocaleString("en-US")} items for sale, from phones and furniture to cars, boats and fashion. Free to list, chat with sellers, in Malé, Hulhumalé, Addu and every atoll.`;
+    // The count only once it's impressive: "0 items for sale" in Google's
+    // snippet would put people off.
+    const description = total >= 100
+      ? `Buy and sell in the Maldives on Alibe: ${total.toLocaleString("en-US")} items for sale, from phones and furniture to cars, boats and fashion. Free to list, chat with sellers, in Malé, Hulhumalé, Addu and every atoll.`
+      : "Buy and sell in the Maldives on Alibe: phones, furniture, cars, boats, fashion and more. Free to list, chat with sellers, in Malé, Hulhumalé, Addu and every atoll.";
     return page({
       title: "Alibe Maldives: Buy and Sell Online | Phones, Cars, Furniture and More",
       description,
