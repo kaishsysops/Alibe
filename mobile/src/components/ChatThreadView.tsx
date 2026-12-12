@@ -30,7 +30,7 @@ import { appIsVisible } from "../utils/visibility";
 
 // An open chat checks for new messages every 4 seconds while it's on screen.
 const POLL_INTERVAL_MS = 4000;
-const QUICK_REPLIES_BUYER = ["Is this still available?", "What's your best price?", "Can I see it today?"];
+const QUICK_REPLIES_BUYER = ["Is this still available?", "What's your best price?", "Can you send more photos?", "Can you deliver to my island?", "Can I see it today?"];
 const QUICK_REPLIES_SELLER = ["Yes, it's available.", "Price is firm, sorry.", "When can you pick it up?"];
 
 type Media = { localUri: string; mime: string; type: "IMAGE" | "VIDEO" };
@@ -400,7 +400,10 @@ export default function ChatThreadView({
     );
   };
 
-  const quickReplies = isBuyer ? QUICK_REPLIES_BUYER : QUICK_REPLIES_SELLER;
+  // Fixed-price items skip the haggling question; pickup-only items skip delivery.
+  const quickReplies = isBuyer
+    ? QUICK_REPLIES_BUYER.filter((q) => !(q.includes("best price") && listing.acceptsOffers === false) && !(q.includes("deliver") && !listing.deliveryOptions?.some((d) => d !== "PICKUP")))
+    : QUICK_REPLIES_SELLER;
   const showPayTip = isBuyer && !payTipClosed && order?.status !== "DELIVERED";
 
   return (

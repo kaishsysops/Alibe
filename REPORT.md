@@ -1,11 +1,11 @@
 # Overnight report
 
-Last updated: 13 Dec, about 5am. Everything below is pushed to `main`.
+Last updated: 13 Dec, 4:50am, when my credits ran out. I'll pick up again when they reset. Everything below is pushed to `main`.
 
 ## Do these 3 things first
 
 1. **Make the GitHub repo private.** GitHub → kaishsysops/Alibe → Settings → General → Danger Zone → Change visibility. Right now anyone can read the code.
-2. **Run `./deploy.sh`.** Nothing from tonight is live until you do. It also applies database updates 12 to 15, which add instant payouts, payment choice, stock, follows, away mode, fixed price and delivery fees.
+2. **Run `./deploy.sh`.** Nothing from tonight is live until you do. It also applies database updates 12 to 16, which add instant payouts, payment choice, stock, follows, away mode, fixed price, delivery fees and the still-selling nudges.
 3. **When BML gives you keys,** put these in the server's `.env`:
    ```
    BML_API_KEY=sk_...        (the secret key from the BML merchant portal)
@@ -29,6 +29,8 @@ Last updated: 13 Dec, about 5am. Everything below is pushed to `main`.
 | **Browse without an account** | Visitors can look at items, sellers, stores and search before signing up, and shared WhatsApp links open the item instead of a sign-in wall. Message, offer, save, follow and sell ask them to sign in. The welcome screen has "Look around first". This is the biggest lesson from successful marketplaces: let people see what's there first. |
 | **Order receipts** | Delivered orders show a receipt. Print it or save it as a PDF on the web, or share it on a phone. |
 | **Sales summary** | My listings shows this month's sales against last month's, plus a "2 to send" shortcut. |
+| **"Still selling it?" nudges** | Listings nobody has touched in a month send their seller one push asking them to mark it sold or lower the price. A store gets one push, not one per item. |
+| **Smarter chat quick replies** | Buyers also get "Can you send more photos?" and "Can you deliver to my island?". Fixed-price items drop "What's your best price?". |
 | **Sell another like this** | On your own item, one tap starts a new post with the same details. You just add photos. |
 
 ## Look and feel fixes
