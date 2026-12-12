@@ -220,28 +220,60 @@ export default function EditProfileScreen() {
       {header}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-          <Section title="App colour">
-            <View style={{ padding: spacing.md }}>
-              <AccentPicker />
-            </View>
-          </Section>
-
-          <Section title="Light or dark">
-            <View style={styles.modeRow}>
-              {([
-                { key: "system", label: "Automatic", Icon: SunMoon },
-                { key: "light", label: "Light", Icon: Sun },
-                { key: "dark", label: "Dark", Icon: Moon },
-              ] as const).map(({ key, label, Icon }) => {
-                const active = mode === key;
-                return (
-                  <Tap key={key} style={[styles.modeOption, active && styles.modeOptionActive]} onPress={() => setMode(key)} scaleTo={0.94} accessibilityState={{ selected: active }}>
-                    <Icon size={22} color={active ? colors.primary : colors.textMuted} />
-                    <Text style={[styles.modeLabel, active && { color: colors.primary }]}>{label}</Text>
+          <Section title="Public profile">
+            <View style={styles.avatarRow}>
+              <Tap style={[styles.avatarPreview, { backgroundColor: form.avatarColor }]} onPress={pickPhoto} disabled={uploadingPhoto} scaleTo={0.92} accessibilityLabel={form.avatarUrl ? "Change profile photo" : "Add profile photo"}>
+                <Text style={styles.avatarPreviewText}>{(form.name || "?").charAt(0).toUpperCase()}</Text>
+                <AvatarPhoto uri={form.avatarUrl} />
+                {uploadingPhoto ? (
+                  <View style={styles.avatarBusy}>
+                    <ActivityIndicator color="#fff" />
+                  </View>
+                ) : (
+                  <View style={styles.cameraBadge}>
+                    <Camera size={12} color="#fff" strokeWidth={2.6} />
+                  </View>
+                )}
+              </Tap>
+              <View style={{ flex: 1, gap: spacing.sm }}>
+                <View style={styles.photoActions}>
+                  <Tap style={styles.photoButton} onPress={pickPhoto} disabled={uploadingPhoto} scaleTo={0.95}>
+                    <Text style={styles.photoButtonText}>{uploadingPhoto ? "Uploading..." : form.avatarUrl ? "Change photo" : "Add photo"}</Text>
                   </Tap>
-                );
-              })}
+                  {!!form.avatarUrl && !uploadingPhoto && (
+                    <Tap style={styles.photoRemove} onPress={() => set({ avatarUrl: null })} scaleTo={0.95}>
+                      <Text style={styles.photoRemoveText}>Remove</Text>
+                    </Tap>
+                  )}
+                </View>
+                {!form.avatarUrl && (
+                  <View style={styles.colorRow}>
+                    {AVATAR_COLORS.map((c) => (
+                      <Tap key={c} style={[styles.colorSwatch, { backgroundColor: c }]} onPress={() => set({ avatarColor: c })} scaleTo={0.85} accessibilityLabel="Avatar colour">
+                        {form.avatarColor === c && <Check size={14} color="#fff" strokeWidth={3} />}
+                      </Tap>
+                    ))}
+                  </View>
+                )}
+              </View>
             </View>
+            <Field label="Name">
+              <TextInput style={styles.input} value={form.name} onChangeText={(t) => set({ name: t })} placeholder="Your name" placeholderTextColor={colors.textMuted} maxLength={40} />
+            </Field>
+            <Field label="Username" helper="Letters, numbers and underscores.">
+              <TextInput
+                style={styles.input}
+                value={form.username}
+                onChangeText={(t) => set({ username: t.replace(/[^a-zA-Z0-9_]/g, "") })}
+                placeholder="Pick a username"
+                placeholderTextColor={colors.textMuted}
+                autoCapitalize="none"
+                maxLength={24}
+              />
+            </Field>
+            <Field label="Bio" helper={`${form.bio.length}/160`}>
+              <TextInput style={[styles.input, styles.textArea]} value={form.bio} onChangeText={(t) => set({ bio: t })} placeholder="What do you usually sell?" placeholderTextColor={colors.textMuted} multiline maxLength={160} />
+            </Field>
           </Section>
 
           <Section title="Contact and messaging">
@@ -290,62 +322,6 @@ export default function EditProfileScreen() {
             {contactRow(form.viberEnabled, (v) => set({ viberEnabled: v }), form.viberNumber, (v) => set({ viberNumber: v }), "Viber", <ViberIcon size={20} />)}
           </Section>
 
-          <Section title="Public profile">
-            <View style={styles.avatarRow}>
-              <Tap style={[styles.avatarPreview, { backgroundColor: form.avatarColor }]} onPress={pickPhoto} disabled={uploadingPhoto} scaleTo={0.92} accessibilityLabel={form.avatarUrl ? "Change profile photo" : "Add profile photo"}>
-                <Text style={styles.avatarPreviewText}>{(form.name || "?").charAt(0).toUpperCase()}</Text>
-                <AvatarPhoto uri={form.avatarUrl} />
-                {uploadingPhoto ? (
-                  <View style={styles.avatarBusy}>
-                    <ActivityIndicator color="#fff" />
-                  </View>
-                ) : (
-                  <View style={styles.cameraBadge}>
-                    <Camera size={12} color="#fff" strokeWidth={2.6} />
-                  </View>
-                )}
-              </Tap>
-              <View style={{ flex: 1, gap: spacing.sm }}>
-                <View style={styles.photoActions}>
-                  <Tap style={styles.photoButton} onPress={pickPhoto} disabled={uploadingPhoto} scaleTo={0.95}>
-                    <Text style={styles.photoButtonText}>{uploadingPhoto ? "Uploading..." : form.avatarUrl ? "Change photo" : "Add photo"}</Text>
-                  </Tap>
-                  {!!form.avatarUrl && !uploadingPhoto && (
-                    <Tap style={styles.photoRemove} onPress={() => set({ avatarUrl: null })} scaleTo={0.95}>
-                      <Text style={styles.photoRemoveText}>Remove</Text>
-                    </Tap>
-                  )}
-                </View>
-                {!form.avatarUrl && (
-                  <View style={styles.colorRow}>
-                    {AVATAR_COLORS.map((c) => (
-                      <Tap key={c} style={[styles.colorSwatch, { backgroundColor: c }]} onPress={() => set({ avatarColor: c })} scaleTo={0.85} accessibilityLabel="Avatar colour">
-                        {form.avatarColor === c && <Check size={14} color="#fff" strokeWidth={3} />}
-                      </Tap>
-                    ))}
-                  </View>
-                )}
-              </View>
-            </View>
-            <Field label="Name">
-              <TextInput style={styles.input} value={form.name} onChangeText={(t) => set({ name: t })} placeholder="Your name" placeholderTextColor={colors.textMuted} maxLength={40} />
-            </Field>
-            <Field label="Username" helper="Letters, numbers and underscores.">
-              <TextInput
-                style={styles.input}
-                value={form.username}
-                onChangeText={(t) => set({ username: t.replace(/[^a-zA-Z0-9_]/g, "") })}
-                placeholder="ahmed_male"
-                placeholderTextColor={colors.textMuted}
-                autoCapitalize="none"
-                maxLength={24}
-              />
-            </Field>
-            <Field label="Bio" helper={`${form.bio.length}/160`}>
-              <TextInput style={[styles.input, styles.textArea]} value={form.bio} onChangeText={(t) => set({ bio: t })} placeholder="What do you usually sell?" placeholderTextColor={colors.textMuted} multiline maxLength={160} />
-            </Field>
-          </Section>
-
           <Section title="Interests">
             <Field label="Categories you follow" helper="Their rows come first on your Home.">
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
@@ -388,6 +364,31 @@ export default function EditProfileScreen() {
               <Switch value={form.promoOptIn} onValueChange={(v) => set({ promoOptIn: v })} trackColor={{ true: colors.primary, false: colors.border }} thumbColor="#fff" />
             </View>
           </Section>
+
+          <Section title="App colour">
+            <View style={{ padding: spacing.md }}>
+              <AccentPicker />
+            </View>
+          </Section>
+
+          <Section title="Light or dark">
+            <View style={styles.modeRow}>
+              {([
+                { key: "system", label: "Automatic", Icon: SunMoon },
+                { key: "light", label: "Light", Icon: Sun },
+                { key: "dark", label: "Dark", Icon: Moon },
+              ] as const).map(({ key, label, Icon }) => {
+                const active = mode === key;
+                return (
+                  <Tap key={key} style={[styles.modeOption, active && styles.modeOptionActive]} onPress={() => setMode(key)} scaleTo={0.94} accessibilityState={{ selected: active }}>
+                    <Icon size={22} color={active ? colors.primary : colors.textMuted} />
+                    <Text style={[styles.modeLabel, active && { color: colors.primary }]}>{label}</Text>
+                  </Tap>
+                );
+              })}
+            </View>
+          </Section>
+
         </ScrollView>
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.sm) + spacing.xs }]}>
           <Tap style={styles.saveButton} onPress={() => save()} disabled={saving}>

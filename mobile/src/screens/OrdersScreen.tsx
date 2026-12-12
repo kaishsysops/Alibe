@@ -160,10 +160,10 @@ export default function OrdersScreen() {
                   <Text style={[styles.statusText, { color: meta.color }]}>{meta.label}</Text>
                 </View>
                 {(item.status === "AWAITING_DISPATCH" || item.status === "DISPATCHED") && <Steps step={item.status === "AWAITING_DISPATCH" ? 1 : 2} color={meta.color} />}
-                <Text style={styles.time}>
+                <Text style={styles.time} numberOfLines={1}>
                   {item.status === "DELIVERED" && item.deliveredAt
                     ? `on ${new Date(item.deliveredAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`
-                    : timeAgo(item.createdAt, true)}
+                    : timeAgo(item.createdAt)}
                 </Text>
               </View>
             </View>
@@ -187,7 +187,7 @@ export default function OrdersScreen() {
         <WebNavBar />
         <View style={styles.desktopColumn}>
           <Text style={styles.header}>Orders</Text>
-          <FirstTimeTip id="orders" title="How orders work" text="When an offer is accepted, an order is made. The seller delivers it; the buyer gives their private handover code only once the item is in their hands. Problems? Open the order and report it." topic="orders" style={{ marginBottom: spacing.sm }} />
+          <FirstTimeTip id="orders" title="How orders work" text="The seller sends the item. The buyer gives their handover code once it's in their hands. Problem? Open the order." topic="orders" style={{ marginBottom: spacing.sm }} />
           {tabs}
           {list}
         </View>
@@ -197,7 +197,7 @@ export default function OrdersScreen() {
   return (
     <View style={styles.container}>
       <ScreenHeader title="Orders" />
-      <FirstTimeTip id="orders" title="How orders work" text="When an offer is accepted, an order is made. The seller delivers it; the buyer gives their private handover code only once the item is in their hands. Problems? Open the order and report it." topic="orders" style={{ marginHorizontal: gutter, marginBottom: spacing.sm }} />
+      <FirstTimeTip id="orders" title="How orders work" text="The seller sends the item. The buyer gives their handover code once it's in their hands. Problem? Open the order." topic="orders" style={{ marginHorizontal: gutter, marginBottom: spacing.sm }} />
       {tabs}
       {list}
     </View>

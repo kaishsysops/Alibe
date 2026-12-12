@@ -138,7 +138,7 @@ export default function SellerAccountScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => (setRefreshing(true), load())} tintColor={colors.primary} />}
       >
         <SiteBanners place="seller" />
-        <FirstTimeTip id="seller-account" title="Your seller account" text="Choose whether you sell as an individual or a store, get verified (free, optional) and see the plans. The posting rules are at the bottom." topic="selling" />
+        <FirstTimeTip id="seller-account" title="Your seller account" text="Sell as yourself or as a store, get verified for free, and see the plans." topic="selling" />
 
         {/* A plan past its end date: still working, but not for long. */}
         {(me.storeGraceUntil || me.premiumGraceUntil) && (

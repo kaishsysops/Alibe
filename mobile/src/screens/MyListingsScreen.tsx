@@ -124,7 +124,7 @@ export default function MyListingsScreen() {
         </View>
       )}
       <SiteBanners place="seller" />
-      <FirstTimeTip id="mylistings" title="Managing your listings" text="Tap the tick on an item once it's sold so buyers stop asking, or the pencil to edit it. Posts our team is checking show under In review." topic="selling" />
+      <FirstTimeTip id="mylistings" title="Managing your listings" text="Sold something? Tap the tick so buyers stop asking. The pencil edits it." topic="selling" />
       {!loading && allListings.length > 0 && <PremiumPromo variant="banner" />}
       {rejected.length > 0 && tab !== "REVIEW" && (
         <Tap style={styles.alert} onPress={() => setTab("REVIEW")} scaleTo={0.98}>

@@ -261,7 +261,7 @@ export default function HomeScreen() {
                     <SiteBanners place="home" style={{ marginTop: spacing.md }} />
                     <EventCards style={{ marginTop: spacing.md }} />
                     <AlibePayLaunchPromo style={{ marginTop: spacing.md }} />
-                    <FirstTimeTip id="home" title="New to Alibe?" text="Browse what's for sale near you, message sellers to ask or make an offer, and sell your own things with the Sell button." topic="start" style={{ marginTop: spacing.md }} />
+                    <FirstTimeTip id="home" title="New to Alibe?" text="Find something you like, message the seller, and pay when it's in your hands." topic="start" style={{ marginTop: spacing.md }} />
                     <PremiumPromo variant="banner" style={{ marginVertical: spacing.md }} />
                     {railsByCategory.slice(0, 3).map(({ category, items }) => (
                       <HomeRail
@@ -385,7 +385,7 @@ export default function HomeScreen() {
             <SeasonalGreeting style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
             <EventCards style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
             <AlibePayLaunchPromo style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
-            <FirstTimeTip id="home" title="New to Alibe?" text="Browse what's for sale near you, message sellers to ask or make an offer, and sell your own things with the Sell button." topic="start" style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
+            <FirstTimeTip id="home" title="New to Alibe?" text="Find something you like, message the seller, and pay when it's in your hands." topic="start" style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
             <PremiumPromo variant="banner" style={{ marginHorizontal: gutter, marginVertical: spacing.md }} />
             {railsByCategory.map(({ category, items }, i) => (
               <React.Fragment key={category.id}>

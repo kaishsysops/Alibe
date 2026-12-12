@@ -513,7 +513,7 @@ function SellForm() {
         <FirstTimeTip
           id="sell"
           title="How selling works"
-          text="Your post goes live straight away. Now and then we check one first (a link, a bank number, or a very new account selling phones). Up to 30 posts a month; Premium has no limit."
+          text="Your post goes live straight away. Now and then we check one first."
           topic="selling"
           style={{ marginBottom: spacing.md }}
         />

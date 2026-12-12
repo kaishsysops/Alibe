@@ -71,7 +71,7 @@ export default function ProfileScreen() {
       buttons: [{ text: "Keep account", style: "cancel" }, { text: "Delete", style: "destructive", onPress: () => runDelete() }],
     });
 
-  const memberSince = user?.createdAt ? new Date(user.createdAt).toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : null;
+  const memberSince = user?.createdAt ? new Date(user.createdAt).toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : null;
   const contactSummary = (
     <View style={styles.contactIcons}>
       <WhatsAppIcon size={16} color={user?.whatsappEnabled ? undefined : colors.border} />
@@ -140,8 +140,8 @@ export default function ProfileScreen() {
             {user?.name}
           </Text>
           <Text style={styles.subline} numberOfLines={1}>
-            {user?.username ? `@${user.username}` : "No username yet"}
-            {memberSince ? `  ·  Since ${memberSince}` : ""}
+            {user?.username ? `@${user.username}  ·  ` : ""}
+            {memberSince ? `Since ${memberSince}` : ""}
           </Text>
         </View>
         <Tap style={styles.editButton} onPress={() => navigation.navigate("EditProfile")} scaleTo={0.9} accessibilityLabel="Edit profile">
@@ -163,7 +163,8 @@ export default function ProfileScreen() {
         ))}
       </View>
 
-      <PremiumPromo style={{ marginTop: spacing.md }} />
+      {/* The Premium pitch is for sellers; buyers aren't sold to here. */}
+      {!!counts && counts.active + counts.sold > 0 && <PremiumPromo style={{ marginTop: spacing.md }} />}
 
       {groups.map(({ title, items }) => (
         <View key={title}>

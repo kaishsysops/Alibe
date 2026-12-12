@@ -37,37 +37,36 @@ export default function FirstTimeTip({ id, title, text, topic, style }: { id: st
 
   return (
     <View style={[styles.card, style]} accessibilityRole="summary">
-      <View style={styles.icon}>
-        <Lightbulb size={18} color={colors.primary} />
-      </View>
-      <View style={{ flex: 1, gap: 3 }}>
+      <View style={styles.head}>
+        <Lightbulb size={15} color={colors.primary} strokeWidth={2.4} />
         <Text style={styles.title}>{title}</Text>
-        <Text style={styles.text}>{text}</Text>
-        <View style={styles.actions}>
-          <Tap onPress={dismiss} scaleTo={0.96} style={styles.gotIt}>
-            <Text style={styles.gotItText}>Got it</Text>
-          </Tap>
-          {topic && (
-            <Tap onPress={() => (dismiss(), navigation.navigate("Help", { topic }))} scaleTo={0.96}>
-              <Text style={styles.more}>Learn more</Text>
-            </Tap>
-          )}
-        </View>
+        <Tap onPress={dismiss} hitSlop={10} scaleTo={0.9} accessibilityLabel="Dismiss tip" style={{ marginLeft: "auto" }}>
+          <X size={15} color={colors.textMuted} />
+        </Tap>
       </View>
-      <Tap onPress={dismiss} hitSlop={10} scaleTo={0.9} accessibilityLabel="Dismiss tip">
-        <X size={16} color={colors.textMuted} />
-      </Tap>
+      <Text style={styles.text}>{text}</Text>
+      <View style={styles.actions}>
+        <Tap onPress={dismiss} scaleTo={0.96} hitSlop={8}>
+          <Text style={styles.gotItText}>Got it</Text>
+        </Tap>
+        {topic && (
+          <Tap onPress={() => (dismiss(), navigation.navigate("Help", { topic }))} scaleTo={0.96} hitSlop={8}>
+            <Text style={styles.more}>Learn more</Text>
+          </Tap>
+        )}
+      </View>
     </View>
   );
 }
 
+// Quiet on purpose: a tip sits above the page's real content, so it reads
+// as a note, not a banner competing with it.
 const useStyles = makeStyles((colors) => ({
-  card: { flexDirection: "row", gap: spacing.sm + 2, alignItems: "flex-start", padding: spacing.sm + 4, borderRadius: radius.lg, backgroundColor: colors.primaryTint, borderWidth: 1, borderColor: `${colors.primary}33` },
-  icon: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.card, alignItems: "center", justifyContent: "center" },
-  title: { fontSize: fontSize.base, fontWeight: fontWeight.extrabold, color: colors.text },
-  text: { fontSize: fontSize.sm, color: colors.text, lineHeight: 19 },
-  actions: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginTop: 6 },
-  gotIt: { paddingHorizontal: 14, height: 30, borderRadius: 15, backgroundColor: colors.primary, justifyContent: "center" },
-  gotItText: { color: "#fff", fontSize: fontSize.caption, fontWeight: fontWeight.extrabold },
-  more: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  card: { gap: 6, paddingVertical: spacing.sm + 4, paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  head: { flexDirection: "row", alignItems: "center", gap: 8 },
+  title: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text, flexShrink: 1 },
+  text: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: 19 },
+  actions: { flexDirection: "row", alignItems: "center", gap: spacing.md + 4, marginTop: 2 },
+  gotItText: { color: colors.primary, fontSize: fontSize.sm, fontWeight: fontWeight.extrabold },
+  more: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted },
 }));
