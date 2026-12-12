@@ -65,6 +65,36 @@ export const promotionsSchema = z.object({
 });
 export type Promotions = z.infer<typeof promotionsSchema>;
 
+// A save error that says which item and field, e.g. "Banner 2: the message
+// needs at least 3 characters" (zod alone says only "String must contain...").
+const SECTION: Record<string, string> = { banners: "Banner", events: "Event", discounts: "Discount", season: "Season", staffNotices: "Staff notice" };
+const FIELD: Record<string, string> = {
+  message: "the message",
+  title: "the title",
+  subtitle: "the subtitle",
+  label: "the label",
+  greeting: "the greeting",
+  linkLabel: "the link text",
+  link: "the link",
+  searchText: "the search",
+  percent: "the percentage",
+  appliesTo: "what it applies to",
+  startsOn: "the start date",
+  endsOn: "the end date",
+};
+export function promotionsError(issue: z.ZodIssue | undefined) {
+  if (!issue) return "Please check the details.";
+  const [section, index, field] = issue.path;
+  const where = SECTION[String(section)] ? `${SECTION[String(section)]}${typeof index === "number" ? ` ${index + 1}` : ""}` : "";
+  const name = FIELD[String(typeof index === "number" ? field : index)] ?? "";
+  let what = issue.message;
+  if (issue.code === "too_small" && issue.type === "string") what = `needs at least ${issue.minimum} characters`;
+  else if (issue.code === "too_big" && issue.type === "string") what = `can be at most ${issue.maximum} characters`;
+  else if (issue.code === "too_small" && issue.type === "array") what = "needs at least one choice";
+  else if (issue.code === "invalid_string" || (issue.path.includes("startsOn") || issue.path.includes("endsOn"))) what = "must look like 2026-03-01";
+  return where ? `${where}: ${name ? `${name} ` : ""}${what}` : what;
+}
+
 const EMPTY: Promotions = { banners: [], events: [], discounts: [], season: null, staffNotices: [] };
 
 export async function loadPromotions(): Promise<Promotions> {

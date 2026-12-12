@@ -13,7 +13,7 @@ import { Prisma } from "@prisma/client";
 import { categoryIndex, clearCategoryCaches, descendants } from "../categories.js";
 import { adminGate, Access } from "../roles.js";
 import { activatePurchase } from "../purchaseActivation.js";
-import { loadPromotions, promotionsSchema, savePromotions, todayMv } from "../promotions.js";
+import { loadPromotions, promotionsError, promotionsSchema, savePromotions, todayMv } from "../promotions.js";
 import { bmlStatus, setSimulation } from "../bml.js";
 import { cardOnCancelled } from "../orderCard.js";
 
@@ -553,7 +553,7 @@ adminRouter.get("/promotions", async (_req, res) => {
 
 adminRouter.put("/promotions", async (req, res) => {
   const parsed = promotionsSchema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Please check the details." });
+  if (!parsed.success) return res.status(400).json({ error: promotionsError(parsed.error.issues[0]) });
   const bad = [...parsed.data.banners, ...parsed.data.events, ...parsed.data.discounts, ...parsed.data.staffNotices, ...(parsed.data.season ? [parsed.data.season] : [])].find((x) => x.endsOn < x.startsOn);
   if (bad) return res.status(400).json({ error: "An end date is before its start date." });
   await savePromotions(parsed.data);

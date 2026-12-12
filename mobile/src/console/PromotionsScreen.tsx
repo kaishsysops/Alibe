@@ -57,7 +57,16 @@ export default function PromotionsScreen() {
     if (!doc) return;
     setSaving(true);
     try {
-      const r = await api.saveAdminPromotions(doc);
+      // Items added but never filled in (no text at all) are left out, so an
+      // empty banner can't block saving, say, a season.
+      const blank = (s?: string) => !s || !s.trim();
+      const r = await api.saveAdminPromotions({
+        ...doc,
+        banners: doc.banners.filter((b) => !blank(b.message)),
+        events: doc.events.filter((e) => !blank(e.title)),
+        discounts: doc.discounts.filter((d) => !blank(d.label)),
+        staffNotices: doc.staffNotices.filter((n) => !blank(n.message)),
+      });
       setDoc(r.promotions);
       setDirty(false);
       toast.success("Saved. It shows on the site within a minute.");
