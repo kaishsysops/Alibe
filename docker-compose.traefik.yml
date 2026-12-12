@@ -1,0 +1,36 @@
+# Added on top of docker-compose.prod.yml by deploy.sh when the server's ports
+# 80/443 belong to Traefik (a proxy in Docker shared with other sites) instead
+# of the server's nginx. Traefik does HTTPS (its own Let's Encrypt resolver)
+# and sends the Alibe domains to the web container over its Docker network.
+# deploy.sh fills in ALIBE_TRAEFIK_RULE and ALIBE_ALLOWED_IPS; TRAEFIK_NETWORK
+# and TRAEFIK_CERTRESOLVER live in .env (found from the running Traefik).
+services:
+  web:
+    networks:
+      - default   # to reach the API replicas
+      - edge      # so Traefik can reach this container
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${TRAEFIK_NETWORK:-web}
+      # Plain http: straight to https.
+      traefik.http.routers.alibe-http.entrypoints: web
+      traefik.http.routers.alibe-http.rule: "${ALIBE_TRAEFIK_RULE:?missing - run ./deploy.sh}"
+      traefik.http.routers.alibe-http.middlewares: alibe-to-https
+      traefik.http.routers.alibe-http.service: alibe
+      traefik.http.middlewares.alibe-to-https.redirectscheme.scheme: https
+      traefik.http.middlewares.alibe-to-https.redirectscheme.permanent: "true"
+      # HTTPS. Only Cloudflare may connect (CLOUDFLARE_ONLY=false in .env lets
+      # anyone), so nobody can skip it or fake their address.
+      traefik.http.routers.alibe-https.entrypoints: websecure
+      traefik.http.routers.alibe-https.rule: "${ALIBE_TRAEFIK_RULE:?missing - run ./deploy.sh}"
+      traefik.http.routers.alibe-https.tls: "true"
+      traefik.http.routers.alibe-https.tls.certresolver: ${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      traefik.http.routers.alibe-https.middlewares: alibe-cloudflare-only
+      traefik.http.routers.alibe-https.service: alibe
+      traefik.http.middlewares.alibe-cloudflare-only.ipallowlist.sourcerange: "${ALIBE_ALLOWED_IPS:-0.0.0.0/0,::/0}"
+      traefik.http.services.alibe.loadbalancer.server.port: "80"
+
+networks:
+  edge:
+    name: ${TRAEFIK_NETWORK:-web}
+    external: true

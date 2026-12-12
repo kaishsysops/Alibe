@@ -6,9 +6,13 @@
 # Once all that is in place, a deploy only checks it from the outside and
 # doesn't need sudo at all.
 #
+# On a server where Traefik (in Docker, shared with other sites) already holds
+# ports 80/443, Alibe joins it instead (docker-compose.traefik.yml): Traefik
+# does HTTPS and nginx/certbot aren't touched.
+#
 # Uses deploy.sh's helpers: step, step_soft, info, fail, env_get, env_set, $C.
 
-https_mode=""   # "ready" (nothing to do) | "nginx" (set up / repair)
+https_mode=""   # "ready" (nothing to do) | "nginx" (set up / repair) | "traefik"
 https_names=()  # alibe.online www.alibe.online ...
 NGINX_SITE_NAME=alibe
 CERT_NAME=alibe
@@ -27,6 +31,14 @@ https_prepare() {
   done
   [ ${#https_names[@]} -gt 0 ] || fail "None of ${wanted[*]} has a DNS record yet. Point them at this server, then run ./deploy.sh again."
   [ ${#skipped[@]} -eq 0 ] || warn "No DNS record yet for ${skipped[*]}: skipped for now. Add an A record pointing here, then deploy again."
+
+  # Traefik on 80/443 (the server's other sites use it): join it.
+  local traefik
+  traefik=$(traefik_container)
+  if [ -n "$traefik" ]; then
+    traefik_prepare "$traefik"
+    return 0
+  fi
 
   # Already set up? The site file matches, HTTPS answers and 8081 is local only.
   local site
@@ -50,6 +62,41 @@ https_prepare() {
   fi
   https_mode=nginx
 }
+
+# ---- Traefik route -------------------------------------------------------------
+
+# The running Traefik container that publishes port 443, if any.
+traefik_container() {
+  docker ps --filter publish=443 --format '{{.Names}} {{.Image}}' 2>/dev/null | awk '$2 ~ /traefik/ {print $1; exit}'
+}
+
+traefik_prepare() {
+  local name=$1 net rule="" n
+  # The Docker network Traefik reaches sites on (--providers.docker.network).
+  if [ -z "$(env_get TRAEFIK_NETWORK)" ]; then
+    net=$(docker inspect "$name" --format '{{json .Args}}{{json .Config.Cmd}}' 2>/dev/null | grep -oE 'providers\.docker\.network=[^",]+' | head -1 | cut -d= -f2)
+    env_set TRAEFIK_NETWORK "${net:-web}"
+  fi
+  [ -n "$(env_get TRAEFIK_CERTRESOLVER)" ] || env_set TRAEFIK_CERTRESOLVER letsencrypt
+  docker network inspect "$(env_get TRAEFIK_NETWORK)" >/dev/null 2>&1 \
+    || fail "Traefik's Docker network '$(env_get TRAEFIK_NETWORK)' doesn't exist. Set TRAEFIK_NETWORK in .env. Nothing was changed."
+  for n in "${https_names[@]}"; do rule+="${rule:+ || }Host(\`$n\`)"; done
+  export ALIBE_TRAEFIK_RULE=$rule
+  if [ "$(env_get CLOUDFLARE_ONLY)" != false ]; then
+    ALIBE_ALLOWED_IPS=$(cloudflare_ranges | paste -sd, -)
+  else
+    ALIBE_ALLOWED_IPS="0.0.0.0/0,::/0"
+  fi
+  export ALIBE_ALLOWED_IPS
+  # The app is only reached through Traefik; 8081 stays for this machine's checks.
+  env_set WEB_PUBLISH 127.0.0.1:8081:80
+  C="$C -f docker-compose.traefik.yml"
+  https_mode=traefik
+  info "HTTPS: through Traefik ($name), shared with this server's other sites"
+}
+
+# Through Cloudflare and Traefik. A new certificate can take a minute or two.
+traefik_check_https() { wait_for "https://${https_names[0]}/api/health"; }
 
 # ---- nginx route ---------------------------------------------------------------
 
@@ -219,6 +266,17 @@ https_apply() {
         step "Switching the site to HTTPS" nginx_apply 1
         step "Checking https://${https_names[0]}" nginx_check_https
         step "Closing port 8081 to the internet (nginx serves the app now)" lock_web_port
+      fi
+      ;;
+    traefik)
+      if ! step_soft "Checking https://${https_names[0]} (through Traefik)" traefik_check_https; then
+        cat <<MSG
+    The app is running, but https://${https_names[0]} doesn't answer yet. Check:
+    - Cloudflare DNS: the Alibe records point at this server.
+    - Traefik's certificate: docker logs $(traefik_container) 2>&1 | grep -i alibe
+      Its Cloudflare token must be allowed to edit DNS for ${https_names[0]#www.}
+      (the DNS challenge), not only for the other sites' domains.
+MSG
       fi
       ;;
   esac

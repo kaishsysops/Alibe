@@ -89,6 +89,15 @@ after that, deploys don't need it.
 | `alibe-backup` | Daily database dump + photo archive into `./backups` |
 | Server nginx | HTTPS for alibe.online, www and beta (Let's Encrypt, renews itself), proxying to the web container on 127.0.0.1:8081 |
 
+**Servers where Traefik already serves other sites.** If a Traefik container
+holds ports 80/443, `deploy.sh` doesn't touch nginx or certbot: it adds
+`docker-compose.traefik.yml`, which puts the web container on Traefik's Docker
+network (`TRAEFIK_NETWORK` in `.env`, found automatically) with labels for the
+Alibe domains. Traefik gets the certificate with its own resolver
+(`TRAEFIK_CERTRESOLVER`, default `letsencrypt`), so its Cloudflare token must
+be allowed to edit DNS for alibe.online. Only Cloudflare may reach the HTTPS
+site, as with nginx (`CLOUDFLARE_ONLY=false` turns that off).
+
 **Settings live in `.env`** (created by the first deploy, `chmod 600`, never committed):
 
 | Setting | Meaning |
