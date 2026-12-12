@@ -1,3 +1,4 @@
+import OrderReceipt from "../components/OrderReceipt";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Animated, Linking, Platform, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
@@ -196,6 +197,12 @@ export default function OrderDetailScreen() {
       {(order.status === "AWAITING_DISPATCH" || order.status === "DISPATCHED" || !!order.card?.status) && (
         <FadeIn delay={105}>
           <PaymentCard order={order} onChange={updateOrder} />
+        </FadeIn>
+      )}
+
+      {order.status === "DELIVERED" && (
+        <FadeIn delay={120}>
+          <OrderReceipt order={order} />
         </FadeIn>
       )}
 

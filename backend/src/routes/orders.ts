@@ -105,6 +105,21 @@ ordersRouter.get("/mine/:userId", async (req, res) => {
   res.json(await Promise.all(orders.map((o) => serializeOrder(o, userId))));
 });
 
+// A seller's sales at a glance: delivered this month and last (Maldives
+// time), and what's waiting to be sent.
+ordersRouter.get("/mine/:userId/summary", async (req, res) => {
+  const sellerId = req.params.userId;
+  const mv = new Date(Date.now() + 5 * 3600_000);
+  const monthStart = new Date(Date.UTC(mv.getUTCFullYear(), mv.getUTCMonth(), 1) - 5 * 3600_000);
+  const lastStart = new Date(Date.UTC(mv.getUTCFullYear(), mv.getUTCMonth() - 1, 1) - 5 * 3600_000);
+  const [month, last, toSend] = await Promise.all([
+    prisma.order.aggregate({ where: { sellerId, status: "DELIVERED", deliveredAt: { gte: monthStart } }, _sum: { amount: true, quantity: true }, _count: true }),
+    prisma.order.aggregate({ where: { sellerId, status: "DELIVERED", deliveredAt: { gte: lastStart, lt: monthStart } }, _sum: { amount: true } }),
+    prisma.order.count({ where: { sellerId, status: "AWAITING_DISPATCH" } }),
+  ]);
+  res.json({ month: { sold: month._sum.quantity ?? 0, orders: month._count, amount: month._sum.amount ?? 0 }, lastMonthAmount: last._sum.amount ?? 0, toSend });
+});
+
 ordersRouter.get("/:id", async (req, res) => {
   const userId = String(req.query.userId ?? "");
   const order = await prisma.order.findUnique({ where: { id: req.params.id }, include: orderInclude });

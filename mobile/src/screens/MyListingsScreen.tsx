@@ -1,3 +1,4 @@
+import SalesSummary from "../components/SalesSummary";
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, RefreshControl, ScrollView } from "react-native";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
@@ -123,6 +124,7 @@ export default function MyListingsScreen() {
           </View>
         </View>
       )}
+      <SalesSummary />
       <SiteBanners place="seller" />
       <FirstTimeTip id="mylistings" title="Managing your listings" text="Sold something? Tap the tick so buyers stop asking. The pencil edits it." topic="selling" />
       {!loading && allListings.length > 0 && <PremiumPromo variant="banner" />}
