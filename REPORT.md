@@ -1,6 +1,6 @@
 # Overnight report
 
-Last updated: 13 Dec, early morning. Everything below is pushed to `main`.
+Last updated: 13 Dec, about 5am. Everything below is pushed to `main`.
 
 ## Do these 3 things first
 
@@ -26,6 +26,26 @@ Last updated: 13 Dec, early morning. Everything below is pushed to `main`.
 | **Delivery fee** | Sellers can add a ferry or courier fee, or 0 for free delivery. It shows on the item page. |
 | **Pay choice on orders** | Buyers pick Alibe Pay, bank transfer (the seller's bank details, with copy buttons) or cash. The seller then confirms the money arrived. |
 | **Branded emails** | Every email now has the Alibe logo and one clean layout. |
+| **Browse without an account** | Visitors can look at items, sellers, stores and search before signing up, and shared WhatsApp links open the item instead of a sign-in wall. Message, offer, save, follow and sell ask them to sign in. The welcome screen has "Look around first". This is the biggest lesson from successful marketplaces: let people see what's there first. |
+| **Order receipts** | Delivered orders show a receipt. Print it or save it as a PDF on the web, or share it on a phone. |
+| **Sales summary** | My listings shows this month's sales against last month's, plus a "2 to send" shortcut. |
+| **Sell another like this** | On your own item, one tap starts a new post with the same details. You just add photos. |
+
+## Look and feel fixes
+
+- Tips are now small quiet notes with short text, not big peach banners on every page.
+- Settings open with your name and photo, and the app colour is last.
+- Buyers no longer get a Premium sales pitch on their profile. Only sellers see it.
+- Fixed:
+  - order times breaking onto three lines;
+  - "No username yet" in the profile header;
+  - a username placeholder that looked like a real person;
+  - two Back buttons on desktop.
+- Five staff-added categories (Beauty, Boats, Fishing, Music, Sports) now have proper icons and colours instead of the same orange bag.
+- Admin Reports: "Ban account" is a smaller outlined button instead of a big red one, so a slip doesn't ban someone. It still asks to confirm.
+- Your own item page no longer warns you to "take extra care" with yourself.
+
+**Worth a look:** there are two similar categories, "Boats & Marine" and "Vehicles & boats". I didn't merge them because that's your call. Admin → Categories.
 
 ## BML (Alibe Pay)
 
@@ -45,6 +65,8 @@ Last updated: 13 Dec, early morning. Everything below is pushed to `main`.
 - ✅ People can only act as themselves: I tested forged follow, offer and order requests, and all were refused.
 - ✅ Two buyers can't both buy the last one in stock (tested).
 - ✅ Payments can't be faked from the app side.
+- ✅ Fixed tonight: public item data was showing internal moderation notes. Only the seller and staff see them now.
+- ✅ Blocked people can't follow each other.
 
 ## Tests run tonight
 
