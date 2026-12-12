@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, ActivityIndicator, RefreshControl, Share, Platform } from "react-native";
+import { View, Text, ActivityIndicator, RefreshControl } from "react-native";
 import { Image } from "expo-image";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Store as StoreIcon, MessageCircle, Share2, Calendar } from "lucide-react-native";
@@ -10,6 +10,8 @@ import ProductGrid from "../components/ProductGrid";
 import EmptyState from "../components/EmptyState";
 import { SellerBadgePill, RatingSummary } from "../components/Badges";
 import Tap from "../components/Tap";
+import ShareSheet from "../components/ShareSheet";
+import { storePayload } from "../utils/share";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
@@ -40,14 +42,8 @@ export default function StoreScreen() {
     load();
   }, [load]);
 
-  const share = () => {
-    const url = `https://alibe.online/store/${slug}`;
-    if (Platform.OS === "web" && typeof navigator !== "undefined" && (navigator as any).clipboard && !(navigator as any).share) {
-      (navigator as any).clipboard.writeText(url);
-      return;
-    }
-    Share.share({ message: `${page?.store.name} on Alibe: ${url}`, url }).catch(() => {});
-  };
+  const [shareOpen, setShareOpen] = useState(false);
+  const share = () => setShareOpen(true);
 
   const header = page ? (
     <View style={styles.header}>
@@ -99,6 +95,12 @@ export default function StoreScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => (setRefreshing(true), load())} tintColor={colors.primary} />}
         />
       )}
+      <ShareSheet
+        visible={shareOpen}
+        onClose={() => setShareOpen(false)}
+        payload={page ? storePayload({ name: page.store.name, slug }) : null}
+        title="Share this store"
+      />
     </View>
   );
 }

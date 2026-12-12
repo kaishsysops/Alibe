@@ -15,6 +15,8 @@ import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, cardShadow, tabBarClearance, fontSize, fontWeight, controlHeight, contentWidth } from "../theme/theme";
 import CategoryPicker, { AttributeFields } from "../components/CategoryPicker";
 import { buildCategoryTree } from "../utils/categoryTree";
+import { reviewReason, REVIEW_TIME } from "../utils/review";
+import { useAppAlert } from "../components/AppAlertProvider";
 import { useResponsive } from "../hooks/useResponsive";
 import { usePersistentState } from "../hooks/usePersistentState";
 import { useSingleFlight } from "../hooks/useSingleFlight";
@@ -187,6 +189,7 @@ function SellForm() {
 
   const [uploadProgress, setUploadProgress] = useState<string | null>(null);
   const [standing, setStanding] = useState<SellerMe | null>(null);
+  const showAlert = useAppAlert();
   // Store owners choose: under the store (default) or as themselves.
   const [asStore, setAsStore] = useState(true);
   const hasStore = standing?.store?.status === "APPROVED";
@@ -233,13 +236,21 @@ function SellForm() {
       });
       clear();
       if (listing.status === "PENDING") {
-        toast.success("Sent for review. We'll tell you when it's live, usually within a few hours.");
         api.sellerMe().then(setStanding).catch(() => {});
-        navigation.navigate("MyListings");
+        navigation.navigate("MyListings", { tab: "REVIEW" });
+        showAlert({
+          title: "Posted. It's getting a quick check",
+          kind: "info",
+          message: `${reviewReason(listing.holdReason)}\n\nIt goes live once our team has looked, ${REVIEW_TIME}. We'll let you know either way. Verified sellers and stores are never held.`,
+          buttons: [
+            ...(standing && !standing.verified && !standing.storeLive ? [{ text: "Get verified", onPress: () => navigation.navigate("Verify") }] : []),
+            { text: "OK", style: "cancel" as const },
+          ],
+        });
         return;
       }
-      toast.success("Your listing is live.", { label: "View", onPress: () => navigation.navigate("ProductDetail", { id: listing.id }) });
-      navigation.navigate("ProductDetail", { id: listing.id });
+      // The listing opens with the share sheet ("Your listing is live").
+      navigation.navigate("ProductDetail", { id: listing.id, justPosted: "1" });
     } catch (e) {
       toast.error(errorMessage(e, "Couldn't publish. Your draft is saved, so try again."));
     } finally {
@@ -515,6 +526,21 @@ function SellForm() {
     );
   }
 
+  // The last step: how posts go live, so a quick check is never a surprise.
+  if (step === STEPS.length - 1 && standing && !standing.approved) {
+    stepContent = (
+      <>
+        {stepContent}
+        <Tap style={styles.reviewNote} onPress={() => navigation.navigate("Help", { topic: "selling" })} scaleTo={0.98} accessibilityLabel="How posts go live">
+          <Text style={styles.reviewNoteText}>
+            Most posts go live straight away. A few get a quick check by our team first, for example from accounts under 3 days old selling phones, vehicles or property, or posts with a link or bank number.{" "}
+            <Text style={styles.reviewNoteLink}>How it works</Text>
+          </Text>
+        </Tap>
+      </>
+    );
+  }
+
   // The last step: a word about Premium before they publish.
   if (step === STEPS.length - 1 && standing && !standing.premium) {
     stepContent = (
@@ -601,6 +627,9 @@ function ImageTile({ uri, style }: { uri: string; style?: object }) {
 }
 
 const useStyles = makeStyles((colors) => ({
+  reviewNote: { marginTop: spacing.lg, padding: spacing.sm + 4, borderRadius: radius.md, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border },
+  reviewNoteText: { fontSize: fontSize.caption, color: colors.textMuted, lineHeight: 18 },
+  reviewNoteLink: { color: colors.primary, fontWeight: fontWeight.semibold },
   reviewBanner: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, padding: spacing.sm + 4, borderRadius: radius.lg, backgroundColor: colors.primaryTint, marginBottom: spacing.md },
   reviewBannerFull: { backgroundColor: `${colors.danger}12` },
   reviewIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.card, alignItems: "center", justifyContent: "center" },

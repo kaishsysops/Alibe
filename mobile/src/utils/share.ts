@@ -1,4 +1,5 @@
-import { Platform, Share } from "react-native";
+import { Linking, Platform, Share } from "react-native";
+import * as Clipboard from "expo-clipboard";
 import { Listing } from "../api/client";
 
 // Public web address of the app, used in share links. Set
@@ -15,23 +16,78 @@ export function listingUrl(id: string) {
   return `${webBase()}/listing/${id}`;
 }
 
-// Returns "shared" | "copied" | "dismissed" so the caller can show the right toast.
-export async function shareListing(listing: Listing): Promise<"shared" | "copied" | "dismissed"> {
-  const url = listingUrl(listing.id);
-  const message = `${listing.title} for MVR ${listing.price.toLocaleString()} on Alibe`;
-  if (Platform.OS === "web") {
-    const nav: any = typeof navigator !== "undefined" ? navigator : null;
-    if (nav?.share) {
-      try {
-        await nav.share({ title: listing.title, text: message, url });
-        return "shared";
-      } catch {
-        return "dismissed";
-      }
-    }
-    await nav?.clipboard?.writeText(url);
-    return "copied";
+export function storeUrl(slug: string) {
+  return `${webBase()}/store/${slug}`;
+}
+
+// What gets shared: a line of text and the link (which shows a preview card
+// with the photo in WhatsApp, Viber and Facebook, see backend/src/routes/share.ts).
+export type SharePayload = { title: string; text: string; url: string };
+
+export function listingPayload(listing: Pick<Listing, "id" | "title" | "price">): SharePayload {
+  return { title: listing.title, text: `${listing.title} for MVR ${listing.price.toLocaleString()} on Alibe`, url: listingUrl(listing.id) };
+}
+
+export function storePayload(store: { name: string; slug: string }): SharePayload {
+  return { title: store.name, text: `${store.name} on Alibe`, url: storeUrl(store.slug) };
+}
+
+// Web: links open in a new tab, called straight from the tap so popup
+// blockers allow it. Apps (viber://) replace nothing: the browser hands them
+// to the installed app. Phones: the OS opens the app or the browser.
+function open(url: string) {
+  if (Platform.OS === "web" && typeof window !== "undefined") {
+    if (/^https?:/.test(url)) window.open(url, "_blank", "noopener");
+    else window.location.href = url;
+    return Promise.resolve();
   }
-  const result = await Share.share(Platform.OS === "ios" ? { message, url } : { message: `${message}\n${url}` });
+  return Linking.openURL(url);
+}
+
+export function shareToWhatsApp(p: SharePayload) {
+  return open(`https://wa.me/?text=${encodeURIComponent(`${p.text}\n${p.url}`)}`);
+}
+
+export function shareToViber(p: SharePayload) {
+  return open(`viber://forward?text=${encodeURIComponent(`${p.text}\n${p.url}`)}`);
+}
+
+// Facebook's own share box: the person picks their timeline, a group or a page.
+export function shareToFacebook(p: SharePayload) {
+  return open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(p.url)}`);
+}
+
+// Instagram has no "share a link" address: copy the link, then open the app
+// so it can go in a story (link sticker), a message or the bio.
+export async function shareToInstagram(p: SharePayload) {
+  const copied = copyLink(p);
+  if (Platform.OS === "web") {
+    open("https://www.instagram.com/");
+  } else {
+    await Linking.openURL("instagram://app").catch(() => Linking.openURL("https://www.instagram.com/"));
+  }
+  await copied;
+}
+
+export function copyLink(p: SharePayload) {
+  return Clipboard.setStringAsync(p.url);
+}
+
+// The phone's own share menu (or the browser's, where there is one).
+export function canShareNatively() {
+  if (Platform.OS !== "web") return true;
+  return typeof navigator !== "undefined" && typeof (navigator as any).share === "function";
+}
+
+export async function shareNatively(p: SharePayload): Promise<"shared" | "dismissed"> {
+  if (Platform.OS === "web") {
+    try {
+      await (navigator as any).share({ title: p.title, text: p.text, url: p.url });
+      return "shared";
+    } catch {
+      return "dismissed";
+    }
+  }
+  const result = await Share.share(Platform.OS === "ios" ? { message: p.text, url: p.url } : { message: `${p.text}\n${p.url}` });
   return result.action === Share.dismissedAction ? "dismissed" : "shared";
 }

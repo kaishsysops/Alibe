@@ -1,3 +1,4 @@
+import { REVIEW_RULES } from "../utils/review";
 import { MessagesSquare, Compass, ShoppingBag, Tag, ShieldCheck, Package, Rocket, Crown, BadgeCheck, UserCog, LifeBuoy, LucideIcon } from "lucide-react-native";
 
 // Everything in the help centre (Profile > Help, /help). Plain words, short
@@ -40,9 +41,15 @@ export const HELP_TOPICS: HelpTopic[] = [
     Icon: Tag,
     items: [
       { q: "How do I list an item?", a: "Tap Sell: add photos, a title and price, pick the category and your island. That's it." },
-      { q: "Does my post go live straight away?", a: "Yes, almost always. Now and then our team checks a post first, for example if it has a link or a bank number, or a very new account is selling phones, vehicles or property. It's usually done within a few hours and you'll be told either way. Verified sellers and stores are never held." },
+      { q: "Does my post go live straight away?", a: "Yes, almost always. A few posts get a quick check by our team first. It's usually done within a few hours, and you'll be told either way. Verified sellers and stores are never held." },
+      {
+        q: "When does a post get checked first?",
+        a: `When one of these is true:\n${REVIEW_RULES.map((r) => `• ${r}`).join("\n")}\n\nAfter you post, Alibe tells you which one it was. You can see it any time in My listings > In review. Getting verified (Profile > Seller account) means your posts are never held.`,
+      },
+      { q: "What happens to my post after I publish it?", a: "Live: buyers can find it and message you. In review: waiting for a quick check, then it goes live or comes back with a reason. Reserved: you accepted an offer, so it's held for that buyer. Sold: tap the tick when it's gone. A live post can also go back to review if its photos match another seller's, or be hidden if several people report it, until our team looks." },
+      { q: "Can editing send my post back to review?", a: "Only sometimes. If you change the title, description, photos, price or category and the new version trips one of the checks above, it's checked again. Posts that were turned down are always checked again after you edit them." },
       { q: "Is there a limit?", a: "Up to 30 new posts a month. Premium and Store plans have no limit." },
-      { q: "My post wasn't approved. What now?", a: "Open My listings > In review to see why. Edit it to fix the problem and it goes back for a quick check." },
+      { q: "My post wasn't approved. What now?", a: "Open My listings > In review to see the reason our team gave. Edit the post to fix it and it goes back for a quick check." },
       { q: "I sell for a business. What should I do?", a: "Register as a store (Profile > Seller account). Stores are on a paid monthly or yearly plan. Shops selling as individuals are banned." },
       { q: "How do I mark something sold?", a: "In My listings, tap the tick on the item. Buyers stop asking, and you can undo it." },
     ],

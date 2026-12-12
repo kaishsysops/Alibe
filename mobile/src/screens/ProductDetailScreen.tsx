@@ -8,7 +8,8 @@ import { buildCategoryTree } from "../utils/categoryTree";
 import { VerifiedBadge, SellerBadgeIcon } from "../components/Badges";
 import { OfferSheet, useTrustActions } from "../components/TrustSheets";
 import { useActionSheet } from "../components/Sheet";
-import { shareListing } from "../utils/share";
+import { listingPayload } from "../utils/share";
+import ShareSheet from "../components/ShareSheet";
 import { addRecentlyViewed } from "../utils/recentlyViewed";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, conditionColors, cardShadow, fontSize, fontWeight } from "../theme/theme";
@@ -127,12 +128,14 @@ export default function ProductDetailScreen() {
   const toast = useToast();
   const goBack = useGoBack();
   const { isDesktopWeb, gutter } = useResponsive();
-  const { id } = route.params;
+  const { id, justPosted } = route.params;
   const [listing, setListing] = useState<Listing | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [similar, setSimilar] = useState<Listing[]>([]);
   const heartPop = useRef(new Animated.Value(1)).current;
   const [offerOpen, setOfferOpen] = useState(false);
+  // "posted": straight after the seller posted it (invite them to share it).
+  const [shareOpen, setShareOpen] = useState<false | "share" | "posted">(false);
   const showSheet = useActionSheet();
   const trust = useTrustActions();
   const [categories, setCategories] = useState<Category[]>([]);
@@ -192,15 +195,28 @@ export default function ProductDetailScreen() {
     }
   };
 
-  const onShare = async () => {
-    if (!listing) return;
-    try {
-      const result = await shareListing(listing);
-      if (result === "copied") toast.success("Link copied. Paste it anywhere to share.");
-    } catch {
-      toast.error("Couldn't share this listing.");
-    }
+  const onShare = () => {
+    if (listing) setShareOpen("share");
   };
+
+  // Just posted: offer to share it to WhatsApp, Viber, Facebook and Instagram
+  // groups, where most buying and selling in the Maldives already happens.
+  useEffect(() => {
+    if (!justPosted || !listing || listing.id !== id) return;
+    setShareOpen("posted");
+    navigation.setParams({ justPosted: undefined });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [justPosted, listing?.id]);
+
+  const shareSheet = (
+    <ShareSheet
+      visible={!!shareOpen}
+      onClose={() => setShareOpen(false)}
+      payload={listing ? listingPayload(listing) : null}
+      title={shareOpen === "posted" ? "Your listing is live" : "Share listing"}
+      subtitle={shareOpen === "posted" ? "Share it to your groups and chats. Items that get shared sell faster." : undefined}
+    />
+  );
 
   const openMenu = () => {
     if (!listing) return;
@@ -497,6 +513,7 @@ export default function ProductDetailScreen() {
           </View>
         </ScrollView>
         <OfferSheet visible={offerOpen} onClose={() => setOfferOpen(false)} listingPrice={listing.price} title="Make an offer" onSubmit={sendOffer} />
+        {shareSheet}
       </View>
     );
   }
@@ -528,6 +545,7 @@ export default function ProductDetailScreen() {
         <View style={{ flex: 1 }}>{primaryAction}</View>
       </View>
       <OfferSheet visible={offerOpen} onClose={() => setOfferOpen(false)} listingPrice={listing.price} title="Make an offer" onSubmit={sendOffer} />
+      {shareSheet}
     </View>
   );
 }

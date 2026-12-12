@@ -1,6 +1,6 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, RefreshControl, ScrollView } from "react-native";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { PackagePlus, BadgeCheck, Clock, AlertCircle, Eye, Heart, ArrowUpCircle } from "lucide-react-native";
 import { api, errorMessage, Listing } from "../api/client";
 import { useAuth } from "../api/AuthContext";
@@ -11,6 +11,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import EmptyState from "../components/EmptyState";
 import Tap from "../components/Tap";
 import { useToast } from "../components/Toast";
+import { reviewReason, REVIEW_TIME } from "../utils/review";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/theme";
 import { useResponsive, MAX_CONTENT_WIDTH } from "../hooks/useResponsive";
@@ -34,7 +35,12 @@ export default function MyListingsScreen() {
   const navigation = useNavigation<any>();
   const { isDesktopWeb, gutter, contentWidth } = useResponsive();
   const [allListings, setAllListings] = useState<Listing[]>([]);
-  const [tab, setTab] = useState<TabKey>("ACTIVE");
+  const route = useRoute<any>();
+  const [tab, setTab] = useState<TabKey>(route.params?.tab === "REVIEW" ? "REVIEW" : "ACTIVE");
+  // Opened again with a tab (e.g. straight after a post went to review).
+  useEffect(() => {
+    if (route.params?.tab === "REVIEW") setTab("REVIEW");
+  }, [route.params?.tab]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -149,7 +155,7 @@ export default function MyListingsScreen() {
     tab === "ACTIVE" ? (
       <EmptyState icon={PackagePlus} title="Nothing for sale yet" message="List something in under a minute. Buyers can message you straight away." actionLabel="List an item" onAction={() => navigation.navigate("Tabs", { screen: "SellTab" })} />
     ) : tab === "REVIEW" ? (
-      <EmptyState icon={Clock} title="Nothing waiting" message="Posts from sellers who aren't verified are checked by our team before going live." actionLabel="Get verified" onAction={() => navigation.navigate("Verify")} />
+      <EmptyState icon={Clock} title="Nothing waiting" message="Most posts go live straight away. A few get a quick check first, and they wait here until our team has looked. Verified sellers are never held." actionLabel="Get verified" onAction={() => navigation.navigate("Verify")} />
     ) : tab === "RESERVED" ? (
       <EmptyState icon={BadgeCheck} title="Nothing reserved" message="When you accept an offer, the item is reserved for that buyer and shows here." />
     ) : (
@@ -176,7 +182,14 @@ export default function MyListingsScreen() {
               <Text style={styles.reasonAction}>Edit and resend</Text>
             </Tap>
           )}
-          {l.status === "PENDING" && <Text style={styles.pendingText}>Our team is checking it</Text>}
+          {l.status === "PENDING" && (
+            <View style={styles.pending}>
+              <Text style={styles.pendingTitle}>Quick check, {REVIEW_TIME}</Text>
+              <Text style={styles.pendingText} numberOfLines={4}>
+                {reviewReason(l.holdReason)}
+              </Text>
+            </View>
+          )}
           {l.stats && (
             <View style={styles.statsRow}>
               <Eye size={13} color={colors.textMuted} />
@@ -248,7 +261,9 @@ const useStyles = makeStyles((colors) => ({
   statsText: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.textMuted, marginRight: 6 },
   bump: { flexDirection: "row", alignItems: "center", gap: 3, marginLeft: "auto", paddingHorizontal: 8, height: 24, borderRadius: 12, backgroundColor: `${colors.gold}1F` },
   bumpText: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.gold },
-  pendingText: { marginTop: -spacing.sm, marginBottom: spacing.md, fontSize: fontSize.caption, color: colors.textMuted, fontWeight: fontWeight.semibold },
+  pending: { marginTop: -spacing.sm, marginBottom: spacing.md, gap: 2 },
+  pendingTitle: { fontSize: fontSize.caption, color: colors.text, fontWeight: fontWeight.semibold },
+  pendingText: { fontSize: fontSize.caption, color: colors.textMuted, lineHeight: 16 },
   tab: { paddingHorizontal: spacing.md, height: 38, justifyContent: "center", borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   tabActive: { backgroundColor: colors.text, borderColor: colors.text },
   tabText: { fontSize: fontSize.sm, color: colors.text, fontWeight: fontWeight.semibold },
