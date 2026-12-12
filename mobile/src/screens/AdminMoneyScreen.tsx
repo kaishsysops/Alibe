@@ -1,8 +1,9 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Platform, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Platform, ScrollView, Switch, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { CheckCircle2, AlertTriangle, Landmark, Tag, Inbox, Clock, Play, ExternalLink, Receipt, Save, CreditCard } from "lucide-react-native";
 import CardSalesPanel from "../components/CardSalesPanel";
+import AlibePayAdminCard from "../components/AlibePayAdminCard";
 import { api, CardStatus, errorMessage, mediaUrl, MoneySettings, PlanPrices, Purchase, SellerPlanPrices } from "../api/client";
 import { useToast } from "../components/Toast";
 import { useAppAlert } from "../components/AppAlertProvider";
@@ -307,7 +308,7 @@ function AdminMoneyScreenInner() {
 
   const tabs: Array<[Tab, string, typeof Inbox, number | null]> = [
     ["QUEUE", "To check", Inbox, counts.NEEDS],
-    ["CARD", "Card sales", CreditCard, cardWaiting || null],
+    ["CARD", "Alibe Pay sales", CreditCard, cardWaiting || null],
     ["BANK", "Bank details", Landmark, null],
     ["PRICES", "Prices", Tag, null],
   ];
@@ -393,6 +394,7 @@ function AdminMoneyScreenInner() {
 
           {tab === "BANK" && (
             <View style={{ gap: spacing.md }}>
+            <AlibePayAdminCard cardMode={card?.mode} />
             {/* Card payments (BML Connect): honest about whether it works. */}
             <View style={[styles.card, styles.formCard, { borderWidth: 1.5, borderColor: card?.enabled ? `${colors.success}55` : colors.border }]}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
@@ -463,10 +465,55 @@ function AdminMoneyScreenInner() {
                 priceCell("Premium, a year", settings.sellerPlans.premiumYearly, setSellerPlan("premiumYearly")),
                 priceCell("Free boosts a month", settings.premiumFreeBoosts, (v) => setSettings({ ...settings, premiumFreeBoosts: Math.min(30, v) }), "boosts"),
               ])}
-              {priceGroup("Card payments for items", "Premium sellers and stores. Alibe keeps the fee from the seller's payout, and pays out this many days after delivery (time for chargebacks).", [
-                priceCell("Card fee", settings.cardFeePercent ?? 3, (v) => setSettings({ ...settings, cardFeePercent: Math.min(20, v) }), "%"),
-                priceCell("Hold before payout", settings.cardHoldDays ?? 3, (v) => setSettings({ ...settings, cardHoldDays: Math.min(30, v) }), "days"),
-              ])}
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>Alibe Pay fees</Text>
+                <Text style={styles.cardHelp}>Taken from every Alibe Pay payment, by the item's price, and kept from the seller's payout. The first band the price fits is used.</Text>
+                {(settings.cardFeeTiers ?? []).map((t, i, all) => {
+                  const last = i === all.length - 1;
+                  const setTier = (patch: Partial<typeof t>) => setSettings({ ...settings, cardFeeTiers: all.map((x, k) => (k === i ? { ...x, ...patch } : x)) });
+                  return (
+                    <View key={i} style={styles.tierRow}>
+                      <Text style={styles.priceLabel}>{last ? (all.length > 1 ? "Above that" : "Every price") : "Up to"}</Text>
+                      {!last && <View style={{ flex: 1 }}>{moneyInput(String(t.upTo ?? 0), (v) => setTier({ upTo: num(v) }), `Band ${i + 1} up to`)}</View>}
+                      <View style={{ width: 110 }}>{moneyInput(String(t.percent), (v) => setTier({ percent: Math.min(30, num(v)) }), `Band ${i + 1} fee`, "%")}</View>
+                      {!last && (
+                        <Tap onPress={() => setSettings({ ...settings, cardFeeTiers: all.filter((_, k) => k !== i) })} scaleTo={0.9} accessibilityLabel={`Remove band ${i + 1}`}>
+                          <Text style={[styles.cardHelp, { color: colors.danger }]}>Remove</Text>
+                        </Tap>
+                      )}
+                    </View>
+                  );
+                })}
+                {(settings.cardFeeTiers ?? []).length < 8 && (
+                  <Tap
+                    onPress={() => {
+                      const all = settings.cardFeeTiers ?? [];
+                      const prev = all.length > 1 ? all[all.length - 2].upTo ?? 0 : 0;
+                      setSettings({ ...settings, cardFeeTiers: [...all.slice(0, -1), { upTo: prev ? prev * 10 : 1000, percent: all[all.length - 1]?.percent ?? 3 }, ...all.slice(-1)] });
+                    }}
+                    scaleTo={0.97}
+                    style={{ alignSelf: "flex-start" }}
+                  >
+                    <Text style={[styles.cardHelp, { color: colors.primary, fontWeight: fontWeight.bold }]}>+ Add a price band</Text>
+                  </Tap>
+                )}
+                <View style={styles.priceGrid}>{[priceCell("Smallest fee", settings.cardFeeMinimum ?? 0, (v) => setSettings({ ...settings, cardFeeMinimum: v }))]}</View>
+              </View>
+              <View style={styles.card}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+                  <Text style={[styles.cardTitle, { flex: 1 }]}>Automatic payouts</Text>
+                  <Switch value={!!settings.autoPayouts} onValueChange={(autoPayouts) => setSettings({ ...settings, autoPayouts })} trackColor={{ true: colors.success, false: colors.border }} />
+                </View>
+                <Text style={styles.cardHelp}>
+                  Sellers are paid the moment the buyer confirms delivery, without waiting for staff. Payouts stop for a person to check when the seller changed their bank account in the last 48 hours, the payout is over the limit, today's total would pass the daily cap, or sending failed. Test-mode sales use a pretend transfer; real ones need a bank payout API (not connected yet), so until then they wait in Alibe Pay sales.
+                </Text>
+                <View style={styles.priceGrid}>
+                  {[
+                    priceCell("Biggest automatic payout", settings.autoPayoutMax ?? 0, (v) => setSettings({ ...settings, autoPayoutMax: v })),
+                    priceCell("Automatic total a day", settings.autoPayoutDailyCap ?? 0, (v) => setSettings({ ...settings, autoPayoutDailyCap: v })),
+                  ]}
+                </View>
+              </View>
               {priceGroup("Buy through Alibe (iBay items)", "Added to the seller's price. Customers only see the total.", [
                 priceCell("Markup", settings.feePercent, (v) => setSettings({ ...settings, feePercent: Math.min(100, v) }), "%"),
                 priceCell("At least", settings.feeMinimum, (v) => setSettings({ ...settings, feeMinimum: v })),
@@ -482,6 +529,7 @@ function AdminMoneyScreenInner() {
 }
 
 const useStyles = makeStyles((colors) => ({
+  tierRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.sm },
   container: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.lg, backgroundColor: colors.background },
   scroll: { paddingVertical: spacing.lg, gap: spacing.md, width: "100%", maxWidth: contentWidth.list, alignSelf: "center" },

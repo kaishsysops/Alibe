@@ -1,6 +1,7 @@
 import type { User } from "@prisma/client";
 import { prisma } from "./db.js";
 import { sellerBadges } from "./sellers.js";
+import { alibePayBadges } from "./orderCard.js";
 
 // The seller/buyer shape every public endpoint returns. Contact channels are
 // only exposed when the user has switched them on in their profile.
@@ -52,10 +53,11 @@ export function serializeListing<T extends { seller: User; storeId?: string | nu
 
 // Serialises a batch of listings with one query each for seller ratings and
 // badges (Verified / Store / Premium).
+// Also marks listings whose seller takes Alibe Pay (once it's launched).
 export async function serializeListings<T extends { seller: User }>(listings: T[]) {
   const ids = listings.map((l) => l.seller.id);
-  const [ratings, badges] = await Promise.all([ratingsFor(ids), sellerBadges(ids)]);
-  return listings.map((l) => serializeListing(l, ratings, badges));
+  const [ratings, badges, alibePay] = await Promise.all([ratingsFor(ids), sellerBadges(ids), alibePayBadges(ids)]);
+  return listings.map((l) => ({ ...serializeListing(l, ratings, badges), alibePay: alibePay.has(l.seller.id) }));
 }
 
 export function serializeConversation<T extends { seller: User; buyer: User }>(c: T) {

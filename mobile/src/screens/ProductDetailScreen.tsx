@@ -345,10 +345,13 @@ export default function ProductDetailScreen() {
         </View>
       </View>
       {listing.acceptsCard && available && (
-        <View style={styles.cardNote}>
-          <CreditCard size={16} color={colors.success} />
-          <Text style={styles.cardNoteText}>Card payment available. Alibe holds your money until you have the item.</Text>
-        </View>
+        <Tap style={styles.cardNote} onPress={() => navigation.navigate("AlibePay")} scaleTo={0.97} accessibilityLabel="Alibe Pay available: how it protects you">
+          <ShieldCheck size={16} color={colors.success} strokeWidth={2.4} />
+          <Text style={styles.cardNoteText}>
+            <Text style={{ fontWeight: fontWeight.extrabold }}>Alibe Pay</Text> · get the item or your money back
+          </Text>
+          <ChevronRight size={15} color={colors.success} />
+        </Tap>
       )}
     </>
   );

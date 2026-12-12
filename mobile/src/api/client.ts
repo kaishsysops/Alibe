@@ -263,6 +263,8 @@ export type Listing = {
   attributes?: ListingAttributes;
   // Item page only: the seller takes card payments (held by Alibe until delivery).
   acceptsCard?: boolean;
+  // Feeds: the seller takes Alibe Pay (only once it's launched).
+  alibePay?: boolean;
 };
 export type PaymentMethod = "CASH" | "BANK_TRANSFER";
 export type User = {
@@ -377,7 +379,7 @@ export type Order = {
   // Card payment (Premium sellers and stores; Alibe holds it until delivery).
   card?: OrderCard;
 };
-export type CardPaymentStatus = "PENDING" | "FAILED" | "HELD" | "PAYOUT_DUE" | "PAID_OUT" | "REFUND_DUE" | "REFUNDED";
+export type CardPaymentStatus = "PENDING" | "FAILED" | "HELD" | "PAYOUT_DUE" | "PAYOUT_SENDING" | "PAID_OUT" | "REFUND_DUE" | "REFUNDED";
 export type OrderCard = {
   // The buyer can pay this order by card now.
   available: boolean;
@@ -395,6 +397,8 @@ export type OrderCard = {
 };
 // A seller's card payment settings (Seller account).
 export type SellerCardSettings = {
+  // Alibe Pay is launched (before that, only staff see these settings).
+  launched?: boolean;
   eligible: boolean;
   on: boolean;
   payoutReady: boolean;
@@ -403,6 +407,9 @@ export type SellerCardSettings = {
   mode: CardMode;
   feePercent: number;
   holdDays: number;
+  feeTiers?: Array<{ upTo: number | null; percent: number }>;
+  feeMinimum?: number;
+  owed?: number;
   // The account number comes back masked (last 4 digits).
   account: { bankName: string; accountName: string; accountNumber: string; changedAt: string } | null;
   held: { count: number; payout: number };
@@ -424,6 +431,14 @@ export type CardSale = {
   refundReason: string | null;
   settledAt: string | null;
   settleNote: string | null;
+  deducted?: number;
+  payoutRef?: string | null;
+  payoutError?: string | null;
+  settledBy?: "auto" | "staff" | null;
+  clawedBackAt?: string | null;
+  // Why it isn't going automatically (null: it will, or it isn't due).
+  autoBlock?: string | null;
+  sellerOwes?: number;
   order: { id: string; status: OrderStatus; title: string };
   buyer: { id: string; name: string; phone: string | null; email: string | null } | null;
   seller: { id: string; name: string; phone: string | null; email: string | null } | null;
@@ -454,7 +469,15 @@ export type Season = { theme: SeasonTheme; greeting?: string; startsOn: string; 
 export type StaffNotice = { id: string; startsOn: string; endsOn: string; message: string; tone: "INFO" | "WARNING" };
 export type Promotions = { banners: Banner[]; events: SiteEvent[]; discounts: Discount[]; season: Season | null; staffNotices: StaffNotice[] };
 // What the app shows right now.
-export type SiteNow = { banners: Banner[]; events: SiteEvent[]; discounts: Array<Pick<Discount, "label" | "percent" | "appliesTo" | "endsOn">>; season: Season | null };
+export type SiteNow = {
+  banners: Banner[];
+  events: SiteEvent[];
+  discounts: Array<Pick<Discount, "label" | "percent" | "appliesTo" | "endsOn">>;
+  season: Season | null;
+  // Alibe Pay: launched by admins; `promo` while the launch campaign runs.
+  alibePay?: { launched: boolean; promo: boolean; verifiedSellers?: boolean };
+};
+export type AlibePaySettings = { launched: boolean; verifiedSellers: boolean; launchedAt: string | null };
 export type SellerApplicationItem = {
   id: string;
   kind: "VERIFY" | "STORE";
@@ -609,7 +632,7 @@ export type PlanPrices = { "3": number; "7": number; "30": number };
 export type CardMode = "live" | "simulated" | "off";
 export type CardStatus = { enabled: boolean; mode: CardMode; liveMode: "sandbox" | "production"; simulatedUntil: string | null; tested: boolean };
 export type SellerPlanPrices = { storeMonthly: number; storeYearly: number; premiumMonthly: number; premiumYearly: number };
-export type MoneySettings = { bankName: string; accountName: string; accountNumber: string; feePercent: number; feeMinimum: number; boostPrices: PlanPrices; adPrices: PlanPrices; sellerPlans: SellerPlanPrices; premiumFreeBoosts: number; cardFeePercent: number; cardHoldDays: number };
+export type MoneySettings = { bankName: string; accountName: string; accountNumber: string; feePercent: number; feeMinimum: number; boostPrices: PlanPrices; adPrices: PlanPrices; sellerPlans: SellerPlanPrices; premiumFreeBoosts: number; cardFeePercent: number; cardHoldDays: number; cardFeeTiers: Array<{ upTo: number | null; percent: number }>; cardFeeMinimum: number; autoPayouts: boolean; autoPayoutMax: number; autoPayoutDailyCap: number };
 export type MoneyConfig = Pick<MoneySettings, "boostPrices" | "adPrices" | "sellerPlans" | "premiumFreeBoosts"> & { ready: boolean };
 export type BankDetails = Pick<MoneySettings, "bankName" | "accountName" | "accountNumber">;
 export type RunningAd = { id: string; adTitle: string; adImage: string; adUrl: string | null; listingId: string | null };
@@ -796,6 +819,8 @@ export const api = {
   // ---- portal ----
   staffMe: () => request<StaffMe>("/staff/me"),
   siteNow: () => request<SiteNow>("/site/now"),
+  adminAlibePay: () => request<AlibePaySettings>("/admin/alibe-pay"),
+  saveAdminAlibePay: (body: { launched: boolean; verifiedSellers: boolean }) => request<AlibePaySettings>("/admin/alibe-pay", { method: "PUT", body: JSON.stringify(body) }),
   adminPromotions: () => request<{ promotions: Promotions; today: string }>("/admin/promotions"),
   saveAdminPromotions: (p: Promotions) => request<{ promotions: Promotions }>("/admin/promotions", { method: "PUT", body: JSON.stringify(p) }),
   staffApplications: (status: "PENDING" | "APPROVED" | "REJECTED" = "PENDING") => request<SellerApplicationItem[]>(`/staff/applications?status=${status}`),
@@ -811,6 +836,8 @@ export const api = {
   checkOrderCard: (orderId: string) => request<Order>(`/orders/${orderId}/check-card`, { method: "POST" }),
   cardSales: () => request<CardSale[]>("/admin/card-sales"),
   settleCardSale: (id: string, action: "paid-out" | "refunded", note: string) => request<void>(`/admin/card-sales/${id}/${action}`, { method: "POST", body: JSON.stringify({ note }) }),
+  sendCardSale: (id: string) => request<void>(`/admin/card-sales/${id}/send`, { method: "POST" }),
+  takeBackCardSale: (id: string, reason: string, refundBuyer: boolean) => request<void>(`/admin/card-sales/${id}/take-back`, { method: "POST", body: JSON.stringify({ reason, refundBuyer }) }),
   setSellerKind: (kind: "INDIVIDUAL" | "STORE") => request<{ kind: string }>("/sellers/kind", { method: "POST", body: JSON.stringify({ kind }) }),
   applyVerify: (body: IdPhotos) => request<{ id: string }>("/sellers/apply/verify", { method: "POST", body: JSON.stringify(body) }),
   applyStore: (body: { name: string; logoUrl?: string; registrationNumber: string } & Partial<IdPhotos>) =>

@@ -8,6 +8,7 @@ import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
 import { useFavorites } from "../api/FavoritesContext";
 import { useAuth } from "../api/AuthContext";
 import Tap from "./Tap";
+import { AlibePayBadge } from "./AlibePay";
 import PhotoBadge from "./PhotoBadge";
 import { SellerBadgeIcon } from "./Badges";
 
@@ -133,6 +134,7 @@ export default function ListingCard({
             </Text>
           </View>
         )}
+        {!!listing.alibePay && !sellerView && <AlibePayBadge />}
       </View>
     </Tap>
   );

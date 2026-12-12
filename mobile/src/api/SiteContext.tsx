@@ -3,7 +3,7 @@ import { api, PromoKind, SiteNow } from "./client";
 
 // What admins are running right now (banners, events, discounts, the seasonal
 // look), loaded once and refreshed every few minutes.
-const EMPTY: SiteNow = { banners: [], events: [], discounts: [], season: null };
+const EMPTY: SiteNow = { banners: [], events: [], discounts: [], season: null, alibePay: { launched: false, promo: false } };
 const SiteContext = createContext<SiteNow>(EMPTY);
 
 export function SiteProvider({ children }: { children: React.ReactNode }) {
@@ -18,6 +18,13 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
 }
 
 export const useSite = () => useContext(SiteContext);
+
+// Alibe Pay is visible to everyone once launched; before that only to staff
+// (so they can try it end to end).
+export function useAlibePayVisible(user?: { isAdmin?: boolean; staffRoles?: unknown[] } | null) {
+  const { alibePay } = useSite();
+  return !!alibePay?.launched || !!user?.isAdmin || !!user?.staffRoles?.length;
+}
 
 // The best discount running for this kind of purchase, if any. The server
 // applies the same one when the purchase is made.

@@ -20,7 +20,9 @@ import { savedSearchesRouter, notificationsRouter } from "./routes/engagement.js
 import { uploadsRouter, UPLOAD_DIR } from "./routes/uploads.js";
 import { ordersRouter } from "./routes/orders.js";
 import { startReminders } from "./reminders.js";
+import { startPayoutSender } from "./payouts.js";
 import { authenticate } from "./auth.js";
+import { alibePayPublic } from "./alibePay.js";
 import { shareRouter } from "./routes/share.js";
 import { sellersRouter, storesRouter } from "./routes/sellers.js";
 import { bmlWebhook } from "./routes/purchases.js";
@@ -107,7 +109,8 @@ app.get("/site/now", async (_req, res, next) => {
   const now = await promotionsNow().catch(next);
   if (!now) return;
   res.set("Cache-Control", "public, max-age=60");
-  res.json({ banners: now.banners, events: now.events, discounts: now.discounts.map(({ label, percent, appliesTo, endsOn }) => ({ label, percent, appliesTo, endsOn })), season: now.season });
+  const alibePay = await alibePayPublic().catch(() => ({ launched: false, promo: false, verifiedSellers: false }));
+  res.json({ banners: now.banners, events: now.events, discounts: now.discounts.map(({ label, percent, appliesTo, endsOn }) => ({ label, percent, appliesTo, endsOn })), season: now.season, alibePay });
 });
 
 app.post("/payments/bml/webhook", (req, res) => {
@@ -137,6 +140,8 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
 const port =process.env.PORT ? Number(process.env.PORT) : 4000;
 const server = app.listen(port, "0.0.0.0", () => {
   startReminders();
+  // Alibe Pay payouts that are due and safe to send automatically.
+  startPayoutSender();
   // Search words older than a month aren't needed for "Popular right now".
   setInterval(() => pruneSearchEvents().catch(() => {}), 24 * 60 * 60_000).unref();
   moveSlipsOutOfPublicUploads().catch((e) => console.error("Couldn't move payment slips:", e));

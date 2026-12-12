@@ -9,7 +9,9 @@ import { FadeIn } from "../components/Motion";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
-import { FAQ, HELP_TOPICS, HelpTopicKey } from "../help/topics";
+import { FAQ, HelpTopicKey, visibleHelpTopics } from "../help/topics";
+import { useAuth } from "../api/AuthContext";
+import { useAlibePayVisible } from "../api/SiteContext";
 
 // alibe.online/help: how Alibe works, by topic, with search. Other screens
 // link straight to a topic: navigation.navigate("Help", { topic: "selling" }).
@@ -23,6 +25,8 @@ export default function HelpScreen() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
 
+  const { user } = useAuth();
+  const HELP_TOPICS = visibleHelpTopics(useAlibePayVisible(user));
   const topic = HELP_TOPICS.find((t) => t.key === topicKey) ?? null;
   const q = query.trim().toLowerCase();
   const results = useMemo(

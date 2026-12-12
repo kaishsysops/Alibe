@@ -7,6 +7,7 @@ import { sellerBadges, standing, uniqueStoreSlug } from "../sellers.js";
 import { makeIdPrivate } from "./slips.js";
 import { sellerCardState } from "../orderCard.js";
 import { cardMode } from "../bml.js";
+import { alibePaySettings } from "../alibePay.js";
 import { notifyUser } from "../push.js";
 import { sendNoticeEmail } from "../messaging.js";
 
@@ -61,8 +62,15 @@ sellersRouter.get("/card-payments", async (req, res) => {
   res.json({
     ...state,
     mode,
+    // Before launch only staff see the seller settings (to try it out).
+    launched: (await alibePaySettings()).launched,
     feePercent: m.cardFeePercent,
-    holdDays: m.cardHoldDays,
+    // Alibe's fee by item price, and the smallest fee (shown to the seller).
+    feeTiers: m.cardFeeTiers,
+    feeMinimum: m.cardFeeMinimum,
+    holdDays: 0,
+    // Taken back after a payout and not yet settled (Alibe Pay is paused).
+    owed: account?.owed ?? 0,
     account: account ? { bankName: account.bankName, accountName: account.accountName, accountNumber: maskAccount(account.accountNumber), changedAt: account.detailsChangedAt } : null,
     held: total("HELD"),
     payoutDue: total("PAYOUT_DUE"),

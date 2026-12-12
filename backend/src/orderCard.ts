@@ -2,19 +2,24 @@ import crypto from "node:crypto";
 import type { CardPayment, Order, Prisma } from "@prisma/client";
 import { prisma } from "./db.js";
 import { plansFor } from "./sellers.js";
-import { moneySettings } from "./money.js";
+import { alibeFee, moneySettings } from "./money.js";
+import { alibePaySettings } from "./alibePay.js";
 import { bmlPaid, cardMode, createBmlTransaction, getBmlTransaction, SIM_PREFIX } from "./bml.js";
 import { notifyUser } from "./push.js";
+import { settleOwedFrom, tryAutoPayout } from "./payouts.js";
 
 // Card payments for item sales.
 //
-// The rule: Premium sellers and stores with a live plan can switch on card
-// payments (Seller account), once they've added the bank account to be paid
+// Shown to people as "Alibe Pay". The rule: Premium sellers and stores with a
+// live plan (and every ID-verified seller, if admins turn that on in Payments)
+// can switch on card payments (Seller account), once they've added the bank account to be paid
 // to. Their buyers can then pay an order by card. The money goes to Alibe's BML
 // account and Alibe HOLDS it:
 //   - delivered (the buyer's handover code, or staff settling a dispute for the
-//     seller): staff pay the seller, minus Alibe's card fee, once the hold
-//     days have passed (protects against stolen cards and chargebacks);
+//     seller): the seller is paid at once, minus Alibe's fee (by the item's
+//     price, see alibeFee in src/money.ts), automatically when it's safe
+//     (src/payouts.ts) or by staff; chargebacks after that are taken back
+//     from the seller's next payouts;
 //   - cancelled (by the seller, a ban, or staff settling a dispute for the
 //     buyer): staff refund the buyer;
 //   - paid twice by accident: the extra payment is refunded.
@@ -58,30 +63,43 @@ export async function sellerCardStates(sellerIds: string[]): Promise<Map<string,
   const ids = [...new Set(sellerIds)];
   const out = new Map<string, SellerCardState>();
   if (!ids.length) return out;
-  const [users, plans, mode] = await Promise.all([
-    prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, verificationStatus: true, bannedAt: true, store: { select: { status: true } }, payoutAccount: { select: { cardPaymentsOn: true, accountNumber: true } } } }),
+  const [users, plans, mode, pay] = await Promise.all([
+    prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, verificationStatus: true, bannedAt: true, store: { select: { status: true } }, payoutAccount: { select: { cardPaymentsOn: true, accountNumber: true, owed: true } } } }),
     plansFor(ids),
     cardMode(),
+    alibePaySettings(),
   ]);
   for (const u of users) {
     const p = plans.get(u.id)!;
     const storeApproved = u.store?.status === "APPROVED";
     const approved = u.verificationStatus === "VERIFIED" || storeApproved;
-    const eligible = !u.bannedAt && ((approved && !!p.premium) || (storeApproved && !!p.store));
+    // Premium sellers and stores; every verified seller when admins turn that on.
+    const eligible = !u.bannedAt && ((approved && (!!p.premium || pay.verifiedSellers)) || (storeApproved && !!p.store));
     const on = !!u.payoutAccount?.cardPaymentsOn;
-    const payoutReady = !!u.payoutAccount?.accountNumber;
+    // Paused while they owe Alibe money taken back after a payout.
+    const payoutReady = !!u.payoutAccount?.accountNumber && !u.payoutAccount.owed;
     const siteReady = mode !== "off";
     out.set(u.id, { eligible, on, payoutReady, siteReady, accepts: eligible && on && payoutReady && siteReady });
   }
   return out;
 }
 
+// Whether listings in feeds get the Alibe Pay badge: launched, real payments
+// on, and the seller takes them.
+export async function alibePayBadges(sellerIds: string[]) {
+  const [mode, pay] = await Promise.all([cardMode(), alibePaySettings()]);
+  if (mode !== "live" || !pay.launched || !sellerIds.length) return new Set<string>();
+  const states = await sellerCardStates(sellerIds);
+  return new Set([...states].filter(([, st]) => st.accepts).map(([id]) => id));
+}
+
 // Test mode is a pretend checkout (no real money), switched on site-wide for a
 // day at a time. For item sales only Alibe staff accounts get it, so a real
 // buyer can never "pay" a seller with pretend money and have them ship.
+// Before Alibe Pay is launched (src/alibePay.ts) it's the same: staff only.
 export async function buyerCanPayByCard(buyerId: string | undefined) {
-  const mode = await cardMode();
-  if (mode === "live") return true;
+  const [mode, pay] = await Promise.all([cardMode(), alibePaySettings()]);
+  if (mode === "live" && pay.launched) return true;
   if (mode === "off" || !buyerId) return false;
   const u = await prisma.user.findUnique({ where: { id: buyerId }, select: { isAdmin: true, staffRoles: true } });
   return !!u && (u.isAdmin || u.staffRoles.length > 0);
@@ -161,7 +179,8 @@ export async function startOrderCardPayment(orderId: string, buyerId: string) {
   if (again) throw new CardError(409, "This order is already paid by card.");
 
   const m = await moneySettings();
-  const fee = Math.round((order.amount * m.cardFeePercent) / 100);
+  // Alibe's fee, by the item's price (Admin > Payments > Alibe Pay fees).
+  const fee = alibeFee(order.amount, m);
   const payment = await prisma.cardPayment.create({
     data: { orderId, buyerId, sellerId: order.sellerId, amount: order.amount, fee, reference: newReference(), test: (await cardMode()) === "simulated" },
   });
@@ -212,6 +231,7 @@ export async function settleOrderCardPayment(paymentId: string) {
     let status: CardPayment["status"];
     let refundReason: string | null = null;
     let payoutDueAt: Date | null = null;
+    let deducted = 0;
     if (already) {
       status = "REFUND_DUE";
       refundReason = "Paid twice: this second payment is refunded.";
@@ -219,12 +239,14 @@ export async function settleOrderCardPayment(paymentId: string) {
       status = "REFUND_DUE";
       refundReason = "The order was cancelled.";
     } else if (order.status === "DELIVERED") {
+      // Already delivered: the seller is paid straight away.
       status = "PAYOUT_DUE";
-      payoutDueAt = await holdUntil(now);
+      payoutDueAt = now;
+      deducted = await settleOwedFrom(db, payment.sellerId, payment.id, payment.amount - payment.fee);
     } else {
       status = "HELD";
     }
-    await db.cardPayment.update({ where: { id: payment.id }, data: { status, paidAt: now, refundReason, payoutDueAt } });
+    await db.cardPayment.update({ where: { id: payment.id }, data: { status, paidAt: now, refundReason, payoutDueAt, deducted } });
     if (status === "HELD" || status === "PAYOUT_DUE") {
       await db.message.create({
         data: { conversationId: order.conversationId, senderId: order.buyerId, text: `Paid ${formatMvr(payment.amount)} by card${payment.test ? " (test payment, no real money)" : ""}. Alibe holds it until delivery is confirmed with the handover code.` },
@@ -243,18 +265,20 @@ export async function settleOrderCardPayment(paymentId: string) {
   return result.status;
 }
 
-async function holdUntil(from: Date) {
-  const m = await moneySettings();
-  return new Date(from.getTime() + m.cardHoldDays * 86_400_000);
-}
-
 // ---- when the order moves on ----------------------------------------------------
 
-// Delivered (handover code, or a dispute settled for the seller): the held
-// payment becomes due to the seller after the hold days.
+// Delivered (handover code, or a dispute settled for the seller): the seller
+// is paid at once, minus Alibe's fee (taken when they paid) and anything they
+// owe Alibe. It's sent automatically when that's safe (src/payouts.ts), in a
+// moment, once this transaction has committed; otherwise staff send it.
 export async function cardOnDelivered(db: Tx, orderId: string) {
-  const due = await holdUntil(new Date());
-  await db.cardPayment.updateMany({ where: { orderId, status: "HELD" }, data: { status: "PAYOUT_DUE", payoutDueAt: due } });
+  const held = await db.cardPayment.findMany({ where: { orderId, status: "HELD" } });
+  const now = new Date();
+  for (const p of held) {
+    const deducted = await settleOwedFrom(db, p.sellerId, p.id, p.amount - p.fee);
+    await db.cardPayment.updateMany({ where: { id: p.id, status: "HELD" }, data: { status: "PAYOUT_DUE", payoutDueAt: now, deducted } });
+    setTimeout(() => void tryAutoPayout(p.id).catch(() => {}), 3000).unref();
+  }
 }
 
 // Cancelled (seller, ban, or a dispute settled for the buyer): the buyer is

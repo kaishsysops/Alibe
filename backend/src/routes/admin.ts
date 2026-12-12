@@ -6,6 +6,7 @@ import { createStaffInvite } from "../staffInvites.js";
 import { notifyUser } from "../push.js";
 import { SHOWCASE_KEY, isShowcaseOn } from "./ibay.js";
 import { MONEY_KEY, moneySettings } from "../money.js";
+import { alibePaySchema, alibePaySettings, saveAlibePay } from "../alibePay.js";
 import { ratingsFor } from "../serializers.js";
 import { signedSlipUrl } from "./slips.js";
 import { invalidate } from "../cache.js";
@@ -16,6 +17,7 @@ import { activatePurchase } from "../purchaseActivation.js";
 import { loadPromotions, promotionsError, promotionsSchema, savePromotions, todayMv } from "../promotions.js";
 import { bmlStatus, setSimulation } from "../bml.js";
 import { cardOnCancelled } from "../orderCard.js";
+import { autoPayoutBlock, payoutAmount, staffPaidOut, takeBackPayout, tryAutoPayout } from "../payouts.js";
 
 // Feeds are cached for up to a minute; staff changes show at once on the
 // server that handled them (other replicas catch up within the minute).
@@ -99,7 +101,19 @@ const settingsSchema = z.object({
   sellerPlans: z.object({ storeMonthly: money, storeYearly: money, premiumMonthly: money, premiumYearly: money }),
   premiumFreeBoosts: z.coerce.number().int().min(0).max(31),
   cardFeePercent: z.coerce.number().min(0).max(20).default(3),
-  cardHoldDays: z.coerce.number().int().min(0).max(30).default(3),
+  cardHoldDays: z.coerce.number().int().min(0).max(30).default(0),
+  // Bands by item price; exactly one open-ended band (upTo: null), at the end.
+  cardFeeTiers: z
+    .array(z.object({ upTo: money.nullable(), percent: z.coerce.number().min(0).max(30) }))
+    .min(1)
+    .max(8)
+    .refine((t) => t.filter((x) => x.upTo === null).length === 1 && t[t.length - 1].upTo === null, "The last fee band must cover everything above.")
+    .refine((t) => t.slice(0, -1).every((x, i, a) => i === 0 || (x.upTo ?? 0) > (a[i - 1].upTo ?? 0)), "Fee bands must go up in price.")
+    .optional(),
+  cardFeeMinimum: money.optional(),
+  autoPayouts: z.boolean().optional(),
+  autoPayoutMax: money.optional(),
+  autoPayoutDailyCap: money.optional(),
 });
 
 adminRouter.get("/money", async (_req, res) => {
@@ -109,17 +123,32 @@ adminRouter.get("/money", async (_req, res) => {
     orderBy: { updatedAt: "desc" },
   });
   // Slips are private: staff get links that work for an hour.
-  // Card sales needing staff: refunds, and payouts whose hold has passed.
-  const cardSalesWaiting = await prisma.cardPayment.count({ where: { OR: [{ status: "REFUND_DUE" }, { status: "PAYOUT_DUE", payoutDueAt: { lte: new Date() } }] } });
+  // Card sales needing staff: refunds, and payouts not sent automatically.
+  const cardSalesWaiting = await prisma.cardPayment.count({ where: { OR: [{ status: "REFUND_DUE" }, { status: { in: ["PAYOUT_DUE", "PAYOUT_SENDING"] } }] } });
   res.json({ settings: await moneySettings(), purchases: purchases.map((p) => ({ ...p, slipUrl: signedSlipUrl(p.slipUrl) })), cardPayments: await bmlStatus(), cardSalesWaiting });
 });
 
 adminRouter.put("/money/settings", async (req, res) => {
   const parsed = settingsSchema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: "Please check the amounts and try again." });
-  const value = JSON.stringify(parsed.data);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues.find((i) => i.code === "custom")?.message ?? "Please check the amounts and try again." });
+  // Keep anything not sent (older apps) as it was.
+  const value = JSON.stringify({ ...(await moneySettings()), ...Object.fromEntries(Object.entries(parsed.data).filter(([, v]) => v !== undefined)) });
   await prisma.appSetting.upsert({ where: { key: MONEY_KEY }, update: { value }, create: { key: MONEY_KEY, value } });
   res.json(parsed.data);
+});
+
+// ---- Alibe Pay: launch switch and who can offer it (src/alibePay.ts) ----------
+
+adminRouter.get("/alibe-pay", async (_req, res) => {
+  res.json(await alibePaySettings());
+});
+
+adminRouter.put("/alibe-pay", async (req, res) => {
+  const parsed = alibePaySchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Please check the Alibe Pay settings." });
+  const saved = await saveAlibePay(parsed.data);
+  ["home:", "boosted"].forEach(invalidate);
+  res.json(saved);
 });
 
 const actionSchema = z.discriminatedUnion("action", [
@@ -481,7 +510,7 @@ adminRouter.post("/card-test-mode", async (req, res) => {
 
 adminRouter.get("/card-sales", async (_req, res) => {
   const payments = await prisma.cardPayment.findMany({
-    where: { OR: [{ status: { in: ["HELD", "PAYOUT_DUE", "REFUND_DUE"] } }, { status: { in: ["PAID_OUT", "REFUNDED"] }, settledAt: { gt: new Date(Date.now() - 30 * 86_400_000) } }] },
+    where: { OR: [{ status: { in: ["HELD", "PAYOUT_DUE", "PAYOUT_SENDING", "REFUND_DUE"] } }, { status: { in: ["PAID_OUT", "REFUNDED"] }, settledAt: { gt: new Date(Date.now() - 30 * 86_400_000) } }] },
     include: { order: { select: { id: true, status: true, listing: { select: { title: true } } } } },
     orderBy: { updatedAt: "desc" },
     take: 300,
@@ -494,6 +523,8 @@ adminRouter.get("/card-sales", async (_req, res) => {
   const person = new Map(people.map((u) => [u.id, u]));
   const account = new Map(accounts.map((a) => [a.userId, a]));
   const RECENT_CHANGE_MS = 7 * 86_400_000;
+  // Why each due payout isn't going automatically (shown to staff).
+  const blocks = new Map(await Promise.all(payments.filter((p) => p.status === "PAYOUT_DUE").map(async (p) => [p.id, await autoPayoutBlock(p.id)] as const)));
   res.json(
     payments.map((p) => {
       const acc = account.get(p.sellerId);
@@ -502,7 +533,15 @@ adminRouter.get("/card-sales", async (_req, res) => {
         status: p.status,
         amount: p.amount,
         fee: p.fee,
-        payout: p.amount - p.fee,
+        // What to send: after Alibe's fee and anything the seller owed.
+        payout: payoutAmount(p),
+        deducted: p.deducted,
+        payoutRef: p.payoutRef,
+        payoutError: p.payoutError,
+        settledBy: p.settledBy === "auto" ? "auto" : p.settledBy ? "staff" : null,
+        clawedBackAt: p.clawedBackAt,
+        autoBlock: blocks.get(p.id) ?? null,
+        sellerOwes: acc?.owed ?? 0,
         reference: p.reference,
         test: p.test,
         paidAt: p.paidAt,
@@ -523,25 +562,48 @@ adminRouter.get("/card-sales", async (_req, res) => {
 
 const settleSchema = z.object({ note: z.string().trim().min(3).max(200) });
 
-// Staff sent the seller their money (after the hold) or refunded the buyer.
+// Staff sent the seller their money from Alibe's bank, or refunded the buyer.
+// A payout stuck in "sending" (the automatic sender failed mid-way) can be
+// marked paid once staff have checked the bank.
 adminRouter.post("/card-sales/:id/:action(paid-out|refunded)", async (req, res) => {
   const parsed = settleSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Add the bank transfer reference (or a short note)." });
   const payment = await prisma.cardPayment.findUnique({ where: { id: req.params.id }, include: { order: { select: { conversationId: true, listing: { select: { title: true } } } } } });
   if (!payment) return res.status(404).json({ error: "We couldn't find that card payment." });
-  const payout = req.params.action === "paid-out";
-  if (payout && payment.payoutDueAt && payment.payoutDueAt > new Date()) {
-    return res.status(409).json({ error: `This sale is still in its hold period. It can be paid out from ${payment.payoutDueAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Indian/Maldives" })}.` });
+  if (req.params.action === "paid-out") {
+    if (!(await staffPaidOut(payment.id, req.userId!, parsed.data.note))) return res.status(409).json({ error: "This sale isn't waiting for a payout." });
+    return res.status(204).send();
   }
   const { count } = await prisma.cardPayment.updateMany({
-    where: { id: payment.id, status: payout ? "PAYOUT_DUE" : "REFUND_DUE" },
-    data: { status: payout ? "PAID_OUT" : "REFUNDED", settledAt: new Date(), settledBy: req.userId, settleNote: parsed.data.note },
+    where: { id: payment.id, status: "REFUND_DUE" },
+    data: { status: "REFUNDED", settledAt: new Date(), settledBy: req.userId, settleNote: parsed.data.note },
   });
-  if (!count) return res.status(409).json({ error: payout ? "This sale isn't waiting for a payout." : "This payment isn't waiting for a refund." });
+  if (!count) return res.status(409).json({ error: "This payment isn't waiting for a refund." });
   const data = { type: "order", orderId: payment.orderId, conversationId: payment.order.conversationId };
-  const mvr = (n: number) => `MVR ${n.toLocaleString("en-US")}`;
-  if (payout) notifyUser(payment.sellerId, "You've been paid", `${mvr(payment.amount - payment.fee)} for ${payment.order.listing.title} is on its way to your bank account.`, data);
-  else notifyUser(payment.buyerId, "Card payment refunded", `${mvr(payment.amount)} for ${payment.order.listing.title} has been refunded to your card. Banks can take a few days to show it.`, data);
+  notifyUser(payment.buyerId, "Card payment refunded", `MVR ${payment.amount.toLocaleString("en-US")} for ${payment.order.listing.title} has been refunded to your card. Banks can take a few days to show it.`, data);
+  res.status(204).send();
+});
+
+// Send one payout now through the automatic sender (it still checks it's safe).
+adminRouter.post("/card-sales/:id/send", async (req, res) => {
+  const block = await autoPayoutBlock(req.params.id);
+  if (block) return res.status(409).json({ error: block });
+  const result = await tryAutoPayout(req.params.id);
+  if (result !== "sent") return res.status(409).json({ error: "It couldn't be sent. Check the bank, then mark it paid by hand." });
+  res.status(204).send();
+});
+
+// Money taken back after a payout: a chargeback (the bank already took it from
+// Alibe) or a refund decided after the seller was paid (Alibe refunds the
+// buyer). The seller owes what they got; it comes out of their next payouts
+// and their Alibe Pay is paused until then.
+const takeBackSchema = z.object({ reason: z.string().trim().min(3).max(200), refundBuyer: z.boolean() });
+adminRouter.post("/card-sales/:id/take-back", async (req, res) => {
+  const parsed = takeBackSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Say why it's being taken back." });
+  const done = await takeBackPayout(req.params.id, req.userId!, parsed.data.reason, parsed.data.refundBuyer);
+  if (!done) return res.status(409).json({ error: "Only a payout that was already sent can be taken back, once." });
+  notifyUser(done.sellerId, "Money taken back from a sale", `MVR ${done.owe.toLocaleString("en-US")} (${parsed.data.reason}) will come out of your next Alibe Pay payouts. Alibe Pay is paused until it's settled.`, { type: "order", orderId: done.orderId });
   res.status(204).send();
 });
 

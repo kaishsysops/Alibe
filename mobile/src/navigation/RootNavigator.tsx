@@ -47,6 +47,7 @@ import TestCheckoutScreen from "../screens/TestCheckoutScreen";
 import OrdersScreen from "../screens/OrdersScreen";
 import OrderDetailScreen from "../screens/OrderDetailScreen";
 import SafetyScreen from "../screens/SafetyScreen";
+import AlibePayScreen from "../screens/AlibePayScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -60,6 +61,7 @@ const TITLES: Record<string, string> = {
   ProfileTab: "Your profile | Alibe",
   Help: "Help and FAQ | Alibe Maldives",
   Safety: "How Alibe keeps you safe | Alibe",
+  AlibePay: "Alibe Pay: get the item or your money back | Alibe",
   Privacy: "Privacy policy | Alibe",
   Terms: "Terms of use | Alibe",
   Status: "System status | Alibe",
@@ -90,6 +92,7 @@ const linking = {
       ChatThread: "chat/:id",
       OrderDetail: "order/:id",
       Safety: "safety",
+      AlibePay: "alibe-pay",
       Privacy: "privacy",
       Terms: "terms",
       MyListings: "my-listings",
@@ -207,6 +210,7 @@ export default function RootNavigator() {
             <Stack.Screen name="Orders" component={OrdersScreen} />
             <Stack.Screen name="OrderDetail" component={OrderDetailScreen} />
             <Stack.Screen name="Safety" component={SafetyScreen} />
+            <Stack.Screen name="AlibePay" component={AlibePayScreen} />
           </>
         )}
         {/* alibe.online/status, /privacy and /terms work signed in or out (the app stores link to them). */}

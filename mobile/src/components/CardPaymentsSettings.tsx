@@ -3,6 +3,9 @@ import { View, Text, TextInput, Switch, ActivityIndicator } from "react-native";
 import { CreditCard, ShieldCheck, Landmark, AlertTriangle } from "lucide-react-native";
 import { api, errorMessage, SellerCardSettings } from "../api/client";
 import { useToast } from "./Toast";
+import { AlibePayMark } from "./AlibePay";
+import { useAuth } from "../api/AuthContext";
+import { useAlibePayVisible } from "../api/SiteContext";
 import Tap from "./Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight } from "../theme/theme";
@@ -23,13 +26,18 @@ export default function CardPaymentsSettings() {
   const [accountName, setAccountName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [saving, setSaving] = useState(false);
+  const { user } = useAuth();
+  const visible = useAlibePayVisible(user);
 
   const load = useCallback(() => {
     api.sellerCardPayments().then(setData).catch(() => {});
   }, []);
   useEffect(load, [load]);
 
-  if (!data) return null;
+  // Before launch only staff see it (Admin > Payments > Alibe Pay).
+  if (!data || !visible) return null;
+  const tiers = data.feeTiers ?? [{ upTo: null, percent: data.feePercent }];
+  const feeText = tiers.length === 1 ? `${tiers[0].percent}%` : tiers.map((t, i) => `${t.percent}%${t.upTo !== null ? ` up to ${formatMvr(t.upTo)}` : i ? " above that" : ""}`).join(", ");
   const pill = !data.eligible ? "Premium or Store" : data.on && data.payoutReady ? "On" : "Off";
   const on = pill === "On";
 
@@ -38,7 +46,7 @@ export default function CardPaymentsSettings() {
     try {
       await api.saveSellerCardPayments(nextOn, withAccount ? { bankName, accountName, accountNumber } : undefined);
       if (withAccount) setEditing(false);
-      toast.success(nextOn ? "Card payments are on. Buyers can now pay you by card." : withAccount ? "Payout account saved." : "Card payments are off.");
+      toast.success(nextOn ? "Alibe Pay is on. Buyers can now pay you safely by card." : withAccount ? "Payout account saved." : "Alibe Pay is off.");
       load();
     } catch (e) {
       toast.error(errorMessage(e));
@@ -56,17 +64,16 @@ export default function CardPaymentsSettings() {
   return (
     <View style={styles.card}>
       <View style={styles.head}>
-        <View style={styles.icon}>
-          <CreditCard size={20} color={colors.primary} />
+        <View style={{ flex: 1 }}>
+          <AlibePayMark size={17} />
         </View>
-        <Text style={styles.title}>Card payments</Text>
         <View style={[styles.pill, { backgroundColor: on ? `${colors.success}1A` : `${colors.textMuted}1A` }]}>
           <Text style={[styles.pillText, { color: on ? colors.success : colors.textMuted }]}>{pill}</Text>
         </View>
       </View>
 
       <Text style={styles.body}>
-        Let buyers pay you by card. Alibe holds their money until they give you their handover code, so they trust you more and you never chase a payment.
+        Let buyers pay you by card with Alibe Pay. Buyers who'd never pay a stranger up front trust you, and you're paid the moment they confirm delivery.
       </Text>
 
       {!data.eligible ? (
@@ -77,7 +84,7 @@ export default function CardPaymentsSettings() {
             {[
               "The buyer pays by card on the order (Alibe holds it).",
               "You send the item as usual.",
-              `They give you their handover code. ${data.holdDays ? `${data.holdDays} day${data.holdDays === 1 ? "" : "s"} later` : "Then"} Alibe pays you, minus a ${data.feePercent}% card fee.`,
+              `They give you their handover code, and Alibe pays you straight away, minus Alibe's fee (${feeText}${data.feeMinimum ? `, at least ${formatMvr(data.feeMinimum)}` : ""}).`,
               "If the order is cancelled, the buyer gets their money back.",
             ].map((t, i) => (
               <View key={i} style={styles.step}>
@@ -92,8 +99,8 @@ export default function CardPaymentsSettings() {
               <AlertTriangle size={16} color={colors.gold} />
               <Text style={styles.noteText}>
                 {data.mode === "simulated"
-                  ? "Alibe is testing card payments right now, so only Alibe staff can try them. Buyers will see the option once it's live."
-                  : "Card payments aren't switched on across Alibe yet. Set this up now and buyers will see it as soon as they are."}
+                  ? "Alibe is testing Alibe Pay right now (no real money), so only Alibe staff can try it."
+                  : "Alibe Pay isn't switched on across Alibe yet. Set this up now and buyers will see it as soon as it is."}
               </Text>
             </View>
           )}
@@ -134,17 +141,25 @@ export default function CardPaymentsSettings() {
                 </Tap>
               </View>
               <View style={styles.switchRow}>
-                <Text style={styles.switchText}>Accept card payments</Text>
+                <Text style={styles.switchText}>Accept Alibe Pay</Text>
                 <Switch value={data.on} onValueChange={toggle} disabled={saving} trackColor={{ true: colors.success, false: colors.border }} />
               </View>
             </>
           )}
 
+          {!!data.owed && (
+            <View style={styles.note}>
+              <AlertTriangle size={16} color={colors.danger} />
+              <Text style={styles.noteText}>
+                You owe Alibe {formatMvr(data.owed)} from a sale that was taken back. It comes out of your next payouts, and Alibe Pay is paused until it's settled.
+              </Text>
+            </View>
+          )}
           {(data.held.count > 0 || data.payoutDue.count > 0 || data.paidOut.count > 0) && (
             <View style={styles.totals}>
               <ShieldCheck size={16} color={colors.success} />
               <Text style={styles.totalsText}>
-                Held until delivery: {formatMvr(data.held.payout)} · Due to you: {formatMvr(data.payoutDue.payout)} · Paid to you: {formatMvr(data.paidOut.payout)}
+                Held until delivery: {formatMvr(data.held.payout)} · On its way: {formatMvr(data.payoutDue.payout)} · Paid to you: {formatMvr(data.paidOut.payout)}
               </Text>
             </View>
           )}

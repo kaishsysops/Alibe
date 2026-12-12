@@ -36,6 +36,7 @@ import { useAppAlert } from "../components/AppAlertProvider";
 import { Sheet } from "../components/Sheet";
 import { ReviewSheet } from "../components/TrustSheets";
 import Tap from "../components/Tap";
+import { AlibePayMark } from "../components/AlibePay";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { usePersistentState } from "../hooks/usePersistentState";
 import { useResponsive } from "../hooks/useResponsive";
@@ -129,7 +130,7 @@ export default function OrderDetailScreen() {
       .then((o) => {
         updateOrder(o);
         const st = o.card?.status;
-        if (st === "HELD" || st === "PAYOUT_DUE" || st === "PAID_OUT") toast.success("Paid by card. Alibe holds the money until you have the item.");
+        if (st === "HELD" || st === "PAYOUT_DUE" || st === "PAYOUT_SENDING" || st === "PAID_OUT") toast.success("Paid with Alibe Pay. Alibe holds the money until you have the item.");
         else if (st === "REFUND_DUE") toast.info("This payment wasn't needed, so Alibe will refund it.");
         else toast.info("We haven't had the card payment confirmed yet. If you paid, it'll show here shortly.");
       })
@@ -848,12 +849,12 @@ function EnterCodeCard({ order, onChange }: { order: Order; onChange: (o: Order)
   );
 }
 
-const PAID_STATES = ["HELD", "PAYOUT_DUE", "PAID_OUT"];
+const PAID_STATES = ["HELD", "PAYOUT_DUE", "PAYOUT_SENDING", "PAID_OUT"];
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
-// How this order gets paid: directly to the seller (cash or transfer), or by
-// card through Alibe (Premium sellers and stores), which holds the money
-// until the buyer's handover code confirms delivery.
+// How this order gets paid: directly to the seller (cash or transfer), or with
+// Alibe Pay (card through Alibe), which holds the money until the buyer's
+// handover code confirms delivery, then pays the seller at once.
 function PaymentCard({ order, onChange: _onChange }: { order: Order; onChange: (o: Order) => void }) {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -864,17 +865,17 @@ function PaymentCard({ order, onChange: _onChange }: { order: Order; onChange: (
   const card = order.card;
   const test = card?.test ? " (test payment, no real money)" : "";
 
-  // Paid by card: who holds it, and when the seller gets it.
+  // Paid with Alibe Pay: who holds it, and when the seller gets it.
   if (card?.status && PAID_STATES.includes(card.status)) {
     const text = seller
       ? card.status === "PAID_OUT"
-        ? `Paid by card. Alibe has sent you ${formatMvr(card.payout ?? 0)}${test}.`
-        : card.status === "PAYOUT_DUE"
-        ? `Paid by card. You'll get ${formatMvr(card.payout ?? 0)} (after Alibe's ${formatMvr(card.fee ?? 0)} card fee)${card.payoutDueAt ? ` from ${shortDate(card.payoutDueAt)}` : " soon"}${test}.`
-        : `${order.buyer.name} paid ${formatMvr(card.amount)} by card${test}. Alibe holds it until they give you their handover code, then pays you ${formatMvr(card.payout ?? 0)} (after the ${formatMvr(card.fee ?? 0)} card fee). Send the item as usual.`
+        ? `Paid with Alibe Pay. Alibe has sent you ${formatMvr(card.payout ?? 0)}${test}.`
+        : card.status === "PAYOUT_DUE" || card.status === "PAYOUT_SENDING"
+        ? `Paid with Alibe Pay. ${formatMvr(card.payout ?? 0)} (after Alibe's ${formatMvr(card.fee ?? 0)} fee) is on its way to your bank account${test}.`
+        : `${order.buyer.name} paid ${formatMvr(card.amount)} with Alibe Pay${test}. Send the item as usual: as soon as they give you their handover code, Alibe pays you ${formatMvr(card.payout ?? 0)} (after the ${formatMvr(card.fee ?? 0)} fee).`
       : card.status === "HELD"
-      ? `You paid ${formatMvr(card.amount)} by card${test}. Alibe holds it and only pays ${order.seller.name} once you give them your handover code. Don't pay them again.`
-      : `You paid ${formatMvr(card.amount)} by card${test}. All done.`;
+      ? `You paid ${formatMvr(card.amount)} with Alibe Pay${test}. Alibe holds it and only pays ${order.seller.name} once you give them your handover code. Don't pay them again.`
+      : `You paid ${formatMvr(card.amount)} with Alibe Pay${test}. All done.`;
     return (
       <View style={{ gap: spacing.sm }}>
         <View style={[styles.payment, { backgroundColor: `${colors.success}14` }]}>
@@ -894,7 +895,7 @@ function PaymentCard({ order, onChange: _onChange }: { order: Order; onChange: (
   if (card?.status === "REFUND_DUE" || card?.status === "REFUNDED") {
     const done = card.status === "REFUNDED";
     const text = seller
-      ? `The buyer's card payment of ${formatMvr(card.amount)} ${done ? "was refunded" : "is being refunded by Alibe"}.`
+      ? `The buyer's Alibe Pay payment of ${formatMvr(card.amount)} ${done ? "was refunded" : "is being refunded by Alibe"}.`
       : done
       ? `Your card payment of ${formatMvr(card.amount)} was refunded. Banks can take a few days to show it.`
       : `Alibe will refund your card payment of ${formatMvr(card.amount)}${card.refundReason ? ` (${card.refundReason.replace(/\.$/, "").toLowerCase()})` : ""}.`;
@@ -938,13 +939,15 @@ function PaymentCard({ order, onChange: _onChange }: { order: Order; onChange: (
     return (
       <View style={[styles.card, { gap: spacing.sm }]}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-          <CreditCard size={20} color={colors.primary} />
-          <Text style={styles.payTitle}>Pay by card, safely</Text>
+          <AlibePayMark size={17} />
         </View>
         <Text style={styles.payBody}>
-          Alibe holds your money and only pays {order.seller.name} after you give them your handover code. If the order is cancelled, you get it back.
+          Pay by card. Alibe holds your money and only pays {order.seller.name} after you give them your handover code. If the order is cancelled, you get it back.{" "}
+          <Text style={{ color: colors.success, fontWeight: fontWeight.bold }} onPress={() => navigation.navigate("AlibePay")}>
+            How it works
+          </Text>
         </Text>
-        <BigButton label={`Pay ${formatMvr(order.amount)} by card${card.test ? " (test)" : ""}`} onPress={payByCard} busy={paying} />
+        <BigButton label={`Pay ${formatMvr(order.amount)} with Alibe Pay${card.test ? " (test)" : ""}`} onPress={payByCard} busy={paying} />
         <Text style={styles.payOr}>Or: {text.charAt(0).toLowerCase() + text.slice(1)}</Text>
       </View>
     );

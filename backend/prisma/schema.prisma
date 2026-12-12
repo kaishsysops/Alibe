@@ -730,7 +730,8 @@ enum CardPaymentStatus {
   FAILED      // declined, cancelled or never finished
   HELD        // paid: Alibe holds it until delivery
   PAYOUT_DUE  // delivered: pay the seller (from payoutDueAt)
-  PAID_OUT    // staff paid the seller
+  PAYOUT_SENDING // the automatic sender has claimed it and is sending it
+  PAID_OUT    // the seller was paid (by staff, or automatically)
   REFUND_DUE  // order cancelled, or paid twice: refund the buyer
   REFUNDED    // staff refunded the buyer
 }
@@ -759,6 +760,15 @@ model CardPayment {
   settledAt   DateTime?
   settledBy   String?
   settleNote  String?
+  // Paying out: what was kept back to settle money the seller owed Alibe,
+  // the bank's reference for the transfer, and automatic-sender attempts.
+  deducted       Int       @default(0)
+  payoutRef      String?
+  payoutAttempts Int       @default(0)
+  payoutError    String?
+  paidOutAt      DateTime?
+  // Taken back after the seller was paid (chargeback, or a refund after payout).
+  clawedBackAt   DateTime?
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
 
@@ -776,5 +786,24 @@ model PayoutAccount {
   accountNumber   String
   // Last change to the bank details: staff double-check before paying out soon after.
   detailsChangedAt DateTime @default(now())
+  // What the seller owes Alibe (money taken back after a payout), taken from
+  // their next payouts. Alibe Pay is paused for them while it's above zero.
+  owed            Int      @default(0)
   updatedAt       DateTime @updatedAt
+  adjustments     PayoutAdjustment[]
+}
+
+// Every change to what a seller owes, for the record: + when money is taken
+// back after a payout, - when a payout settles it.
+model PayoutAdjustment {
+  id            String        @id @default(cuid())
+  userId        String
+  account       PayoutAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  amount        Int
+  reason        String
+  cardPaymentId String?
+  createdBy     String?
+  createdAt     DateTime      @default(now())
+
+  @@index([userId, createdAt])
 }

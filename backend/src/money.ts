@@ -19,6 +19,16 @@ export type MoneySettings = {
   // seller's payout, and the days a delivered sale is held before paying out.
   cardFeePercent: number;
   cardHoldDays: number;
+  // Alibe's fee on every Alibe Pay (card) payment, by the item's price: the
+  // first band the amount fits ("upTo" MVR, null = everything above), and a
+  // smallest fee in MVR. Kept from the seller's payout. See alibeFee().
+  cardFeeTiers: Array<{ upTo: number | null; percent: number }>;
+  cardFeeMinimum: number;
+  // Automatic payouts (src/payouts.ts): on/off, the biggest single payout
+  // sent without staff, and the most sent automatically in one day (MVR).
+  autoPayouts: boolean;
+  autoPayoutMax: number;
+  autoPayoutDailyCap: number;
 };
 
 // Starting prices until staff set their own. No bank details by default: without
@@ -34,14 +44,37 @@ const DEFAULTS: MoneySettings = {
   sellerPlans: { storeMonthly: 500, storeYearly: 5000, premiumMonthly: 300, premiumYearly: 3000 },
   premiumFreeBoosts: 4,
   cardFeePercent: 3,
-  cardHoldDays: 3,
+  cardHoldDays: 0,
+  cardFeeTiers: [
+    { upTo: 1000, percent: 5 },
+    { upTo: 10000, percent: 3 },
+    { upTo: null, percent: 2 },
+  ],
+  cardFeeMinimum: 5,
+  autoPayouts: false,
+  autoPayoutMax: 10000,
+  autoPayoutDailyCap: 50000,
 };
+
+// Alibe's fee for an Alibe Pay payment of `amount` MVR: the band's percentage,
+// at least the minimum, never more than the amount itself.
+export function alibeFee(amount: number, m: Pick<MoneySettings, "cardFeeTiers" | "cardFeeMinimum">) {
+  const tiers = [...m.cardFeeTiers].sort((a, b) => (a.upTo ?? Infinity) - (b.upTo ?? Infinity));
+  const tier = tiers.find((t) => t.upTo === null || amount <= t.upTo) ?? tiers[tiers.length - 1];
+  const fee = Math.max(Math.round((amount * (tier?.percent ?? 0)) / 100), m.cardFeeMinimum);
+  return Math.min(fee, amount);
+}
 
 export async function moneySettings(): Promise<MoneySettings> {
   const row = await prisma.appSetting.findUnique({ where: { key: MONEY_KEY } });
   if (!row) return DEFAULTS;
   const saved = JSON.parse(row.value);
-  return { ...DEFAULTS, ...saved, sellerPlans: { ...DEFAULTS.sellerPlans, ...(saved.sellerPlans ?? {}) } };
+  return {
+    ...DEFAULTS,
+    ...saved,
+    sellerPlans: { ...DEFAULTS.sellerPlans, ...(saved.sellerPlans ?? {}) },
+    cardFeeTiers: Array.isArray(saved.cardFeeTiers) && saved.cardFeeTiers.length ? saved.cardFeeTiers : DEFAULTS.cardFeeTiers,
+  };
 }
 
 export const isReady = (m: MoneySettings) => !!(m.bankName && m.accountName && m.accountNumber);
