@@ -1,0 +1,17 @@
+# With TRAEFIK_HTTPS=true in .env, on top of docker-compose.traefik.yml:
+# Traefik also serves HTTPS, with a certificate from its own resolver
+# (TRAEFIK_CERTRESOLVER, default letsencrypt; for a DNS challenge its Cloudflare
+# token must cover the Alibe domains), and plain http redirects to it. Then
+# Cloudflare's SSL mode can be "Full (strict)".
+services:
+  web:
+    labels:
+      traefik.http.routers.alibe-http.middlewares: alibe-cloudflare-only,alibe-to-https
+      traefik.http.middlewares.alibe-to-https.redirectscheme.scheme: https
+      traefik.http.middlewares.alibe-to-https.redirectscheme.permanent: "true"
+      traefik.http.routers.alibe-https.entrypoints: websecure
+      traefik.http.routers.alibe-https.rule: "${ALIBE_TRAEFIK_RULE:?missing - run ./deploy.sh}"
+      traefik.http.routers.alibe-https.tls: "true"
+      traefik.http.routers.alibe-https.tls.certresolver: ${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      traefik.http.routers.alibe-https.middlewares: alibe-cloudflare-only
+      traefik.http.routers.alibe-https.service: alibe

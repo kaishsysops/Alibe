@@ -77,7 +77,6 @@ traefik_prepare() {
     net=$(docker inspect "$name" --format '{{json .Args}}{{json .Config.Cmd}}' 2>/dev/null | grep -oE 'providers\.docker\.network=[^",]+' | head -1 | cut -d= -f2)
     env_set TRAEFIK_NETWORK "${net:-web}"
   fi
-  [ -n "$(env_get TRAEFIK_CERTRESOLVER)" ] || env_set TRAEFIK_CERTRESOLVER letsencrypt
   docker network inspect "$(env_get TRAEFIK_NETWORK)" >/dev/null 2>&1 \
     || fail "Traefik's Docker network '$(env_get TRAEFIK_NETWORK)' doesn't exist. Set TRAEFIK_NETWORK in .env. Nothing was changed."
   for n in "${https_names[@]}"; do rule+="${rule:+ || }Host(\`$n\`)"; done
@@ -92,10 +91,16 @@ traefik_prepare() {
   env_set WEB_PUBLISH 127.0.0.1:8081:80
   C="$C -f docker-compose.traefik.yml"
   https_mode=traefik
-  info "HTTPS: through Traefik ($name), shared with this server's other sites"
+  if [ "$(env_get TRAEFIK_HTTPS)" = true ]; then
+    C="$C -f docker-compose.traefik-https.yml"
+    info "HTTPS: Traefik ($name) with its own certificate, shared with this server's other sites"
+  else
+    info "HTTPS: Cloudflare (SSL mode Flexible), then Traefik ($name) over http, shared with this server's other sites"
+  fi
 }
 
-# Through Cloudflare and Traefik. A new certificate can take a minute or two.
+# Through Cloudflare and Traefik. A new certificate (TRAEFIK_HTTPS=true) can
+# take a minute or two.
 traefik_check_https() { wait_for "https://${https_names[0]}/api/health"; }
 
 # ---- nginx route ---------------------------------------------------------------
@@ -272,11 +277,21 @@ https_apply() {
       if ! step_soft "Checking https://${https_names[0]} (through Traefik)" traefik_check_https; then
         cat <<MSG
     The app is running, but https://${https_names[0]} doesn't answer yet. Check:
-    - Cloudflare DNS: the Alibe records point at this server.
+    - Cloudflare DNS: the Alibe records point at this server (orange cloud).
+MSG
+        if [ "$(env_get TRAEFIK_HTTPS)" = true ]; then
+          cat <<MSG
     - Traefik's certificate: docker logs $(traefik_container) 2>&1 | grep -i alibe
       Its Cloudflare token must be allowed to edit DNS for ${https_names[0]#www.}
-      (the DNS challenge), not only for the other sites' domains.
+      (the DNS challenge). Or remove TRAEFIK_HTTPS=true from .env and set
+      Cloudflare > SSL/TLS to "Flexible".
 MSG
+        else
+          cat <<MSG
+    - Cloudflare > ${https_names[0]#www.} > SSL/TLS: the mode must be "Flexible"
+      (Traefik serves Alibe on plain http here). A 525/526 error means it isn't.
+MSG
+        fi
       fi
       ;;
   esac

@@ -93,10 +93,13 @@ after that, deploys don't need it.
 holds ports 80/443, `deploy.sh` doesn't touch nginx or certbot: it adds
 `docker-compose.traefik.yml`, which puts the web container on Traefik's Docker
 network (`TRAEFIK_NETWORK` in `.env`, found automatically) with labels for the
-Alibe domains. Traefik gets the certificate with its own resolver
-(`TRAEFIK_CERTRESOLVER`, default `letsencrypt`), so its Cloudflare token must
-be allowed to edit DNS for alibe.online. Only Cloudflare may reach the HTTPS
-site, as with nginx (`CLOUDFLARE_ONLY=false` turns that off).
+Alibe domains. Traefik serves Alibe over plain http and Cloudflare does HTTPS
+for visitors, so **Cloudflare > alibe.online > SSL/TLS must be "Flexible"**
+(no certificate on the server; the app sends http visitors to https itself).
+Only Cloudflare may reach the site, as with nginx (`CLOUDFLARE_ONLY=false`
+turns that off). If Traefik's resolver can get a certificate for alibe.online
+(its Cloudflare token covers the zone), `TRAEFIK_HTTPS=true` in `.env` adds
+`docker-compose.traefik-https.yml` and the SSL mode can go back to "Full (strict)".
 
 **Settings live in `.env`** (created by the first deploy, `chmod 600`, never committed):
 
