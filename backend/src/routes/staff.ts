@@ -39,7 +39,7 @@ async function tell(userId: string, title: string, body: string, data: Record<st
   const path = data.listingId
     ? data.type === "listing" && /wasn't/.test(title) ? "/my-listings" : `/listing/${data.listingId}`
     : `/seller-account${data.focus ? `?focus=${data.focus}` : ""}`;
-  const emailBody = `${body.replace(/^(.*?)Tap here to /, "$1Open the link below to ")}\n\n${site}${path}`;
+  const emailBody = `${body.replace(/^(.*?)Tap here to /, "$1Use the button below to ")}\n\n${site}${path}`;
   void sendNoticeEmail(u?.email, title, emailBody);
 }
 

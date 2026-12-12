@@ -34,8 +34,7 @@ export default function CardPaymentsSettings() {
   }, []);
   useEffect(load, [load]);
 
-  // Before launch only staff see it (Admin > Payments > Alibe Pay).
-  if (!data || !visible) return null;
+  if (!data) return null;
   const tiers = data.feeTiers ?? [{ upTo: null, percent: data.feePercent }];
   const feeText = tiers.length === 1 ? `${tiers[0].percent}%` : tiers.map((t, i) => `${t.percent}%${t.upTo !== null ? ` up to ${formatMvr(t.upTo)}` : i ? " above that" : ""}`).join(", ");
   const pill = !data.eligible ? "Premium or Store" : data.on && data.payoutReady ? "On" : "Off";
@@ -60,6 +59,55 @@ export default function CardPaymentsSettings() {
     save(next, false);
   };
   const showForm = data.eligible && (editing || !data.account);
+  // Before Alibe Pay launches (only staff see it), sellers still need
+  // somewhere to put the account buyers transfer to.
+  if (!visible) {
+    const formOpen = editing || !data.account;
+    return (
+      <View style={styles.card}>
+        <View style={styles.head}>
+          <View style={styles.icon}>
+            <Landmark size={20} color={colors.primary} />
+          </View>
+          <Text style={styles.title}>Bank details for transfers</Text>
+        </View>
+        <Text style={styles.body}>Buyers who choose bank transfer see this account on their order, so they know exactly where to send the money.</Text>
+        {formOpen ? (
+          <View style={{ gap: spacing.sm }}>
+            <View style={styles.chips}>
+              {BANKS.map((b) => (
+                <Tap key={b} style={[styles.chip, bankName === b && styles.chipOn]} onPress={() => setBankName(b)} scaleTo={0.95}>
+                  <Text style={[styles.chipText, bankName === b && styles.chipTextOn]}>{b}</Text>
+                </Tap>
+              ))}
+            </View>
+            <TextInput style={styles.input} value={accountName} onChangeText={setAccountName} placeholder="Name on the account" placeholderTextColor={colors.textMuted} accessibilityLabel="Name on the account" autoCapitalize="words" />
+            <TextInput style={styles.input} value={accountNumber} onChangeText={setAccountNumber} placeholder="Account number" placeholderTextColor={colors.textMuted} accessibilityLabel="Account number" keyboardType="number-pad" />
+            <View style={{ flexDirection: "row", gap: spacing.sm }}>
+              {data.account && (
+                <Tap style={[styles.button, styles.secondary]} onPress={() => setEditing(false)} scaleTo={0.97}>
+                  <Text style={[styles.buttonText, { color: colors.text }]}>Cancel</Text>
+                </Tap>
+              )}
+              <Tap style={[styles.button, { flex: 1 }, (saving || !accountName.trim() || accountNumber.replace(/\D/g, "").length < 6) && { opacity: 0.5 }]} onPress={() => save(data.on, true)} disabled={saving || !accountName.trim() || accountNumber.replace(/\D/g, "").length < 6} scaleTo={0.97}>
+                {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Save account</Text>}
+              </Tap>
+            </View>
+          </View>
+        ) : (
+          <View style={styles.account}>
+            <Landmark size={18} color={colors.textMuted} />
+            <Text style={styles.accountText} numberOfLines={1}>
+              {data.account!.bankName} · {data.account!.accountName} · {data.account!.accountNumber}
+            </Text>
+            <Tap onPress={() => (setBankName(data.account!.bankName), setAccountName(data.account!.accountName), setAccountNumber(""), setEditing(true))} scaleTo={0.95}>
+              <Text style={styles.link}>Change</Text>
+            </Tap>
+          </View>
+        )}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.card}>

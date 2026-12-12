@@ -346,7 +346,14 @@ export type Message = {
 export type OfferStatus = "PENDING" | "ACCEPTED" | "DECLINED" | "COUNTERED" | "WITHDRAWN";
 export type Offer = { id: string; conversationId: string; listingId: string; fromId: string; amount: number; status: OfferStatus; createdAt: string };
 export type OrderStatus = "AWAITING_DISPATCH" | "DISPATCHED" | "DELIVERED" | "DISPUTED" | "CANCELLED";
+export type PayWith = "ALIBE_PAY" | "BANK_TRANSFER" | "CASH";
 export type Order = {
+  // How the buyer pays, and both sides' confirmation (bank transfer and cash).
+  payWith?: PayWith | null;
+  buyerPaidAt?: string | null;
+  sellerReceivedAt?: string | null;
+  // Bank transfer: the seller's account (only shown to the buyer).
+  sellerBank?: { bankName: string; accountName: string; accountNumber: string } | null;
   id: string;
   listingId: string;
   conversationId: string;
@@ -394,6 +401,7 @@ export type OrderCard = {
   payoutDueAt?: string | null;
   // Buyer: an extra (second) payment that's being refunded.
   extraRefund?: boolean;
+  hasBankDetails?: boolean;
 };
 // A seller's card payment settings (Seller account).
 export type SellerCardSettings = {
@@ -418,6 +426,19 @@ export type SellerCardSettings = {
 };
 export type PayoutAccountInput = { bankName: string; accountName: string; accountNumber: string };
 // Admin: a card sale to pay out or a payment to refund.
+type Daily = Array<{ day: string; n: number }>;
+export type AdminDashboard = {
+  users: { total: number; today: number; week: number; month: number; prevMonth: number; verified: number; banned: number; active: { day: number; week: number; month: number } };
+  sellers: { stores: number; premium: number; storePlans: number };
+  listings: { active: number; pending: number; sold: number; reserved: number; rejected: number; week: number };
+  orders: { open: number; disputed: number; delivered: number; cancelled: number; deliveredMonth: number; salesMonth: number; salesPrevMonth: number };
+  money: { alibePayMonth: number; alibePayFeesMonth: number; alibePayCount: number; plansMonth: number; plansCount: number };
+  searchesWeek: number;
+  openReports: number;
+  topSearches: Array<{ term: string; n: number }>;
+  topCategories: Array<{ name: string; n: number }>;
+  daily: { signups: Daily; listings: Daily; orders: Daily };
+};
 export type CardSale = {
   id: string;
   status: CardPaymentStatus;
@@ -832,9 +853,13 @@ export const api = {
   // Card payments for item sales (Premium sellers and stores).
   sellerCardPayments: () => request<SellerCardSettings>("/sellers/card-payments"),
   saveSellerCardPayments: (on: boolean, account?: PayoutAccountInput) => request<{ ok: true }>("/sellers/card-payments", { method: "PUT", body: JSON.stringify({ on, account }) }),
+  orderPayWith: (orderId: string, method: PayWith) => request<Order>(`/orders/${orderId}/pay-with`, { method: "POST", body: JSON.stringify({ method }) }),
+  orderPaid: (orderId: string) => request<Order>(`/orders/${orderId}/paid`, { method: "POST" }),
+  orderReceived: (orderId: string) => request<Order>(`/orders/${orderId}/received`, { method: "POST" }),
   payOrderByCard: (orderId: string) => request<{ url: string }>(`/orders/${orderId}/pay-card`, { method: "POST" }),
   checkOrderCard: (orderId: string) => request<Order>(`/orders/${orderId}/check-card`, { method: "POST" }),
   cardSales: () => request<CardSale[]>("/admin/card-sales"),
+  adminDashboard: () => request<AdminDashboard>("/admin/dashboard"),
   settleCardSale: (id: string, action: "paid-out" | "refunded", note: string) => request<void>(`/admin/card-sales/${id}/${action}`, { method: "POST", body: JSON.stringify({ note }) }),
   sendCardSale: (id: string) => request<void>(`/admin/card-sales/${id}/send`, { method: "POST" }),
   takeBackCardSale: (id: string, reason: string, refundBuyer: boolean) => request<void>(`/admin/card-sales/${id}/take-back`, { method: "POST", body: JSON.stringify({ reason, refundBuyer }) }),

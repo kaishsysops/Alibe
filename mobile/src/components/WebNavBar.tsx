@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, TextInput } from "react-native";
-import { useNavigation } from "@react-navigation/native";
-import { Search, Heart, MessageCircle, Plus, Bell } from "lucide-react-native";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import { Search, Heart, MessageCircle, Plus, Bell, ChevronLeft } from "lucide-react-native";
 import { useNotifications } from "../api/NotificationsContext";
 import { CountBadge } from "./Badges";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
@@ -13,6 +13,10 @@ import AvatarPhoto from "./AvatarPhoto";
 import AlibeMark from "./AlibeMark";
 import { useConsole } from "./ConsoleContext";
 import { SeasonalMark } from "./Seasonal";
+import { useGoBack } from "./ScreenHeader";
+
+// Main pages reached from the bar itself: no back row.
+const ROOTS = ["HomeTab", "SearchTab", "SellTab", "ChatsTab", "ProfileTab", "Tabs", "Home", "Welcome"];
 
 const LINKS = [
   { key: "home", label: "Home", route: "HomeTab" },
@@ -37,6 +41,9 @@ function WebNavBarInner({ active, onSearch }: NavProps) {
   const { user } = useAuth();
   const [query, setQuery] = useState("");
   const { data: notifications } = useNotifications();
+  const route = useRoute();
+  const goBack = useGoBack();
+  const showBack = !ROOTS.includes(route.name);
 
   const runSearch = () => {
     onSearch?.(query.trim());
@@ -119,12 +126,23 @@ function WebNavBarInner({ active, onSearch }: NavProps) {
           </Tap>
         </View>
       </View>
+      {showBack && (
+        <View style={styles.backRow}>
+          <Tap style={styles.back} onPress={goBack} scaleTo={0.95} accessibilityLabel="Go back">
+            <ChevronLeft size={18} color={colors.text} strokeWidth={2.4} />
+            <Text style={styles.backText}>Back</Text>
+          </Tap>
+        </View>
+      )}
     </View>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
   wrapper: { backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border, zIndex: 10 },
+  backRow: { width: "100%", maxWidth: MAX_CONTENT_WIDTH, alignSelf: "center", paddingHorizontal: spacing.lg, paddingBottom: spacing.xs },
+  back: { flexDirection: "row", alignItems: "center", gap: 2, alignSelf: "flex-start", paddingVertical: 6, paddingRight: spacing.sm, paddingLeft: 2, borderRadius: radius.pill },
+  backText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
   bar: {
     height: 64,
     flexDirection: "row",

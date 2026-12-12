@@ -7,3 +7,12 @@ web-build
 uploads
 backups
 private
+
+# Local files that must never be committed
+.DS_Store
+.claude/
+*.pem
+*.key
+.env.*
+!.env.example
+mobile/.localweb/

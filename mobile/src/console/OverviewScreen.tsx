@@ -11,6 +11,7 @@ import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/them
 import { SITE } from "../site";
 import { visibleSections, accessLabel } from "./sections";
 import { useConsolePage } from "./layout";
+import Dashboard from "./Dashboard";
 
 // The first page: a card per queue this person works on, with what's waiting.
 export default function OverviewScreen() {
@@ -45,6 +46,10 @@ export default function OverviewScreen() {
         </View>
       ))}
 
+      {/* Admins: the whole site at a glance. */}
+      {me.admin && <Dashboard />}
+
+      {queues.length > 0 && me.admin && <Text style={styles.section}>Queues</Text>}
       {queues.length > 0 && (
         <View style={styles.grid}>
           {queues.map((s) => {

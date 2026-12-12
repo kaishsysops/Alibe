@@ -29,6 +29,85 @@ export const adminRouter = safeRouter();
 // Admins only, except the few routes shared with portal roles (src/roles.ts).
 adminRouter.use(adminGate);
 
+// ---- dashboard: the Overview's numbers (admins only) ---------------------------
+// Totals, growth and money at a glance, plus 30 days of daily counts in
+// Maldives time. Cached briefly: it's a handful of counts over big tables.
+let dashboardCache: { at: number; body: unknown } | null = null;
+adminRouter.get("/dashboard", async (_req, res) => {
+  if (dashboardCache && Date.now() - dashboardCache.at < 60_000) return res.json(dashboardCache.body);
+  const now = Date.now();
+  const ago = (days: number) => new Date(now - days * 86_400_000);
+  const people = { isSystem: false };
+  const [
+    users, users1, users7, users30, usersPrev30, verified, banned, active1, active7, active30,
+    stores, premium, storePlans,
+    listingsByStatus, listings7,
+    ordersByStatus, delivered30, deliveredPrev30,
+    cardPaid30, plans30, searches7, openReports, topSearches, topCategories,
+  ] = await Promise.all([
+    prisma.user.count({ where: people }),
+    prisma.user.count({ where: { ...people, createdAt: { gte: ago(1) } } }),
+    prisma.user.count({ where: { ...people, createdAt: { gte: ago(7) } } }),
+    prisma.user.count({ where: { ...people, createdAt: { gte: ago(30) } } }),
+    prisma.user.count({ where: { ...people, createdAt: { gte: ago(60), lt: ago(30) } } }),
+    prisma.user.count({ where: { ...people, verificationStatus: "VERIFIED" } }),
+    prisma.user.count({ where: { ...people, bannedAt: { not: null } } }),
+    prisma.session.groupBy({ by: ["userId"], where: { lastUsedAt: { gte: ago(1) } } }).then((r) => r.length),
+    prisma.session.groupBy({ by: ["userId"], where: { lastUsedAt: { gte: ago(7) } } }).then((r) => r.length),
+    prisma.session.groupBy({ by: ["userId"], where: { lastUsedAt: { gte: ago(30) } } }).then((r) => r.length),
+    prisma.store.count({ where: { status: "APPROVED" } }),
+    prisma.purchase.count({ where: { kind: "PREMIUM_PLAN", status: "ACTIVE", endsAt: { gt: new Date() } } }),
+    prisma.purchase.count({ where: { kind: "STORE_PLAN", status: "ACTIVE", endsAt: { gt: new Date() } } }),
+    prisma.listing.groupBy({ by: ["status"], _count: true }),
+    prisma.listing.count({ where: { createdAt: { gte: ago(7) } } }),
+    prisma.order.groupBy({ by: ["status"], _count: true }),
+    prisma.order.aggregate({ where: { status: "DELIVERED", updatedAt: { gte: ago(30) } }, _sum: { amount: true }, _count: true }),
+    prisma.order.aggregate({ where: { status: "DELIVERED", updatedAt: { gte: ago(60), lt: ago(30) } }, _sum: { amount: true } }),
+    prisma.cardPayment.aggregate({ where: { test: false, status: { in: ["HELD", "PAYOUT_DUE", "PAYOUT_SENDING", "PAID_OUT"] }, paidAt: { gte: ago(30) } }, _sum: { amount: true, fee: true }, _count: true }),
+    prisma.purchase.aggregate({ where: { status: "ACTIVE", kind: { in: ["BOOST", "AD", "STORE_PLAN", "PREMIUM_PLAN"] }, updatedAt: { gte: ago(30) } }, _sum: { amount: true }, _count: true }),
+    prisma.searchEvent.count({ where: { createdAt: { gte: ago(7) } } }),
+    prisma.report.count({ where: { resolvedAt: null } }),
+    prisma.searchEvent.groupBy({ by: ["term"], where: { createdAt: { gte: ago(7) } }, _count: { term: true }, orderBy: { _count: { term: "desc" } }, take: 8 }),
+    prisma.listing.groupBy({ by: ["categoryId"], where: { status: "ACTIVE" }, _count: true, orderBy: { _count: { categoryId: "desc" } }, take: 6 }),
+  ]);
+  const catNames = new Map((await prisma.category.findMany({ where: { id: { in: topCategories.map((c) => c.categoryId) } }, select: { id: true, name: true } })).map((c) => [c.id, c.name]));
+  // Daily counts for the last 30 days (Maldives time), zero-filled.
+  const series = async (table: "User" | "Listing" | "Order") => {
+    const extra = table === "User" ? Prisma.sql`AND "isSystem" = false` : Prisma.empty;
+    const rows = await prisma.$queryRaw<Array<{ day: string; n: number }>>`
+      SELECT to_char(("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Indian/Maldives', 'YYYY-MM-DD') AS day, count(*)::int AS n
+      FROM ${Prisma.raw(`"${table}"`)} WHERE "createdAt" >= ${ago(30)} ${extra} GROUP BY 1`;
+    const by = new Map(rows.map((r) => [r.day, r.n]));
+    return Array.from({ length: 30 }, (_, i) => {
+      const day = new Date(now - (29 - i) * 86_400_000).toLocaleDateString("en-CA", { timeZone: "Indian/Maldives" });
+      return { day, n: by.get(day) ?? 0 };
+    });
+  };
+  const [signups, newListings, newOrders] = await Promise.all([series("User"), series("Listing"), series("Order")]);
+  const count = <T extends { _count: number }>(rows: Array<T & { status: string }>, status: string) => rows.find((r) => r.status === status)?._count ?? 0;
+  const body = {
+    users: { total: users, today: users1, week: users7, month: users30, prevMonth: usersPrev30, verified, banned, active: { day: active1, week: active7, month: active30 } },
+    sellers: { stores, premium, storePlans },
+    listings: {
+      active: count(listingsByStatus, "ACTIVE"), pending: count(listingsByStatus, "PENDING"), sold: count(listingsByStatus, "SOLD"),
+      reserved: count(listingsByStatus, "RESERVED"), rejected: count(listingsByStatus, "REJECTED"), week: listings7,
+    },
+    orders: {
+      open: count(ordersByStatus, "AWAITING_DISPATCH") + count(ordersByStatus, "DISPATCHED"), disputed: count(ordersByStatus, "DISPUTED"),
+      delivered: count(ordersByStatus, "DELIVERED"), cancelled: count(ordersByStatus, "CANCELLED"),
+      deliveredMonth: delivered30._count, salesMonth: delivered30._sum.amount ?? 0, salesPrevMonth: deliveredPrev30._sum.amount ?? 0,
+    },
+    money: { alibePayMonth: cardPaid30._sum.amount ?? 0, alibePayFeesMonth: cardPaid30._sum.fee ?? 0, alibePayCount: cardPaid30._count, plansMonth: plans30._sum.amount ?? 0, plansCount: plans30._count },
+    searchesWeek: searches7,
+    openReports,
+    topSearches: topSearches.map((t) => ({ term: t.term, n: t._count.term })),
+    topCategories: topCategories.map((c) => ({ name: catNames.get(c.categoryId) ?? "Other", n: c._count })),
+    daily: { signups, listings: newListings, orders: newOrders },
+  };
+  dashboardCache = { at: Date.now(), body };
+  res.json(body);
+});
+
 // Open reports grouped by what they're about, most-reported first.
 adminRouter.get("/reports", async (_req, res) => {
   const reports = await prisma.report.findMany({

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, ScrollView, RefreshControl, TextInput, ActivityIndicator } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { ChevronRight, ChevronUp, ChevronDown, Plus, Eye, EyeOff, Pencil, Trash2, FolderTree } from "lucide-react-native";
+import { ChevronRight, ChevronUp, ChevronDown, Plus, Eye, EyeOff, Pencil, Trash2, FolderTree, Search, X, Layers, Package } from "lucide-react-native";
 import { api, AdminCategory, errorMessage } from "../api/client";
 import { buildCategoryTree } from "../utils/categoryTree";
 import { categoryLook } from "../theme/categoryIcons";
@@ -40,6 +40,7 @@ function AdminCategoriesScreenInner() {
   const [editing, setEditing] = useState<Editing | null>(null);
   const [name, setName] = useState("");
   const [keywords, setKeywords] = useState("");
+  const [filter, setFilter] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -141,6 +142,21 @@ function AdminCategoriesScreenInner() {
       ],
     });
 
+  // Everything listed in a category and below it.
+  const totalOf = (slug: string): number => {
+    const c = tree.bySlug.get(slug) as AdminCategory | undefined;
+    return (c?.ownCount ?? 0) + tree.childrenOf(slug).reduce((t, k) => t + totalOf(k.slug), 0);
+  };
+  const trail = parent ? tree.pathOf(parent.slug) : [];
+  const q = filter.trim().toLowerCase();
+  const matches = q
+    ? ((rows ?? []).filter((c) => c.name.toLowerCase().includes(q) || (c.keywords ?? []).some((k) => k.includes(q))) as AdminCategory[]).slice(0, 40)
+    : null;
+  const shown = matches ?? level;
+  const hiddenHere = level.filter((c) => c.hidden).length;
+  const listedHere = level.reduce((t, c) => t + totalOf(c.slug), 0);
+  const open = (c: AdminCategory) => (setFilter(""), navigation.push(route.name, { slug: c.slug }));
+
   return (
     <View style={styles.container}>
       {isDesktopWeb ? <WebNavBar active="profile" /> : <ScreenHeader title={parent?.name ?? "Categories"} />}
@@ -150,51 +166,118 @@ function AdminCategoriesScreenInner() {
         </View>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.list, { paddingHorizontal: gutter }, consolePage]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => (setRefreshing(true), load())} tintColor={colors.primary} />}>
-          <Text style={styles.help}>
-            {parent ? `Subcategories of ${tree.pathOf(parent.slug).map((c) => c.name).join(" › ")}. ` : ""}Shown in this order everywhere. Tap a row to see what's inside it.
-          </Text>
-          <Tap style={styles.add} onPress={() => openEditor({ mode: "add", parentId: parent?.id ?? null })} scaleTo={0.97}>
-            <Plus size={18} color="#fff" strokeWidth={2.6} />
-            <Text style={styles.addText}>{parent ? `Add a subcategory to ${parent.name}` : "Add a top category"}</Text>
-          </Tap>
-          {level.length === 0 && (
-            <View style={styles.empty}>
-              <FolderTree size={28} color={colors.textMuted} />
-              <Text style={styles.meta}>No subcategories yet.</Text>
-            </View>
-          )}
-          {level.map((c, i) => {
-            const { Icon, color } = categoryLook(c, tree);
-            const kids = tree.childrenOf(c.slug).length;
-            return (
-              <View key={c.id} style={[styles.card, c.hidden && { opacity: 0.55 }]}>
-                <Tap style={styles.row} onPress={() => navigation.push(route.name, { slug: c.slug })} scaleTo={0.99} accessibilityLabel={`Open ${c.name}`}>
-                  <View style={[styles.icon, { backgroundColor: color + "1F" }]}>
-                    <Icon size={18} color={color} strokeWidth={2.2} />
-                  </View>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={styles.name} numberOfLines={1}>
-                      {c.name}
-                      {c.hidden ? " (hidden)" : ""}
-                    </Text>
-                    <Text style={styles.meta} numberOfLines={1}>
-                      {kids ? `${kids} subcategories · ` : ""}
-                      {c.ownCount} listed here
-                      {c.keywords?.length ? ` · ${c.keywords.length} search words` : ""}
-                    </Text>
-                  </View>
-                  <ChevronRight size={18} color={colors.textMuted} />
+          {/* Where you are, and the add button */}
+          <View style={styles.head}>
+            <View style={{ flex: 1, minWidth: 220, gap: 4 }}>
+              {(!!parent || !consoleColumn) && (
+              <View style={styles.trail}>
+                <Tap onPress={() => (parent ? navigation.navigate(route.name, { slug: undefined }) : null)} scaleTo={0.96} disabled={!parent}>
+                  <Text style={[styles.crumb, !parent && styles.crumbOn]}>All categories</Text>
                 </Tap>
-                <View style={styles.actions}>
-                  <Action icon={ChevronUp} label="Up" disabled={i === 0} onPress={() => move(c, "up")} />
-                  <Action icon={ChevronDown} label="Down" disabled={i === level.length - 1} onPress={() => move(c, "down")} />
-                  <Action icon={Pencil} label="Edit" onPress={() => openEditor({ mode: "edit", category: c })} />
-                  <Action icon={c.hidden ? Eye : EyeOff} label={c.hidden ? "Show" : "Hide"} onPress={() => toggleHidden(c)} />
-                  <Action icon={Trash2} label="Delete" danger disabled={kids > 0} onPress={() => remove(c)} />
+                {trail.map((c, i) => (
+                  <React.Fragment key={c.id}>
+                    <ChevronRight size={14} color={colors.textMuted} />
+                    <Tap onPress={() => navigation.navigate(route.name, { slug: c.slug })} scaleTo={0.96} disabled={i === trail.length - 1}>
+                      <Text style={[styles.crumb, i === trail.length - 1 && styles.crumbOn]}>{c.name}</Text>
+                    </Tap>
+                  </React.Fragment>
+                ))}
+              </View>
+              )}
+              {/* The console already shows "Categories" at the top level. */}
+              {(!!parent || !consoleColumn) && <Text style={styles.title}>{parent?.name ?? "Categories"}</Text>}
+            </View>
+            <Tap style={styles.add} onPress={() => openEditor({ mode: "add", parentId: parent?.id ?? null })} scaleTo={0.97}>
+              <Plus size={17} color="#fff" strokeWidth={2.6} />
+              <Text style={styles.addText}>{parent ? "Add subcategory" : "Add category"}</Text>
+            </Tap>
+          </View>
+
+          {/* Numbers for this level */}
+          <View style={styles.stats}>
+            {[
+              { Icon: Layers, label: parent ? "Subcategories" : "Top categories", v: level.length },
+              { Icon: Package, label: "Listings inside", v: listedHere },
+              { Icon: EyeOff, label: "Hidden", v: hiddenHere },
+              { Icon: FolderTree, label: "In the whole tree", v: rows.length },
+            ].map(({ Icon, label, v }) => (
+              <View key={label} style={styles.stat}>
+                <Icon size={16} color={colors.primary} />
+                <View>
+                  <Text style={styles.statNum}>{v.toLocaleString("en-US")}</Text>
+                  <Text style={styles.statLabel}>{label}</Text>
                 </View>
               </View>
-            );
-          })}
+            ))}
+          </View>
+
+          {/* Find any category, at any depth */}
+          <View style={styles.searchBox}>
+            <Search size={16} color={colors.textMuted} />
+            <TextInput style={styles.searchInput} value={filter} onChangeText={setFilter} placeholder="Find a category or search word" placeholderTextColor={colors.textMuted} accessibilityLabel="Find a category" />
+            {!!filter && (
+              <Tap onPress={() => setFilter("")} hitSlop={10} scaleTo={0.9} accessibilityLabel="Clear">
+                <X size={16} color={colors.textMuted} />
+              </Tap>
+            )}
+          </View>
+          <Text style={styles.help}>{matches ? `${matches.length} found across the tree.` : "Shown in this order everywhere in the app. Open a row to manage what's inside it."}</Text>
+
+          {shown.length === 0 ? (
+            <View style={styles.empty}>
+              <FolderTree size={28} color={colors.textMuted} />
+              <Text style={styles.meta}>{matches ? "Nothing matches." : "No subcategories yet. Add the first one above."}</Text>
+            </View>
+          ) : (
+            <View style={styles.table}>
+              {shown.map((c, i) => {
+                const { Icon, color } = categoryLook(c, tree);
+                const kids = tree.childrenOf(c.slug).length;
+                const total = totalOf(c.slug);
+                const path = matches ? tree.pathOf(c.slug).slice(0, -1).map((p) => p.name).join(" › ") : "";
+                return (
+                  <View key={c.id} style={[styles.item, i > 0 && styles.itemBorder]}>
+                    <Tap style={styles.itemMain} onPress={() => open(c)} scaleTo={0.99} accessibilityLabel={`Open ${c.name}`}>
+                      {!matches && <Text style={styles.order}>{i + 1}</Text>}
+                      <View style={[styles.icon, { backgroundColor: color + "1F" }, c.hidden && { opacity: 0.5 }]}>
+                        <Icon size={18} color={color} strokeWidth={2.2} />
+                      </View>
+                      <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                        <View style={styles.nameRow}>
+                          <Text style={[styles.name, c.hidden && { color: colors.textMuted }]} numberOfLines={1}>
+                            {c.name}
+                          </Text>
+                          {c.hidden && (
+                            <View style={[styles.pill, { backgroundColor: `${colors.textMuted}1A` }]}>
+                              <Text style={[styles.pillText, { color: colors.textMuted }]}>Hidden</Text>
+                            </View>
+                          )}
+                        </View>
+                        {!!path && <Text style={styles.meta} numberOfLines={1}>in {path}</Text>}
+                        <View style={styles.tags}>
+                          <Text style={styles.metaStrong}>{total.toLocaleString("en-US")} listings</Text>
+                          {kids > 0 && <Text style={styles.meta}>· {kids} sub</Text>}
+                          {(c.keywords ?? []).slice(0, 3).map((k) => (
+                            <View key={k} style={styles.kw}>
+                              <Text style={styles.kwText}>{k}</Text>
+                            </View>
+                          ))}
+                          {(c.keywords?.length ?? 0) > 3 && <Text style={styles.meta}>+{c.keywords!.length - 3}</Text>}
+                        </View>
+                      </View>
+                    </Tap>
+                    <View style={styles.actions}>
+                      {!matches && <IconAction icon={ChevronUp} label="Move up" disabled={i === 0} onPress={() => move(c, "up")} />}
+                      {!matches && <IconAction icon={ChevronDown} label="Move down" disabled={i === shown.length - 1} onPress={() => move(c, "down")} />}
+                      <IconAction icon={Pencil} label="Edit" onPress={() => openEditor({ mode: "edit", category: c })} />
+                      <IconAction icon={c.hidden ? Eye : EyeOff} label={c.hidden ? "Show" : "Hide"} onPress={() => toggleHidden(c)} />
+                      <IconAction icon={Trash2} label={kids ? "Delete (empty it first)" : "Delete"} danger disabled={kids > 0} onPress={() => remove(c)} />
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          )}
         </ScrollView>
       )}
 
@@ -223,33 +306,51 @@ function AdminCategoriesScreenInner() {
   );
 }
 
-function Action({ icon: Icon, label, onPress, disabled, danger }: { icon: React.ComponentType<{ size: number; color: string }>; label: string; onPress: () => void; disabled?: boolean; danger?: boolean }) {
+function IconAction({ icon: Icon, label, onPress, disabled, danger }: { icon: React.ComponentType<{ size: number; color: string }>; label: string; onPress: () => void; disabled?: boolean; danger?: boolean }) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const color = danger ? colors.danger : colors.text;
   return (
-    <Tap style={[styles.action, disabled && { opacity: 0.3 }]} onPress={onPress} disabled={disabled} scaleTo={0.9} accessibilityLabel={label}>
-      <Icon size={16} color={color} />
-      <Text style={[styles.actionText, { color }]}>{label}</Text>
+    <Tap style={[styles.iconBtn, danger && { backgroundColor: `${colors.danger}10` }, disabled && { opacity: 0.3 }]} onPress={onPress} disabled={disabled} scaleTo={0.9} accessibilityLabel={label}>
+      <Icon size={16} color={danger ? colors.danger : colors.text} />
     </Tap>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
-  list: { paddingVertical: spacing.md, gap: spacing.sm, width: "100%", maxWidth: contentWidth.list, alignSelf: "center", paddingBottom: spacing.xl },
-  help: { fontSize: fontSize.sm, color: colors.textMuted },
-  add: { flexDirection: "row", gap: spacing.sm, alignItems: "center", justifyContent: "center", height: controlHeight.secondary, borderRadius: radius.pill, backgroundColor: colors.primary },
-  addText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.md },
-  empty: { alignItems: "center", gap: spacing.sm, padding: spacing.lg },
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.sm + 2, ...cardShadow },
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4 },
+  list: { paddingVertical: spacing.md, gap: spacing.md, width: "100%", maxWidth: contentWidth.list, alignSelf: "center", paddingBottom: spacing.xl },
+  head: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", gap: spacing.md },
+  trail: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 4 },
+  crumb: { fontSize: fontSize.sm, color: colors.primary, fontWeight: fontWeight.semibold },
+  crumbOn: { color: colors.textMuted },
+  title: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.5 },
+  add: { flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", height: controlHeight.secondary, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.primary, ...cardShadow },
+  addText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.base },
+  stats: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  stat: { flexGrow: 1, flexBasis: 150, flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow },
+  statNum: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  statLabel: { fontSize: fontSize.caption, color: colors.textMuted },
+  searchBox: { flexDirection: "row", alignItems: "center", gap: spacing.sm, height: controlHeight.input, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.border },
+  searchInput: { flex: 1, fontSize: fontSize.base, color: colors.text, height: "100%" },
+  help: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: -4 },
+  empty: { alignItems: "center", gap: spacing.sm, padding: spacing.xl, borderRadius: radius.lg, backgroundColor: colors.card },
+  table: { backgroundColor: colors.card, borderRadius: radius.lg, overflow: "hidden", ...cardShadow },
+  item: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.sm + 4, paddingHorizontal: spacing.md },
+  itemBorder: { borderTopWidth: 1, borderTopColor: colors.border },
+  itemMain: { flexGrow: 1, flexBasis: 260, flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, minWidth: 0 },
+  order: { width: 20, textAlign: "center", fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.textMuted },
   icon: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  name: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text },
-  meta: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
-  actions: { flexDirection: "row", gap: spacing.xs, marginTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm },
-  action: { flex: 1, alignItems: "center", gap: 2, paddingVertical: 4, borderRadius: radius.sm },
-  actionText: { fontSize: fontSize.caption, fontWeight: fontWeight.semibold },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  name: { flexShrink: 1, fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
+  pill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill },
+  pillText: { fontSize: fontSize.micro, fontWeight: fontWeight.bold },
+  tags: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
+  kw: { paddingHorizontal: 7, paddingVertical: 1, borderRadius: radius.sm, backgroundColor: colors.background },
+  kwText: { fontSize: fontSize.micro, color: colors.textMuted, fontWeight: fontWeight.semibold },
+  meta: { fontSize: fontSize.caption, color: colors.textMuted },
+  metaStrong: { fontSize: fontSize.caption, color: colors.text, fontWeight: fontWeight.semibold },
+  actions: { flexDirection: "row", gap: 6, marginLeft: "auto" },
+  iconBtn: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   label: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
   input: { height: controlHeight.input, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: spacing.md, fontSize: fontSize.md, color: colors.text, backgroundColor: colors.background },
   save: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginTop: spacing.md },

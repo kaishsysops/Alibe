@@ -682,7 +682,9 @@ export default function SearchScreen() {
   );
 
   // Category tiles: shown while the user is browsing rather than searching.
-  const tileColumns = isDesktopWeb ? 4 : width >= 600 ? 4 : 2;
+  // Desktop: a handful of categories sit in one row; more wrap in fours.
+  const stockedCount = tree.roots.filter((c) => (c.listingCount ?? 0) > 0).length;
+  const tileColumns = isDesktopWeb ? (stockedCount >= 2 && stockedCount <= 6 ? stockedCount : 4) : width >= 600 ? 4 : 2;
   // "40+" while more pages exist: the full count isn't known without loading them.
   const resultCount = `${results.length}${hasMore ? "+" : ""}`;
   const latestPhoto = new Map<string, string>();
@@ -693,6 +695,7 @@ export default function SearchScreen() {
   }
   const tileAreaWidth = isDesktopWeb ? contentWidth - FILTER_PANEL_WIDTH - spacing.lg : width - gutter * 2;
   const tileWidth = Math.floor((tileAreaWidth - spacing.sm * (tileColumns - 1)) / tileColumns);
+  const tileHeight = Math.round(Math.min(tileWidth, Math.floor((tileAreaWidth - spacing.sm * 3) / 4)) * 0.62);
   // Only categories with something in them, busiest first, in full rows:
   // 8 tiles on a phone (or 7 + "All categories"), so the grid stays balanced
   // and listings start within a scroll.
@@ -702,11 +705,17 @@ export default function SearchScreen() {
   const tileLimit = tileColumns * (isDesktopWeb || width >= 600 ? 2 : 4);
   const overflow = !allTiles && stocked.length > tileLimit;
   const shownTiles = overflow ? stocked.slice(0, tileLimit - 1) : stocked;
+  // The last row shares its width, so a lone tile never sits by itself.
+  const tileCount = shownTiles.length + (overflow ? 1 : 0);
+  const lastRowStart = Math.floor(Math.max(0, tileCount - 1) / tileColumns) * tileColumns;
+  const lastRowCount = tileCount - lastRowStart;
+  // (A single leftover tile keeps its normal size rather than a full-width bar.)
+  const widthAt = (i: number) => (i >= lastRowStart && lastRowCount > 1 && lastRowCount < tileColumns ? Math.floor((tileAreaWidth - spacing.sm * (lastRowCount - 1)) / lastRowCount) : tileWidth);
   const categoryTiles = (
     <View style={{ marginBottom: spacing.lg }}>
       <Text style={styles.sectionTitle}>Browse by category</Text>
       <View style={styles.tileGrid}>
-        {shownTiles.map((c) => {
+        {shownTiles.map((c, i) => {
           const { Icon, color: tint } = categoryLook(c, tree);
           return (
             <CategoryTile
@@ -716,14 +725,14 @@ export default function SearchScreen() {
               image={latestPhoto.get(c.slug)}
               Icon={Icon}
               color={tint}
-              size={tileWidth}
-              height={Math.round(tileWidth * 0.62)}
+              size={widthAt(i)}
+              height={tileHeight}
               onPress={() => openCategory(c)}
             />
           );
         })}
         {overflow && (
-          <Tap style={[styles.moreTile, { width: tileWidth, height: Math.round(tileWidth * 0.62) }]} onPress={() => navigation.navigate("Categories")} scaleTo={0.96} accessibilityLabel="Show all categories">
+          <Tap style={[styles.moreTile, { width: widthAt(shownTiles.length), height: tileHeight }]} onPress={() => navigation.navigate("Categories")} scaleTo={0.96} accessibilityLabel="Show all categories">
             <AllCategoriesIcon size={22} color={colors.primary} />
             <Text style={styles.moreTileText}>All categories</Text>
             <Text style={styles.moreTileMeta}>+{stocked.length - shownTiles.length} more</Text>
@@ -911,11 +920,11 @@ export default function SearchScreen() {
       <View style={styles.container}>
         <WebNavBar active="search" onSearch={setQuery} />
         <View style={[styles.desktopColumn, { paddingHorizontal: gutter }]}>
-          <View style={styles.desktopTop}>
-            <View style={{ width: FILTER_PANEL_WIDTH }}>{searchBar}</View>
-            {/* Top categories fit beside the search bar; a chosen category's path and
-                subcategories get their own row below, so this row never changes height. */}
-            <View style={{ flex: 1, minWidth: 0 }}>{!isBrowsing && !categorySlug && categoryChips}</View>
+          {/* One wide search bar across the page; top categories (while searching)
+              sit under it, a chosen category's path goes in the results column. */}
+          <View style={[styles.desktopTop, { flexDirection: "column", alignItems: "stretch", gap: spacing.sm }]}>
+            {searchBar}
+            {!isBrowsing && !categorySlug && <View style={{ minWidth: 0 }}>{categoryChips}</View>}
           </View>
 
           <View style={{ flexDirection: "row", flex: 1, gap: spacing.lg }}>

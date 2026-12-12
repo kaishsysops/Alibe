@@ -348,6 +348,12 @@ model Order {
   disputeNote       String?
   disputeResolvedAt DateTime?
   evidence          DisputeEvidence[]
+  // How the buyer pays: ALIBE_PAY, BANK_TRANSFER or CASH (null: not chosen
+  // yet, the seller's usual way is suggested). Bank transfer and cash: the
+  // buyer says they've paid, the seller confirms it arrived.
+  payWith          String?
+  buyerPaidAt      DateTime?
+  sellerReceivedAt DateTime?
   // Nudges sent to a seller who hasn't sent the item yet (see reminders.ts).
   remindersSent  Int            @default(0)
   createdAt      DateTime       @default(now())

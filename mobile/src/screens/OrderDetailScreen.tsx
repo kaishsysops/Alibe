@@ -19,8 +19,12 @@ import {
   CreditCard,
   ShieldCheck,
   RotateCcw,
+  Wallet,
+  Clock,
+  Copy,
 } from "lucide-react-native";
-import { api, DeliveryOption, DispatchDetails, errorMessage, mediaUrl, newClientId, Order, uploadMedia } from "../api/client";
+import { api, DeliveryOption, DispatchDetails, errorMessage, mediaUrl, newClientId, Order, PayWith, uploadMedia } from "../api/client";
+import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import DisputePanel from "../components/DisputePanel";
@@ -855,7 +859,7 @@ const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, {
 // How this order gets paid: directly to the seller (cash or transfer), or with
 // Alibe Pay (card through Alibe), which holds the money until the buyer's
 // handover code confirms delivery, then pays the seller at once.
-function PaymentCard({ order, onChange: _onChange }: { order: Order; onChange: (o: Order) => void }) {
+function PaymentCard({ order, onChange }: { order: Order; onChange: (o: Order) => void }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const navigation = useNavigation<any>();
@@ -908,17 +912,6 @@ function PaymentCard({ order, onChange: _onChange }: { order: Order; onChange: (
   }
   if (order.status !== "AWAITING_DISPATCH" && order.status !== "DISPATCHED") return null;
 
-  const bank = order.paymentMethod === "BANK_TRANSFER";
-  const how = order.paymentMethod ? (bank ? "bank transfer" : "cash") : null;
-  const text = seller
-    ? how
-      ? `${order.buyer.name} pays you ${formatMvr(order.amount)} by ${how}.`
-      : `Agree with ${order.buyer.name} how they'll pay you ${formatMvr(order.amount)}.`
-    : how
-    ? `Pay ${order.seller.name} ${formatMvr(order.amount)} by ${how}.${bank ? " Ask for their account details in the chat." : ""}`
-    : `Agree with ${order.seller.name} in the chat how to pay ${formatMvr(order.amount)}.`;
-  const Icon = bank ? Landmark : Banknote;
-
   const payByCard = async () => {
     setPaying(true);
     try {
@@ -934,28 +927,167 @@ function PaymentCard({ order, onChange: _onChange }: { order: Order; onChange: (
       setPaying(false);
     }
   };
+  const run = async (fn: () => Promise<Order>, done?: string) => {
+    setPaying(true);
+    try {
+      onChange(await fn());
+      if (done) toast.success(done);
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      setPaying(false);
+    }
+  };
+  const copy = async (v: string) => {
+    await Clipboard.setStringAsync(v);
+    toast.success("Copied");
+  };
 
-  if (!seller && card?.available) {
+  const alibePay = !!card?.available;
+  // Chosen by the buyer, else the seller's usual way.
+  const chosen = order.payWith ?? null;
+  const suggested = order.paymentMethod ?? null;
+  const received = !!order.sellerReceivedAt;
+  const paidSaid = !!order.buyerPaidAt;
+
+  // ---- seller's side ----
+  if (seller) {
+    const how = chosen === "BANK_TRANSFER" ? "bank transfer" : chosen === "CASH" ? "cash" : chosen === "ALIBE_PAY" ? "Alibe Pay" : null;
     return (
       <View style={[styles.card, { gap: spacing.sm }]}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-          <AlibePayMark size={17} />
+        <View style={styles.payHead}>
+          {received ? <CheckCircle2 size={20} color={colors.success} /> : <Wallet size={20} color={colors.primary} />}
+          <Text style={styles.payTitle}>{received ? "Payment received" : "Payment"}</Text>
         </View>
         <Text style={styles.payBody}>
-          Pay by card. Alibe holds your money and only pays {order.seller.name} after you give them your handover code. If the order is cancelled, you get it back.{" "}
-          <Text style={{ color: colors.success, fontWeight: fontWeight.bold }} onPress={() => navigation.navigate("AlibePay")}>
-            How it works
-          </Text>
+          {received
+            ? `You confirmed ${formatMvr(order.amount)}${how ? ` by ${how}` : ""}.`
+            : paidSaid
+            ? `${order.buyer.name} says they've paid ${formatMvr(order.amount)} by ${how}. Check it's arrived, then confirm.`
+            : how
+            ? `${order.buyer.name} will pay ${formatMvr(order.amount)} by ${how}.`
+            : `${order.buyer.name} hasn't chosen how to pay ${formatMvr(order.amount)} yet.`}
         </Text>
-        <BigButton label={`Pay ${formatMvr(order.amount)} with Alibe Pay${card.test ? " (test)" : ""}`} onPress={payByCard} busy={paying} />
-        <Text style={styles.payOr}>Or: {text.charAt(0).toLowerCase() + text.slice(1)}</Text>
+        {chosen === "BANK_TRANSFER" && !received && !card?.hasBankDetails && (
+          <Tap style={styles.payHint} onPress={() => navigation.navigate("SellerAccount")} scaleTo={0.98}>
+            <Landmark size={16} color={colors.gold} />
+            <Text style={styles.payHintText}>Add your bank account in Seller account so buyers see where to send it. Until then, send it in the chat.</Text>
+          </Tap>
+        )}
+        {!received && chosen !== "ALIBE_PAY" && (
+          <BigButton label={paidSaid ? "Yes, I've got the money" : "I've received the payment"} onPress={() => run(() => api.orderReceived(order.id), "Marked as paid. The buyer has been told.")} busy={paying} />
+        )}
       </View>
     );
   }
+
+  // ---- buyer's side: paid by transfer or cash ----
+  if (received || paidSaid) {
+    return (
+      <View style={[styles.payment, received && { backgroundColor: `${colors.success}14` }]}>
+        {received ? <CheckCircle2 size={20} color={colors.success} /> : <Clock size={20} color={colors.primary} />}
+        <Text style={styles.paymentText}>
+          {received
+            ? `${order.seller.name} confirmed your payment of ${formatMvr(order.amount)}.`
+            : `You said you paid ${formatMvr(order.amount)} by ${chosen === "CASH" ? "cash" : "bank transfer"}. Waiting for ${order.seller.name} to confirm.`}
+        </Text>
+      </View>
+    );
+  }
+
+  const options: Array<{ key: PayWith; title: string; text: string; Icon: typeof Wallet; recommended?: boolean }> = [
+    ...(alibePay ? [{ key: "ALIBE_PAY" as const, title: "Alibe Pay", text: "Pay by card. Alibe holds it until you have the item.", Icon: ShieldCheck, recommended: true }] : []),
+    { key: "BANK_TRANSFER", title: "Bank transfer", text: "Send it to the seller's bank account.", Icon: Landmark },
+    { key: "CASH", title: "Cash", text: "Pay the seller in person.", Icon: Banknote },
+  ];
+  const current = chosen ?? (alibePay ? null : suggested === "BANK_TRANSFER" ? null : null);
+
   return (
-    <View style={styles.payment}>
-      <Icon size={20} color={colors.textMuted} />
-      <Text style={styles.paymentText}>{text}</Text>
+    <View style={[styles.card, { gap: spacing.sm }]}>
+      <View style={styles.payHead}>
+        <Wallet size={20} color={colors.primary} />
+        <Text style={[styles.payTitle, { flex: 1 }]}>How will you pay?</Text>
+        <Text style={styles.payAmount}>{formatMvr(order.amount)}</Text>
+      </View>
+      {suggested && !chosen && <Text style={styles.payOr}>{order.seller.name} usually takes {suggested === "BANK_TRANSFER" ? "bank transfer" : "cash"}.</Text>}
+      <View style={{ gap: spacing.sm }}>
+        {options.map((o) => {
+          const on = current === o.key;
+          const tint = o.key === "ALIBE_PAY" ? colors.success : colors.primary;
+          return (
+            <Tap key={o.key} style={[styles.payOption, on && { borderColor: tint, backgroundColor: `${tint}0D` }]} onPress={() => run(() => api.orderPayWith(order.id, o.key))} disabled={paying} scaleTo={0.98} accessibilityRole="radio" accessibilityState={{ selected: on }}>
+              <View style={[styles.payOptIcon, { backgroundColor: `${tint}1A` }]}>
+                <o.Icon size={18} color={tint} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  {o.key === "ALIBE_PAY" ? <AlibePayMark size={14} /> : <Text style={styles.payOptTitle}>{o.title}</Text>}
+                  {o.recommended && (
+                    <View style={[styles.payTag, { backgroundColor: `${colors.success}1A` }]}>
+                      <Text style={[styles.payTagText, { color: colors.success }]}>SAFEST</Text>
+                    </View>
+                  )}
+                </View>
+                <Text style={styles.payOptText}>{o.text}</Text>
+              </View>
+              <View style={[styles.radio, on && { borderColor: tint }]}>{on && <View style={[styles.radioDot, { backgroundColor: tint }]} />}</View>
+            </Tap>
+          );
+        })}
+      </View>
+
+      {current === "ALIBE_PAY" && (
+        <>
+          <Text style={styles.payBody}>
+            Alibe holds your money and only pays {order.seller.name} after you give them your handover code. Cancelled? You get it back.{" "}
+            <Text style={{ color: colors.success, fontWeight: fontWeight.bold }} onPress={() => navigation.navigate("AlibePay")}>
+              How it works
+            </Text>
+          </Text>
+          <BigButton label={`Pay ${formatMvr(order.amount)} with Alibe Pay${card?.test ? " (test)" : ""}`} onPress={payByCard} busy={paying} />
+        </>
+      )}
+
+      {current === "BANK_TRANSFER" && (
+        <>
+          {order.sellerBank ? (
+            <View style={styles.bankBox}>
+              {[
+                ["Bank", order.sellerBank.bankName],
+                ["Account name", order.sellerBank.accountName],
+                ["Account number", order.sellerBank.accountNumber],
+                ["Amount", formatMvr(order.amount)],
+              ].map(([k, v]) => (
+                <View key={k} style={styles.bankRow}>
+                  <Text style={styles.bankKey}>{k}</Text>
+                  <Text style={styles.bankVal} selectable>
+                    {v}
+                  </Text>
+                  {(k === "Account number" || k === "Amount") && (
+                    <Tap onPress={() => copy(k === "Amount" ? String(order.amount) : v)} hitSlop={8} scaleTo={0.9} accessibilityLabel={`Copy ${k.toLowerCase()}`}>
+                      <Copy size={15} color={colors.primary} />
+                    </Tap>
+                  )}
+                </View>
+              ))}
+            </View>
+          ) : (
+            <Text style={styles.payBody}>{order.seller.name} hasn't added bank details yet. Ask for them in the chat.</Text>
+          )}
+          <View style={styles.payHint}>
+            <ShieldCheck size={16} color={colors.gold} />
+            <Text style={styles.payHintText}>Only send money when you trust the seller, or once the item is in your hands. Check the account name matches.</Text>
+          </View>
+          <BigButton label="I've sent the transfer" onPress={() => run(() => api.orderPaid(order.id), "Thanks. The seller will confirm it arrived.")} busy={paying} />
+        </>
+      )}
+
+      {current === "CASH" && (
+        <>
+          <Text style={styles.payBody}>Pay {order.seller.name} {formatMvr(order.amount)} in cash when you get the item. Count it together, then give them your handover code.</Text>
+          <BigButton label="I've paid in cash" onPress={() => run(() => api.orderPaid(order.id), "Thanks. The seller will confirm.")} busy={paying} />
+        </>
+      )}
     </View>
   );
 }
@@ -1097,6 +1229,20 @@ const useStyles = makeStyles((colors) => ({
   paymentText: { flex: 1, fontSize: fontSize.base, color: colors.text, lineHeight: fontSize.base * 1.4 },
   payBody: { fontSize: fontSize.base, color: colors.text, lineHeight: fontSize.base * 1.4 },
   payTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
+  payHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  payAmount: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  payOption: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, padding: spacing.sm + 4, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card },
+  payOptIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  payOptTitle: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text },
+  payOptText: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
+  payTag: { paddingHorizontal: 6, paddingVertical: 1, borderRadius: radius.pill },
+  payTagText: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, letterSpacing: 0.5 },
+  bankBox: { borderRadius: radius.md, backgroundColor: colors.background, padding: spacing.sm + 4, gap: 8 },
+  bankRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  bankKey: { width: 118, fontSize: fontSize.sm, color: colors.textMuted },
+  bankVal: { flex: 1, fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text },
+  payHint: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, padding: spacing.sm + 2, borderRadius: radius.md, backgroundColor: `${colors.gold}14` },
+  payHintText: { flex: 1, fontSize: fontSize.sm, color: colors.text, lineHeight: fontSize.sm * 1.4 },
   payOr: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: fontSize.sm * 1.4, textAlign: "center" },
 
   chatButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, height: controlHeight.secondary, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.primary },

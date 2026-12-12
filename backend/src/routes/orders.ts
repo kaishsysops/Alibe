@@ -44,8 +44,13 @@ async function serializeOrder(o: FullOrder, viewerId: string) {
     listing: serializeListing(o.listing),
     buyer: publicUser(o.buyer),
     seller: publicUser(o.seller),
-    // How the seller wants to be paid, so the buyer knows what to bring.
+    // How the seller usually wants to be paid (suggested until the buyer picks).
     paymentMethod: o.seller.paymentMethod,
+    // Bank transfer: where to send it. Only the buyer of a live order sees it.
+    sellerBank:
+      viewerId === o.buyerId && o.payWith === "BANK_TRANSFER" && (o.status === "AWAITING_DISPATCH" || o.status === "DISPATCHED")
+        ? await prisma.payoutAccount.findUnique({ where: { userId: o.sellerId }, select: { bankName: true, accountName: true, accountNumber: true } })
+        : null,
     role: viewerId === o.sellerId ? "SELLER" : "BUYER",
     // Card payment (Premium sellers and stores): whether the buyer can pay by
     // card, and where a card payment stands (src/orderCard.ts).
@@ -290,6 +295,64 @@ ordersRouter.post("/:id/cancel", async (req, res) => {
   if (!changed && current.status !== "CANCELLED") return res.status(409).json({ error: "Orders can only be cancelled before the item is sent." });
   if (changed) notifyUser(order.buyerId, "Order cancelled", changed === "REFUND" ? `${order.listing.title}: Alibe will refund your card payment.` : order.listing.title, { type: "order", orderId: order.id, conversationId: order.conversationId });
   res.json(await serializeOrder(current, parsed.data.userId));
+});
+
+// ---- how the buyer pays: Alibe Pay, bank transfer or cash ------------------------
+
+const OPEN = ["AWAITING_DISPATCH", "DISPATCHED"] as const;
+const payWithSchema = z.object({ method: z.enum(["ALIBE_PAY", "BANK_TRANSFER", "CASH"]) });
+const PAY_LABEL = { ALIBE_PAY: "Alibe Pay", BANK_TRANSFER: "bank transfer", CASH: "cash" } as const;
+
+// The buyer picks how they'll pay (they can change it until they've paid).
+ordersRouter.post("/:id/pay-with", async (req, res) => {
+  const parsed = payWithSchema.safeParse(req.body);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  const order = await prisma.order.findUnique({ where: { id: req.params.id }, include: orderInclude });
+  if (!order || order.buyerId !== req.userId) return res.status(404).json({ error: "We couldn't find that order." });
+  if (!OPEN.includes(order.status as (typeof OPEN)[number])) return res.status(409).json({ error: "This order is already finished." });
+  if (order.buyerPaidAt || order.sellerReceivedAt || order.cardPayments.some((p) => ["HELD", "PAYOUT_DUE", "PAYOUT_SENDING", "PAID_OUT"].includes(p.status))) {
+    return res.status(409).json({ error: "You've already paid for this order." });
+  }
+  const method = parsed.data.method;
+  if (method === "ALIBE_PAY" && !(await cardView(order, req.userId!)).available) return res.status(409).json({ error: "Alibe Pay isn't available for this order." });
+  if (order.payWith !== method) {
+    await prisma.$transaction(async (tx) => {
+      await tx.order.update({ where: { id: order.id }, data: { payWith: method } });
+      await systemMessage(tx, order, order.buyerId, `I'll pay ${formatMvr(order.amount)} by ${PAY_LABEL[method]}.`);
+    });
+    notifyUser(order.sellerId, "How the buyer will pay", `${order.listing.title}: by ${PAY_LABEL[method]}.`, { type: "order", orderId: order.id, conversationId: order.conversationId });
+  }
+  const full = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
+  res.json(await serializeOrder(full, req.userId!));
+});
+
+// Bank transfer or cash: the buyer says they've paid.
+ordersRouter.post("/:id/paid", async (req, res) => {
+  const order = await prisma.order.findUnique({ where: { id: req.params.id }, include: { listing: true } });
+  if (!order || order.buyerId !== req.userId) return res.status(404).json({ error: "We couldn't find that order." });
+  if (order.payWith !== "BANK_TRANSFER" && order.payWith !== "CASH") return res.status(409).json({ error: "Choose bank transfer or cash first." });
+  const { count } = await prisma.order.updateMany({ where: { id: order.id, buyerPaidAt: null, status: { in: [...OPEN] } }, data: { buyerPaidAt: new Date() } });
+  if (count) {
+    await prisma.$transaction((tx) => systemMessage(tx, order, order.buyerId, order.payWith === "CASH" ? `Paid ${formatMvr(order.amount)} in cash.` : `Sent ${formatMvr(order.amount)} by bank transfer. Please check it arrived.`));
+    notifyUser(order.sellerId, order.payWith === "CASH" ? "The buyer says they paid in cash" : "The buyer sent a bank transfer", `${order.listing.title}: ${formatMvr(order.amount)}. Confirm once you have it.`, { type: "order", orderId: order.id, conversationId: order.conversationId });
+  }
+  const full = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
+  res.json(await serializeOrder(full, req.userId!));
+});
+
+// The seller confirms the money arrived (bank transfer or cash).
+ordersRouter.post("/:id/received", async (req, res) => {
+  const order = await prisma.order.findUnique({ where: { id: req.params.id }, include: { listing: true } });
+  if (!order || order.sellerId !== req.userId) return res.status(404).json({ error: "We couldn't find that order." });
+  if (order.payWith === "ALIBE_PAY") return res.status(409).json({ error: "Alibe Pay is confirmed automatically." });
+  if (order.status === "CANCELLED") return res.status(409).json({ error: "This order was cancelled." });
+  const { count } = await prisma.order.updateMany({ where: { id: order.id, sellerReceivedAt: null }, data: { sellerReceivedAt: new Date(), payWith: order.payWith ?? "CASH" } });
+  if (count) {
+    await prisma.$transaction((tx) => systemMessage(tx, order, order.sellerId, `Got your payment of ${formatMvr(order.amount)}. Thanks!`));
+    notifyUser(order.buyerId, "Payment received", `${order.listing.title}: the seller confirmed your payment.`, { type: "order", orderId: order.id, conversationId: order.conversationId });
+  }
+  const full = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
+  res.json(await serializeOrder(full, req.userId!));
 });
 
 // ---- card payments (Premium sellers and stores; src/orderCard.ts) -------------

@@ -42,7 +42,7 @@ async function remind(userId: string, title: string, body: string, path: string,
   notifyUser(userId, title, body, data);
   const u = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } }).catch(() => null);
   const site = process.env.PUBLIC_URL ?? "https://alibe.online";
-  void sendNoticeEmail(u?.email, title, `${body.replace(/Tap here to /, "Open the link below to ")}\n\n${site}${path}`);
+  void sendNoticeEmail(u?.email, title, `${body.replace(/Tap here to /, "Use the button below to ")}\n\n${site}${path}`);
 }
 
 // Moves a purchase's reminder stage forward; false if another server got there first.

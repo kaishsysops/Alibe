@@ -141,7 +141,9 @@ export async function cardView(order: WithPayments, viewerId: string) {
     paidAt: current?.paidAt ?? null,
     refundReason: current?.refundReason ?? null,
     // The payout is the seller's business only.
-    ...(seller && current ? { fee: current.fee, payout: current.amount - current.fee, payoutDueAt: current.payoutDueAt } : {}),
+    ...(seller && current ? { fee: current.fee, payout: Math.max(0, current.amount - current.fee - current.deducted), payoutDueAt: current.payoutDueAt } : {}),
+    // Seller: whether buyers paying by transfer can see where to send it.
+    ...(seller ? { hasBankDetails: !!(await prisma.payoutAccount.findUnique({ where: { userId: order.sellerId }, select: { accountNumber: true } }))?.accountNumber } : {}),
     // A second payment that will be refunded (buyer's view).
     extraRefund: !seller && payments.some((p) => p !== current && (p.status === "REFUND_DUE" || p.status === "REFUNDED")),
   };

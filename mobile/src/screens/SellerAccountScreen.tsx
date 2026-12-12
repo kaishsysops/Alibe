@@ -37,7 +37,9 @@ export default function SellerAccountScreen() {
   const toast = useToast();
   const showAlert = useAppAlert();
   const { updateUser } = useAuth();
-  const { isDesktopWeb, gutter } = useResponsive();
+  const { isDesktopWeb, gutter, width } = useResponsive();
+  // Wide screens: your account on the left, plans on the right.
+  const wide = isDesktopWeb && width >= 1040;
   const [me, setMe] = useState<SellerMe | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [period, setPeriod] = useState<Period>("MONTHLY");
@@ -130,7 +132,7 @@ export default function SellerAccountScreen() {
       {isDesktopWeb ? <WebNavBar active="profile" /> : <ScreenHeader title="Seller account" />}
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={[styles.scroll, { paddingHorizontal: gutter }]}
+        contentContainerStyle={[styles.scroll, { paddingHorizontal: gutter }, wide && styles.scrollWide]}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => (setRefreshing(true), load())} tintColor={colors.primary} />}
       >
@@ -150,6 +152,8 @@ export default function SellerAccountScreen() {
           </Tap>
         )}
 
+        <View style={[wide && styles.columns]}>
+          <View style={[styles.column, wide && { flex: 1.1 }]}>
         {/* Standing */}
         <View style={styles.hero}>
           <View style={styles.heroTop}>
@@ -251,9 +255,35 @@ export default function SellerAccountScreen() {
           </Tap>
         )}
 
-        {/* Card payments for item sales (Premium sellers and stores). */}
+        {/* Alibe Pay: card payments for item sales. */}
         <CardPaymentsSettings />
 
+        <View style={styles.rules}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm }}>
+            <Text style={styles.rulesTitle}>How selling on Alibe works</Text>
+            <Tap onPress={() => navigation.navigate("Help", { topic: "selling" })} scaleTo={0.96}>
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary }}>More help</Text>
+            </Tap>
+          </View>
+          {[
+            ["1", "Your posts go live straight away."],
+            ["2", "Now and then our team checks a post first (for example a link, a bank number or a very new account selling phones). It's usually done within a few hours, and you'll be told either way. Verified sellers and stores never wait."],
+            ["3", "Getting verified is free and optional: send photos of both sides of your ID card, and it also unlocks boosts and the blue tick."],
+            ["4", "Up to 30 new posts a month. Premium and Store plans have no limit."],
+            ["5", "Businesses must sell as a store (a paid plan). Staff ban shops posing as individuals."],
+            ["6", "Premium sellers and stores can take Alibe Pay. Alibe holds the buyer's card payment until they give you their handover code, then pays you straight away, minus Alibe's fee. Cancelled orders are refunded to the buyer."],
+          ].map(([n, text]) => (
+            <View key={n} style={styles.rule}>
+              <View style={styles.ruleNum}>
+                <Text style={styles.ruleNumText}>{n}</Text>
+              </View>
+              <Text style={styles.ruleText}>{text}</Text>
+            </View>
+          ))}
+        </View>
+
+          </View>
+          <View style={[styles.column, wide && styles.plansColumn]}>
         {/* Plans */}
         <View
           style={styles.plansHead}
@@ -287,7 +317,7 @@ export default function SellerAccountScreen() {
             offer={storeDiscount?.label}
             per={per}
             save={yearly ? saving(me.prices.storeMonthly, me.prices.storeYearly) : 0}
-            perks={["Your own store page with your logo", "Store badge on every item", "Shown above individual sellers", "Take card payments (Alibe holds them until delivery)"]}
+            perks={["Your own store page with your logo", "Store badge on every item", "Shown above individual sellers", "Take Alibe Pay: card payments, paid to you on delivery"]}
             activeUntil={me.storeLive ? date(me.storeEndsAt) : null}
             graceUntil={me.storeGraceUntil ? date(me.storeGraceUntil) : null}
             locked={!storeApproved ? "Needs an approved store" : null}
@@ -304,7 +334,7 @@ export default function SellerAccountScreen() {
           offer={premiumDiscount?.label}
           per={per}
           save={yearly ? saving(me.prices.premiumMonthly, me.prices.premiumYearly) : 0}
-          perks={[`${me.premiumFreeBoosts} free 7-day boosts every month`, "Your 3 newest items shown near the top for a week", "Bump any item to the top, once a day", "Views and saves for every item", "12 photos per item, no monthly post limit", "Take card payments (Alibe holds them until delivery)", "Gold Premium badge"]}
+          perks={[`${me.premiumFreeBoosts} free 7-day boosts every month`, "Your 3 newest items shown near the top for a week", "Bump any item to the top, once a day", "Views and saves for every item", "12 photos per item, no monthly post limit", "Take Alibe Pay: card payments, paid to you on delivery", "Gold Premium badge"]}
           activeUntil={me.premium ? date(me.premiumEndsAt) : null}
           graceUntil={me.premiumGraceUntil ? date(me.premiumGraceUntil) : null}
           locked={!me.approved ? (isStore ? "Needs an approved store" : "Get verified first") : null}
@@ -313,33 +343,11 @@ export default function SellerAccountScreen() {
           extra={me.premium ? `${me.freeBoosts.left} of ${me.freeBoosts.allowance} free boosts left this month` : isStore ? "Stores pay for Premium on top of the Store plan." : null}
         />
 
-        <View style={styles.rules}>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm }}>
-            <Text style={styles.rulesTitle}>How selling on Alibe works</Text>
-            <Tap onPress={() => navigation.navigate("Help", { topic: "selling" })} scaleTo={0.96}>
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary }}>More help</Text>
-            </Tap>
-          </View>
-          {[
-            ["1", "Your posts go live straight away."],
-            ["2", "Now and then our team checks a post first (for example a link, a bank number or a very new account selling phones). It's usually done within a few hours, and you'll be told either way. Verified sellers and stores never wait."],
-            ["3", "Getting verified is free and optional: send photos of both sides of your ID card, and it also unlocks boosts and the blue tick."],
-            ["4", "Up to 30 new posts a month. Premium and Store plans have no limit."],
-            ["5", "Businesses must sell as a store (a paid plan). Staff ban shops posing as individuals."],
-            ["6", "Premium sellers and stores can take card payments. Alibe holds the buyer's money until they give you their handover code, then pays you after a few days, minus a small card fee. Cancelled orders are refunded to the buyer."],
-          ].map(([n, text]) => (
-            <View key={n} style={styles.rule}>
-              <View style={styles.ruleNum}>
-                <Text style={styles.ruleNumText}>{n}</Text>
-              </View>
-              <Text style={styles.ruleText}>{text}</Text>
-            </View>
-          ))}
-        </View>
-
         <View style={styles.footer}>
           <Sparkles size={14} color={colors.textMuted} />
           <Text style={styles.footerText}>Plans start once we've confirmed your bank transfer. Renewing early adds to the time you have left.</Text>
+        </View>
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -431,6 +439,10 @@ function PlanCard({
 
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
+  scrollWide: { maxWidth: 1120 },
+  columns: { flexDirection: "row", alignItems: "flex-start", gap: spacing.lg },
+  column: { gap: spacing.md },
+  plansColumn: { flex: 1 },
   scroll: { paddingVertical: spacing.md, paddingBottom: spacing.xl, gap: spacing.md, width: "100%", maxWidth: contentWidth.form, alignSelf: "center", flexGrow: 1 },
   hero: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md + 4, gap: spacing.md, ...cardShadow },
   heroTop: { flexDirection: "row", alignItems: "center", gap: spacing.md },

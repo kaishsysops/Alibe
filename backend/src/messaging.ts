@@ -1,4 +1,4 @@
-import { codeEmail, CodePurpose } from "./emailTemplate.js";
+import { codeEmail, CodePurpose, noticeEmail } from "./emailTemplate.js";
 
 // Delivers one-time codes. Without a provider, development falls back to the
 // backend log and the app shows the code on screen; production refuses to
@@ -45,14 +45,15 @@ export function deliveryMethods() {
   };
 }
 
-// A short plain email (application results and the like). Never throws: the
+// A short notice email (application results and the like), in the branded
+// layout (src/emailTemplate.ts). Never throws: the
 // in-app notification is the main channel; this is the copy in their inbox.
-export async function sendNoticeEmail(to: string | null | undefined, subject: string, text: string) {
+export async function sendNoticeEmail(to: string | null | undefined, subject: string, text: string, action?: string) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!to || !apiKey) return;
   await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: process.env.MAIL_FROM ?? "Alibe <no-reply@alibe.online>", to, subject, text: `${text}\n\nAlibe` }),
+    body: JSON.stringify({ from: process.env.MAIL_FROM ?? "Alibe <no-reply@alibe.online>", to, ...noticeEmail(subject, text, action) }),
   }).catch((e) => console.error("Notice email:", e));
 }
