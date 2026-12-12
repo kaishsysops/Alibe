@@ -90,11 +90,35 @@ async function sendPaymentReminders() {
   }
 }
 
+// "Still selling it?": a listing nobody has touched for a month nudges its
+// seller once a month, so sold-elsewhere items get marked and stale prices
+// get a second look. Buyers see a fresher marketplace. Push only, no email.
+async function sendStaleListingNudges() {
+  const cutoff = new Date(Date.now() - 30 * DAY);
+  const stale = await prisma.listing.findMany({
+    where: { status: "ACTIVE", hiddenAt: null, updatedAt: { lt: cutoff }, OR: [{ staleNudgedAt: null }, { staleNudgedAt: { lt: cutoff } }] },
+    select: { id: true, title: true, sellerId: true },
+    take: 200,
+  });
+  // One notification per seller, however many items (a store with 40 old
+  // items gets one nudge, not 40).
+  const bySeller = new Map<string, typeof stale>();
+  for (const l of stale) bySeller.set(l.sellerId, [...(bySeller.get(l.sellerId) ?? []), l]);
+  for (const [sellerId, items] of bySeller) {
+    // One replica wins each nudge.
+    const won = await prisma.listing.updateMany({ where: { id: { in: items.map((i) => i.id) }, OR: [{ staleNudgedAt: null }, { staleNudgedAt: { lt: cutoff } }] }, data: { staleNudgedAt: new Date() } });
+    if (!won.count) continue;
+    if (items.length === 1) notifyUser(sellerId, `Still selling ${items[0].title}?`, "It's been a month. Mark it sold if it's gone, or lower the price to get it seen again.", { type: "listing", listingId: items[0].id });
+    else notifyUser(sellerId, `Still selling these ${items.length} items?`, "They've been up a month. Mark sold ones, or lower prices to get them seen again.", { type: "mylistings" });
+  }
+}
+
 export function startReminders() {
   const run = () => {
     sendDueReminders().catch((e) => console.error("[reminders]", e));
     sendPlanReminders().catch((e) => console.error("[plan reminders]", e));
     sendPaymentReminders().catch((e) => console.error("[payment reminders]", e));
+    sendStaleListingNudges().catch((e) => console.error("[stale nudges]", e));
   };
   run();
   return setInterval(run, 10 * 60 * 1000);

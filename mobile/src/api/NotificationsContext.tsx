@@ -136,6 +136,8 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
               if (navigationRef.isReady()) (navigationRef as any).navigate("Purchases");
             } else if (type === "seller") {
               if (navigationRef.isReady()) (navigationRef as any).navigate("SellerAccount", typeof focus === "string" ? { focus } : undefined);
+            } else if (type === "mylistings") {
+              if (navigationRef.isReady()) (navigationRef as any).navigate("MyListings");
             } else if (typeof listingId === "string") openListing(listingId);
             else if (typeof orderId === "string") openOrder(orderId);
             else if (typeof conversationId === "string") openChat(conversationId);

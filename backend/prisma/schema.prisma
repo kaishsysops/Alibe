@@ -168,6 +168,8 @@ model Listing {
   acceptsOffers Boolean        @default(true)
   // Delivery cost in MVR when it's sent (null: not set, 0: free delivery).
   deliveryFee   Int?
+  // Last "Still for sale?" nudge to the seller (src/reminders.ts).
+  staleNudgedAt DateTime?
   condition     Condition      @default(GOOD)
   status        ListingStatus  @default(ACTIVE)
   images        String[]
