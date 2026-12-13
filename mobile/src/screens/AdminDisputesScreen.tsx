@@ -84,7 +84,7 @@ function AdminDisputesScreenInner() {
                   <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
                     {!!d.cargoReceiptUrl && (
                       <Tap style={styles.receipt} onPress={() => setViewing(mediaUrl(d.cargoReceiptUrl) ?? null)} scaleTo={0.98}>
-                        <Ship size={16} color={colors.primary} />
+                        <Ship size={16} color={colors.primaryText} />
                         <Text style={styles.receiptText}>Open the seller's cargo receipt</Text>
                       </Tap>
                     )}
@@ -110,7 +110,7 @@ const useStyles = makeStyles((colors) => ({
   title: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text },
   meta: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
   receipt: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", paddingHorizontal: spacing.md, height: 36, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  receiptText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  receiptText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
 }));
 
 export default function AdminDisputesScreen() {

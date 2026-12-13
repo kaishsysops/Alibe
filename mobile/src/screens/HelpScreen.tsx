@@ -60,7 +60,7 @@ export default function HelpScreen() {
         {!topic && (
           <View style={styles.hero}>
             <View style={styles.heroIcon}>
-              <LifeBuoy size={28} color={colors.primary} />
+              <LifeBuoy size={28} color={colors.primaryText} />
             </View>
             <Text style={styles.title}>How can we help?</Text>
             <Text style={styles.lead}>Everything about buying, selling and staying safe on Alibe.</Text>
@@ -91,12 +91,12 @@ export default function HelpScreen() {
         ) : topic ? (
           <View style={{ gap: spacing.sm }}>
             <Tap style={styles.back} onPress={() => (setTopicKey(null), setOpen(null))} scaleTo={0.96}>
-              <ChevronLeft size={16} color={colors.primary} />
+              <ChevronLeft size={16} color={colors.primaryText} />
               <Text style={styles.backText}>All topics</Text>
             </Tap>
             <View style={styles.topicHead}>
               <View style={styles.topicIcon}>
-                <topic.Icon size={20} color={colors.primary} />
+                <topic.Icon size={20} color={colors.primaryText} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.topicTitle}>{topic.title}</Text>
@@ -122,7 +122,7 @@ export default function HelpScreen() {
               <FadeIn key={t.key} delay={Math.min(i, 10) * 30} style={styles.cell}>
                 <Tap style={styles.tile} onPress={() => (setTopicKey(t.key), setOpen(null))} scaleTo={0.97} accessibilityLabel={`${t.title}: ${t.blurb}`}>
                   <View style={styles.tileIcon}>
-                    <t.Icon size={20} color={colors.primary} />
+                    <t.Icon size={20} color={colors.primaryText} />
                   </View>
                   <Text style={styles.tileTitle}>{t.title}</Text>
                   <Text style={styles.tileBlurb}>{t.blurb}</Text>
@@ -154,7 +154,7 @@ const useStyles = makeStyles((colors) => ({
   search: { flexDirection: "row", alignItems: "center", gap: spacing.sm, height: controlHeight.input, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: spacing.md },
   searchInput: { flex: 1, height: "100%", fontSize: fontSize.md, color: colors.text, outlineStyle: "none" as any },
   section: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.textMuted, textTransform: "uppercase", letterSpacing: 0.6 },
-  resultTopic: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.primary, marginTop: spacing.xs },
+  resultTopic: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.primaryText, marginTop: spacing.xs },
   faqHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sectionTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm + 4 },
@@ -164,7 +164,7 @@ const useStyles = makeStyles((colors) => ({
   tileTitle: { fontSize: fontSize.base, fontWeight: fontWeight.extrabold, color: colors.text },
   tileBlurb: { fontSize: fontSize.caption, color: colors.textMuted },
   back: { flexDirection: "row", alignItems: "center", gap: 2, alignSelf: "flex-start", paddingVertical: 4 },
-  backText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  backText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   topicHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, marginBottom: spacing.xs },
   topicIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center" },
   topicTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
@@ -175,5 +175,5 @@ const useStyles = makeStyles((colors) => ({
   answer: { fontSize: fontSize.base, color: colors.text, lineHeight: 22, marginTop: spacing.sm },
   muted: { fontSize: fontSize.sm, color: colors.textMuted },
   footer: { alignItems: "center", gap: 6, marginTop: spacing.md },
-  link: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  link: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
 }));

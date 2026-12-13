@@ -116,10 +116,10 @@ export default function BuyAdScreen() {
           <Section n={1} title="Photo and headline" done={step > 1}>
             <Tap style={styles.photo} onPress={() => pickPhoto()} disabled={uploading} scaleTo={0.98} accessibilityLabel="Choose a photo for your ad">
               {uploading ? (
-                <ActivityIndicator color={colors.primary} />
+                <ActivityIndicator color={colors.primaryText} />
               ) : (
                 <>
-                  <ImagePlus size={20} color={colors.primary} />
+                  <ImagePlus size={20} color={colors.primaryText} />
                   <Text style={styles.photoText}>{draft.image ? "Change photo" : "Add a wide photo"}</Text>
                 </>
               )}
@@ -137,19 +137,19 @@ export default function BuyAdScreen() {
                 return (
                   <Tap key={l.id} style={[styles.target, on && styles.targetOn]} onPress={() => set({ target: l.id })} scaleTo={0.97}>
                     <Image source={{ uri: mediaUrl(l.images[0]) }} style={styles.targetThumb} />
-                    <Text style={[styles.targetText, on && { color: colors.primary }]} numberOfLines={1}>
+                    <Text style={[styles.targetText, on && { color: colors.primaryText }]} numberOfLines={1}>
                       {l.title}
                     </Text>
-                    {on && <Check size={16} color={colors.primary} strokeWidth={3} />}
+                    {on && <Check size={16} color={colors.primaryText} strokeWidth={3} />}
                   </Tap>
                 );
               })}
               <Tap style={[styles.target, isWebsite && styles.targetOn]} onPress={() => set({ target: WEBSITE })} scaleTo={0.97}>
                 <View style={[styles.targetThumb, styles.targetIcon]}>
-                  <Globe size={18} color={colors.primary} />
+                  <Globe size={18} color={colors.primaryText} />
                 </View>
-                <Text style={[styles.targetText, isWebsite && { color: colors.primary }]}>My website</Text>
-                {isWebsite && <Check size={16} color={colors.primary} strokeWidth={3} />}
+                <Text style={[styles.targetText, isWebsite && { color: colors.primaryText }]}>My website</Text>
+                {isWebsite && <Check size={16} color={colors.primaryText} strokeWidth={3} />}
               </Tap>
             </View>
             {isWebsite && (
@@ -220,7 +220,7 @@ const useStyles = makeStyles((colors) => ({
   numText: { color: "#fff", fontSize: fontSize.caption, fontWeight: fontWeight.extrabold },
   sectionTitle: { fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text },
   photo: { flexDirection: "row", gap: spacing.sm, height: 46, borderRadius: radius.md, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.primary, alignItems: "center", justifyContent: "center", backgroundColor: colors.primaryTint },
-  photoText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  photoText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   input: { minHeight: controlHeight.input, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.background, paddingHorizontal: spacing.md, fontSize: fontSize.md, color: colors.text, outlineStyle: "none" as any },
   counter: { fontSize: fontSize.micro, color: colors.textMuted, alignSelf: "flex-end", marginTop: 4 },
   targets: { gap: 6 },
@@ -232,7 +232,7 @@ const useStyles = makeStyles((colors) => ({
   total: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xs, marginTop: spacing.xs },
   totalLabel: { fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text },
   totalSub: { fontSize: fontSize.caption, color: colors.textMuted },
-  totalPrice: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.primary },
+  totalPrice: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.primaryText },
   button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.lg },
 }));

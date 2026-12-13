@@ -263,10 +263,9 @@ export default function HomeScreen() {
                     <EventCards style={{ marginTop: spacing.md }} />
                     <AlibePayLaunchPromo style={{ marginTop: spacing.md }} />
                     <FirstTimeTip id="home" title="New to Alibe?" text="Find something you like, message the seller, and pay when it's in your hands." topic="start" style={{ marginTop: spacing.md }} />
-                    <PremiumPromo variant="banner" style={{ marginVertical: spacing.md }} />
-                    {railsByCategory.slice(0, 3).map(({ category, items }) => (
+                    {railsByCategory.slice(0, 3).map(({ category, items }, i) => (
+                      <React.Fragment key={category.id}>
                       <HomeRail
-                        key={category.id}
                         title={category.name}
                         data={items}
                         onPressItem={goToProduct}
@@ -274,6 +273,8 @@ export default function HomeScreen() {
                         horizontalPadding={0}
                         cardWidth={180}
                       />
+                      {i === 1 && <PremiumPromo variant="banner" style={{ marginBottom: spacing.md }} />}
+                      </React.Fragment>
                     ))}
                     <Text style={[styles.sectionTitle, { marginTop: spacing.md }]}>Fresh listings</Text>
                     <StaticProductGrid data={latest.slice(0, 24)} onPressItem={goToProduct} containerWidth={gridWidth} horizontalPadding={0} />
@@ -387,10 +388,12 @@ export default function HomeScreen() {
             <EventCards style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
             <AlibePayLaunchPromo style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
             <FirstTimeTip id="home" title="New to Alibe?" text="Find something you like, message the seller, and pay when it's in your hands." topic="start" style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
-            <PremiumPromo variant="banner" style={{ marginHorizontal: gutter, marginVertical: spacing.md }} />
             {railsByCategory.map(({ category, items }, i) => (
               <React.Fragment key={category.id}>
                 <HomeRail title={category.name} data={items} onPressItem={goToProduct} onSeeAll={() => seeAllInCategory(category)} horizontalPadding={gutter} />
+                {/* Sellers' Premium pitch waits until after the first two rails, so
+                    the top of Home is items, not a stack of promos. */}
+                {i === 1 && <PremiumPromo variant="banner" style={{ marginHorizontal: gutter, marginBottom: spacing.md }} />}
                 {i === 0 && (
                   <ContentCard
                     title="Sell it this afternoon"
@@ -445,7 +448,7 @@ const useStyles = makeStyles((colors) => ({
   bannerPrimary: { backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm + 4 },
   bannerPrimaryText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.base },
   bannerSecondary: { backgroundColor: colors.primaryTint, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm + 4 },
-  bannerSecondaryText: { color: colors.primary, fontWeight: fontWeight.bold, fontSize: fontSize.base },
+  bannerSecondaryText: { color: colors.primaryText, fontWeight: fontWeight.bold, fontSize: fontSize.base },
   bannerImage: { width: "42%", minHeight: 260 },
   hero: { paddingBottom: spacing.md },
   heroActions: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
@@ -456,7 +459,7 @@ const useStyles = makeStyles((colors) => ({
   avatar: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
   avatarText: { color: "#fff", fontWeight: fontWeight.extrabold, fontSize: fontSize.base },
   greeting: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text, marginBottom: spacing.md, letterSpacing: -0.3 },
-  categoryGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, paddingBottom: spacing.lg },
+  categoryGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, paddingBottom: spacing.sm },
   sectionTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.sm + 2 },
   filterRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   clearFilter: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 6, paddingHorizontal: spacing.sm + 2, borderRadius: radius.pill, backgroundColor: colors.card },

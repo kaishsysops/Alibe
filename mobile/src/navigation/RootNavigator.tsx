@@ -1,6 +1,6 @@
 import { openSignIn } from "../hooks/useSignInGate";
 import React from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { NavigationContainer, DefaultTheme, useIsFocused } from "@react-navigation/native";
 import { FocusSettle } from "../components/Motion";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -189,8 +189,10 @@ export default function RootNavigator() {
       documentTitle={{ formatter: (_options, route) => pageTitle(route?.name, route?.params as Record<string, string> | undefined) }}
     >
       {/* Every pushed screen renders its own compact ScreenHeader, so native headers stay off. */}
-      {/* Same slide-in on both platforms (Android's default is a plain fade). */}
-      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: "slide_from_right" }}>
+      {/* iOS gets its native push (with the parallax and the edge swipe back);
+          Android and web slide in from the side, which matches Material's
+          forward motion better than Android's plain default fade. */}
+      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: Platform.OS === "ios" ? "default" : "slide_from_right", gestureEnabled: true }}>
         {!user ? (
           <>
             {/* Guests start at the welcome screen but can look around: browsing,

@@ -67,7 +67,7 @@ export default function AlibePayAdminCard({ cardMode }: { cardMode?: "live" | "s
       <View style={styles.row}>
         <Rocket size={18} color={colors.textMuted} />
         <Text style={styles.rowText}>Launched for everyone</Text>
-        {busy ? <ActivityIndicator color={colors.primary} /> : <Switch value={data.launched} onValueChange={setLaunched} trackColor={{ true: colors.success, false: colors.border }} />}
+        {busy ? <ActivityIndicator color={colors.primaryText} /> : <Switch value={data.launched} onValueChange={setLaunched} trackColor={{ true: colors.success, false: colors.border }} />}
       </View>
       <View style={styles.row}>
         <BadgeCheck size={18} color={colors.textMuted} />

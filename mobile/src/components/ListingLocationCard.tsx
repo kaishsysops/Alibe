@@ -44,7 +44,7 @@ export default function ListingLocationCard({ island, deliveryOptions }: { islan
         </View>
       </View>
       <View style={styles.travel}>
-        <travel.Icon size={15} color={colors.primary} />
+        <travel.Icon size={15} color={colors.primaryText} />
         <Text style={styles.travelText}>{travel.text}</Text>
       </View>
     </View>

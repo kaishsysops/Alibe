@@ -349,7 +349,7 @@ function SellForm() {
           ))}
           {images.length < MAX_IMAGES && (
             <Tap style={styles.photoTileAdd} onPress={pickImages} scaleTo={0.94}>
-              {images.length === 0 ? <ImagePlus size={28} color={colors.primary} /> : <Plus size={24} color={colors.primary} />}
+              {images.length === 0 ? <ImagePlus size={28} color={colors.primaryText} /> : <Plus size={24} color={colors.primaryText} />}
               <Text style={styles.photoTileText}>{images.length === 0 ? "Add photos" : "Add more"}</Text>
             </Tap>
           )}
@@ -381,7 +381,7 @@ function SellForm() {
             const active = (draft.acceptsOffers ?? true) === o.on;
             return (
               <Tap key={o.label} style={[styles.offerChip, active && styles.offerChipOn]} onPress={() => update({ acceptsOffers: o.on })} scaleTo={0.96} accessibilityRole="radio" accessibilityState={{ selected: active }}>
-                <Text style={[styles.offerChipText, active && { color: colors.primary }]}>{o.label}</Text>
+                <Text style={[styles.offerChipText, active && { color: colors.primaryText }]}>{o.label}</Text>
               </Tap>
             );
           })}
@@ -420,7 +420,7 @@ function SellForm() {
         <AttributeFields defs={categoryQuestions} value={attributes} onChange={(next) => update({ attributes: next })} />
         {priceHint && selectedCategory && (
           <View style={styles.priceHintCard}>
-            <TrendingUp size={16} color={colors.primary} />
+            <TrendingUp size={16} color={colors.primaryText} />
             <Text style={styles.priceHintText}>
               {selectedCategory.name} usually sells for{" "}
               <Text style={styles.priceHintStrong}>
@@ -437,7 +437,7 @@ function SellForm() {
             return (
               <Tap key={c.value} style={[styles.option, active && styles.optionActive]} onPress={() => update({ condition: c.value })} scaleTo={0.98}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.optionLabel, active && { color: colors.primary }]}>{c.label}</Text>
+                  <Text style={[styles.optionLabel, active && { color: colors.primaryText }]}>{c.label}</Text>
                   <Text style={styles.optionHint}>{c.hint}</Text>
                 </View>
                 <View style={[styles.radio, active && styles.radioActive]}>{active && <Check size={13} color="#fff" strokeWidth={3} />}</View>
@@ -474,7 +474,7 @@ function SellForm() {
                 scaleTo={0.98}
               >
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.optionLabel, active && { color: colors.primary }]}>{d.label}</Text>
+                  <Text style={[styles.optionLabel, active && { color: colors.primaryText }]}>{d.label}</Text>
                   <Text style={styles.optionHint}>{d.hint}</Text>
                 </View>
                 <View style={[styles.checkbox, active && styles.radioActive]}>{active && <Check size={13} color="#fff" strokeWidth={3} />}</View>
@@ -691,7 +691,7 @@ function ImageTile({ uri, style }: { uri: string; style?: object }) {
 const useStyles = makeStyles((colors) => ({
   reviewNote: { marginTop: spacing.lg, padding: spacing.sm + 4, borderRadius: radius.md, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border },
   reviewNoteText: { fontSize: fontSize.caption, color: colors.textMuted, lineHeight: 18 },
-  reviewNoteLink: { color: colors.primary, fontWeight: fontWeight.semibold },
+  reviewNoteLink: { color: colors.primaryText, fontWeight: fontWeight.semibold },
   reviewBanner: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, padding: spacing.sm + 4, borderRadius: radius.lg, backgroundColor: colors.primaryTint, marginBottom: spacing.md },
   reviewBannerFull: { backgroundColor: `${colors.danger}12` },
   reviewIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.card, alignItems: "center", justifyContent: "center" },
@@ -724,7 +724,7 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: "center",
   },
   photoImage: { width: "100%", height: "100%" },
-  photoTileText: { fontSize: fontSize.caption, color: colors.primary, fontWeight: fontWeight.bold, marginTop: 4 },
+  photoTileText: { fontSize: fontSize.caption, color: colors.primaryText, fontWeight: fontWeight.bold, marginTop: 4 },
   coverBadge: { position: "absolute", left: 6, bottom: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
   coverBadgeMuted: { backgroundColor: "rgba(20,20,20,0.4)" },
   removeBadge: { position: "absolute", right: 6, top: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: "rgba(20,20,20,0.55)", alignItems: "center", justifyContent: "center" },
@@ -749,7 +749,7 @@ const useStyles = makeStyles((colors) => ({
   priceField: { flexDirection: "row", alignItems: "center", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, height: 50, paddingHorizontal: spacing.md },
   currency: { fontSize: fontSize.md, color: colors.textMuted, fontWeight: fontWeight.semibold, marginRight: spacing.sm },
   priceInput: { flex: 1, height: "100%", fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text, outlineStyle: "none" as any },
-  helper: { fontSize: fontSize.caption, color: colors.primary, marginTop: spacing.xs + 2, fontWeight: fontWeight.medium },
+  helper: { fontSize: fontSize.caption, color: colors.primaryText, marginTop: spacing.xs + 2, fontWeight: fontWeight.medium },
   chipGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.md, height: 40, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },

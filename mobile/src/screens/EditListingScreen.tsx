@@ -237,7 +237,7 @@ export default function EditListingScreen() {
               ))}
               {form.images.length < MAX_IMAGES && (
                 <Tap style={styles.addPhoto} onPress={addPhotos} scaleTo={0.94}>
-                  <Plus size={22} color={colors.primary} />
+                  <Plus size={22} color={colors.primaryText} />
                   <Text style={styles.addPhotoText}>Add</Text>
                 </Tap>
               )}
@@ -335,7 +335,7 @@ const useStyles = makeStyles((colors) => ({
   coverBadge: { position: "absolute", left: 6, bottom: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
   removeBadge: { position: "absolute", right: 6, top: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: "rgba(20,20,20,0.55)", alignItems: "center", justifyContent: "center" },
   addPhoto: { width: 92, height: 92, borderRadius: radius.md, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.primaryLight, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center" },
-  addPhotoText: { fontSize: fontSize.caption, color: colors.primary, fontWeight: fontWeight.bold },
+  addPhotoText: { fontSize: fontSize.caption, color: colors.primaryText, fontWeight: fontWeight.bold },
   chipGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   chip: { paddingHorizontal: spacing.md, height: 38, justifyContent: "center", borderRadius: radius.pill, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },

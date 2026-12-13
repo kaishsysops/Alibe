@@ -58,7 +58,7 @@ function FeaturesInner() {
         FEATURES.map(({ key, Icon, title, on, off }) => (
           <View key={key} style={styles.row}>
             <View style={styles.icon}>
-              <Icon size={20} color={colors.primary} />
+              <Icon size={20} color={colors.primaryText} />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.title}>{title}</Text>

@@ -52,7 +52,7 @@ export default function StoreScreen() {
       <View style={styles.cover} />
       <View style={styles.headCard}>
         <View style={styles.logoWrap}>
-          {page.store.logoUrl ? <Image source={{ uri: mediaUrl(page.store.logoUrl) }} style={styles.logo} contentFit="cover" /> : <StoreIcon size={34} color={colors.primary} />}
+          {page.store.logoUrl ? <Image source={{ uri: mediaUrl(page.store.logoUrl) }} style={styles.logo} contentFit="cover" /> : <StoreIcon size={34} color={colors.primaryText} />}
         </View>
         <View style={styles.nameRow}>
           <Text style={styles.name}>{page.store.name}</Text>
@@ -85,7 +85,7 @@ export default function StoreScreen() {
     <View style={styles.container}>
       {isDesktopWeb ? <WebNavBar /> : <ScreenHeader title={page?.store.name ?? "Store"} />}
       {!page && !error ? (
-        <ActivityIndicator color={colors.primary} style={{ marginTop: spacing.xl }} />
+        <ActivityIndicator color={colors.primaryText} style={{ marginTop: spacing.xl }} />
       ) : error ? (
         <EmptyState icon={StoreIcon} title="This store isn't open" message={error} />
       ) : (

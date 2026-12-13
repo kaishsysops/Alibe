@@ -107,7 +107,7 @@ export default function ConsoleApp() {
   if (state === "loading") {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background }}>
-        <ActivityIndicator color={colors.primary} size="large" />
+        <ActivityIndicator color={colors.primaryText} size="large" />
       </View>
     );
   }

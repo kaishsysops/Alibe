@@ -39,7 +39,7 @@ export default function FirstTimeTip({ id, title, text, topic, style }: { id: st
   return (
     <View style={[styles.card, style]} accessibilityRole="summary">
       <View style={styles.head}>
-        <Lightbulb size={15} color={colors.primary} strokeWidth={2.4} />
+        <Lightbulb size={15} color={colors.primaryText} strokeWidth={2.4} />
         <Text style={styles.title}>{title}</Text>
         <Tap onPress={dismiss} hitSlop={10} scaleTo={0.9} accessibilityLabel="Dismiss tip" style={{ marginLeft: "auto" }}>
           <X size={15} color={colors.textMuted} />
@@ -68,6 +68,6 @@ const useStyles = makeStyles((colors) => ({
   title: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text, flexShrink: 1 },
   text: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: 19 },
   actions: { flexDirection: "row", alignItems: "center", gap: spacing.md + 4, marginTop: 2 },
-  gotItText: { color: colors.primary, fontSize: fontSize.sm, fontWeight: fontWeight.extrabold },
+  gotItText: { color: colors.primaryText, fontSize: fontSize.sm, fontWeight: fontWeight.extrabold },
   more: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted },
 }));

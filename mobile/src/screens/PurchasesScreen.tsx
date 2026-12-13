@@ -57,7 +57,7 @@ function CopyButton({ value, label, big }: { value: string; label: string; big?:
   };
   return (
     <Tap style={[styles.copy, big && styles.copyBig]} onPress={copy} scaleTo={0.94} accessibilityLabel={`Copy the ${label}`}>
-      {done ? <Check size={16} color={colors.success} strokeWidth={3} /> : <Copy size={16} color={colors.primary} />}
+      {done ? <Check size={16} color={colors.success} strokeWidth={3} /> : <Copy size={16} color={colors.primaryText} />}
       <Text style={[styles.copyText, done && { color: colors.success }]}>{done ? "Copied" : "Copy"}</Text>
     </Tap>
   );
@@ -301,8 +301,8 @@ export default function PurchasesScreen() {
             purchases.length ? (
               <Tap style={styles.link} onPress={() => navigation.navigate("BuyAd")}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <Megaphone size={15} color={colors.primary} />
-                  <Text style={[styles.linkText, { color: colors.primary }]}>Advertise on Alibe</Text>
+                  <Megaphone size={15} color={colors.primaryText} />
+                  <Text style={[styles.linkText, { color: colors.primaryText }]}>Advertise on Alibe</Text>
                 </View>
               </Tap>
             ) : undefined
@@ -317,7 +317,7 @@ const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   list: { paddingVertical: spacing.md, gap: spacing.md, width: "100%", maxWidth: contentWidth.list, alignSelf: "center", flexGrow: 1 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...cardShadow },
-  kind: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.primary },
+  kind: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.primaryText },
   title: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text, marginTop: 2 },
   status: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing.xs, lineHeight: fontSize.sm * 1.4 },
   stats: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text, marginTop: spacing.xs },
@@ -341,7 +341,7 @@ const useStyles = makeStyles((colors) => ({
   hint: { fontSize: fontSize.sm, color: colors.textMuted },
   copy: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 12, height: 36, borderRadius: 18, backgroundColor: colors.primaryTint },
   copyBig: { height: 44, paddingHorizontal: 16, borderRadius: 22 },
-  copyText: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: colors.primary },
+  copyText: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: colors.primaryText },
   button: { flexDirection: "row", gap: spacing.sm, height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginTop: spacing.xs },
   buttonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.lg },
   link: { alignItems: "center", paddingTop: spacing.md },

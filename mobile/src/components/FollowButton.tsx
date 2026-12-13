@@ -8,6 +8,7 @@ import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { radius, fontSize, fontWeight, spacing } from "../theme/theme";
 import { useToast } from "./Toast";
 import Tap from "./Tap";
+import { haptics } from "../utils/haptics";
 
 // Who the signed-in person follows, shared by every Follow button on screen
 // (loaded once, kept in step after each tap).
@@ -56,6 +57,7 @@ export default function FollowButton({ sellerId, name, onChange, compact }: { se
   const toggle = async () => {
     if (!user) return openSignIn();
     if (busy) return;
+    haptics.select();
     setBusy(true);
     const next = !following;
     // Show it straight away; undo if the server says no.

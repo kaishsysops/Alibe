@@ -37,7 +37,7 @@ export default function Dashboard() {
   );
 
   if (failed && !data) return <Text style={styles.muted}>Couldn't load the numbers. Pull to refresh or try again shortly.</Text>;
-  if (!data) return <ActivityIndicator color={colors.primary} style={{ margin: spacing.xl }} />;
+  if (!data) return <ActivityIndicator color={colors.primaryText} style={{ margin: spacing.xl }} />;
 
   const growth = change(data.users.month, data.users.prevMonth);
   const salesGrowth = change(data.orders.salesMonth, data.orders.salesPrevMonth);
@@ -142,7 +142,7 @@ export default function Dashboard() {
       <View style={styles.tiles}>
         <View style={[styles.card, styles.flexCard]}>
           <Text style={styles.cardTitle}>Sellers</Text>
-          <Row Icon={BadgeCheck} label="Verified people" value={n(data.users.verified)} color={colors.primary} />
+          <Row Icon={BadgeCheck} label="Verified people" value={n(data.users.verified)} color={colors.primaryText} />
           <Row Icon={Store} label="Approved stores" value={n(data.sellers.stores)} color={colors.success} />
           <Row Icon={Crown} label="Premium plans" value={n(data.sellers.premium)} color={colors.gold} />
           <Row Icon={Store} label="Store plans" value={n(data.sellers.storePlans)} color="#7B5CF5" />
@@ -152,7 +152,7 @@ export default function Dashboard() {
           <Text style={styles.cardTitle}>Orders</Text>
           <Bars
             rows={[
-              { label: "In progress", v: data.orders.open, color: colors.primary },
+              { label: "In progress", v: data.orders.open, color: colors.primaryText },
               { label: "Delivered", v: data.orders.delivered, color: colors.success },
               { label: "Disputed", v: data.orders.disputed, color: colors.gold },
               { label: "Cancelled", v: data.orders.cancelled, color: colors.textMuted },
@@ -164,7 +164,7 @@ export default function Dashboard() {
           <Text style={styles.cardTitle}>Listings</Text>
           <Bars
             rows={[
-              { label: "Live", v: data.listings.active, color: colors.primary },
+              { label: "Live", v: data.listings.active, color: colors.primaryText },
               { label: "Reserved", v: data.listings.reserved, color: "#7B5CF5" },
               { label: "Sold", v: data.listings.sold, color: colors.success },
               { label: "Waiting for review", v: data.listings.pending, color: colors.gold },
@@ -192,7 +192,7 @@ export default function Dashboard() {
         </View>
         <View style={[styles.card, styles.flexCard]}>
           <Text style={styles.cardTitle}>Biggest categories</Text>
-          <Bars rows={data.topCategories.map((c) => ({ label: c.name, v: c.n, color: colors.primary }))} />
+          <Bars rows={data.topCategories.map((c) => ({ label: c.name, v: c.n, color: colors.primaryText }))} />
         </View>
       </View>
 

@@ -70,7 +70,7 @@ export default function CategoriesScreen() {
   // Empty subcategories stay out of the way while browsing.
   const children = tree.childrenOf(slug).filter((c) => (c.listingCount ?? 0) > 0 || !here);
   const trail = tree.pathOf(slug).slice(0, -1);
-  const look = here ? categoryLook(here, tree) : { Icon: Layers, color: colors.primary };
+  const look = here ? categoryLook(here, tree) : { Icon: Layers, color: colors.primaryText };
   const total = here ? here.listingCount ?? 0 : tree.roots.reduce((n, c) => n + (c.listingCount ?? 0), 0);
 
   const shop = (c?: Category) => navigation.navigate("Tabs", { screen: "SearchTab", params: { categorySlug: c?.slug, categoryName: c?.name } });

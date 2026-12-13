@@ -201,7 +201,7 @@ export default function SellerAccountScreen() {
             return (
               <Tap key={k} style={[styles.kind, on && styles.kindOn]} onPress={() => switchKind(k)} scaleTo={0.97} accessibilityRole="radio" accessibilityState={{ selected: on }}>
                 <Icon size={20} color={on ? colors.primary : colors.textMuted} />
-                <Text style={[styles.kindLabel, on && { color: colors.primary }]}>{label}</Text>
+                <Text style={[styles.kindLabel, on && { color: colors.primaryText }]}>{label}</Text>
                 <Text style={styles.kindSub}>{sub}</Text>
               </Tap>
             );
@@ -232,12 +232,12 @@ export default function SellerAccountScreen() {
                       : "Optional. Verified sellers' posts never wait for a check."}
               </Text>
             </View>
-            {me.verifyApplication?.status === "PENDING" ? <Clock size={18} color={colors.primary} /> : <ChevronRight size={18} color={colors.textMuted} />}
+            {me.verifyApplication?.status === "PENDING" ? <Clock size={18} color={colors.primaryText} /> : <ChevronRight size={18} color={colors.textMuted} />}
           </Tap>
         ) : (
           <Tap style={styles.row} onPress={() => (me.storeLive && me.store ? navigation.navigate("Store", { slug: me.store.slug }) : navigation.navigate("StoreApply"))} scaleTo={0.98}>
             <View style={[styles.rowIcon, { backgroundColor: colors.primaryTint }]}>
-              <Store size={20} color={colors.primary} />
+              <Store size={20} color={colors.primaryText} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.rowTitle}>{me.storeLive ? "Your store page" : storeApproved ? "Store approved" : me.store?.status === "PENDING" ? "Store being checked" : me.store?.status === "REJECTED" ? "Store not approved" : "Finish your store application"}</Text>
@@ -265,7 +265,7 @@ export default function SellerAccountScreen() {
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm }}>
             <Text style={styles.rulesTitle}>How selling on Alibe works</Text>
             <Tap onPress={() => navigation.navigate("Help", { topic: "selling" })} scaleTo={0.96}>
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary }}>More help</Text>
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText }}>More help</Text>
             </Tap>
           </View>
           {[
@@ -501,7 +501,7 @@ const useStyles = makeStyles((colors) => ({
   rulesTitle: { fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: 2 },
   rule: { flexDirection: "row", gap: spacing.sm + 2, alignItems: "flex-start" },
   ruleNum: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center", marginTop: 1 },
-  ruleNumText: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.primary },
+  ruleNumText: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.primaryText },
   ruleText: { flex: 1, fontSize: fontSize.sm, color: colors.text, lineHeight: 20 },
   footer: { flexDirection: "row", gap: spacing.sm, paddingHorizontal: spacing.xs },
   footerText: { flex: 1, fontSize: fontSize.caption, color: colors.textMuted, lineHeight: 17 },

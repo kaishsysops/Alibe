@@ -151,7 +151,7 @@ export default function BoostScreen() {
                     7 days · {me!.freeBoosts.left} of {me!.freeBoosts.allowance} left this month
                   </Text>
                 </View>
-                <Text style={[styles.optionPrice, { color: colors.gold }]}>Free</Text>
+                <Text style={[styles.optionPrice, { color: colors.goldText }]}>Free</Text>
                 <Radio on={useFree} color={colors.gold} />
               </Tap>
             )}
@@ -179,12 +179,12 @@ export default function BoostScreen() {
                     {!!discount && <Text style={styles.wasPrice}>MVR {basePrice(p.days).toLocaleString("en-US")}</Text>}
                     <Text style={styles.optionPrice}>MVR {price(p.days).toLocaleString("en-US")}</Text>
                   </View>
-                  <Radio on={on} color={colors.primary} />
+                  <Radio on={on} color={colors.primaryText} />
                 </Tap>
               );
             })}
             <Tap style={[styles.button, { backgroundColor: useFree ? colors.gold : colors.primary }]} onPress={() => buy()} disabled={buying} scaleTo={0.97}>
-              {buying ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{useFree ? "Boost now, free" : `Continue · MVR ${price(days).toLocaleString("en-US")}`}</Text>}
+              {buying ? <ActivityIndicator color={useFree ? colors.onGold : "#fff"} /> : <Text style={[styles.buttonText, useFree && { color: colors.onGold }]}>{useFree ? "Boost now, free" : `Continue · MVR ${price(days).toLocaleString("en-US")}`}</Text>}
             </Tap>
             <Text style={styles.small}>{useFree ? "Starts straight away." : "Pay by bank transfer on the next step. Your boost starts once we've confirmed it."}</Text>
             {!me!.premium && (

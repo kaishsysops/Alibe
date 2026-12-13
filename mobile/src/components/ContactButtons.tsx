@@ -37,7 +37,7 @@ export function ContactCard({ contact, listingTitle, greeting: customGreeting }:
       {contact.phone && (
         <Tap style={styles.phoneRow} onPress={() => open(telUrl(contact.phone!), "your phone app")} scaleTo={0.98}>
           <View style={[styles.phoneIcon, { backgroundColor: colors.primaryTint }]}>
-            <Phone size={16} color={colors.primary} />
+            <Phone size={16} color={colors.primaryText} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.phoneLabel}>Phone</Text>
@@ -77,7 +77,7 @@ export function ContactIconButtons({ contact, listingTitle, size = 44 }: { conta
     <View style={styles.iconRow}>
       {contact.phone && (
         <Tap style={[styles.iconButton, circle, { backgroundColor: colors.primaryTint }]} onPress={() => open(telUrl(contact.phone!), "your phone app")} accessibilityLabel="Call seller" scaleTo={0.9}>
-          <Phone size={size * 0.42} color={colors.primary} />
+          <Phone size={size * 0.42} color={colors.primaryText} />
         </Tap>
       )}
       {contact.whatsapp && (
@@ -101,7 +101,7 @@ const useStyles = makeStyles((colors) => ({
   phoneIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   phoneLabel: { fontSize: fontSize.caption, color: colors.textMuted },
   phoneNumber: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text, letterSpacing: 0.3 },
-  callText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary, paddingHorizontal: spacing.sm },
+  callText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText, paddingHorizontal: spacing.sm },
   appRow: { flexDirection: "row", gap: spacing.sm },
   appButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.xs + 2, paddingVertical: spacing.sm + 4, borderRadius: radius.pill },
   appButtonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.base },

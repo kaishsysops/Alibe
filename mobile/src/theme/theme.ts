@@ -24,6 +24,29 @@ function mix(hex: string, target: string, amount: number) {
   return `#${out.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
+function luminance(hex: string) {
+  const [r, g, b] = hexToRgb(hex).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function contrast(a: string, b: string) {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
+// The closest shade of `hex` that reaches `target` contrast on `bg`: darkened
+// on light pages, lightened on dark ones. Used for accent-coloured text, so
+// every app colour (Sunset orange included) stays readable at small sizes.
+export function readableOn(hex: string, bg: string, target = 4.5) {
+  const toward = luminance(bg) > 0.5 ? "#000000" : "#FFFFFF";
+  let out = hex;
+  for (let amount = 0.04; contrast(out, bg) < target && amount <= 1; amount += 0.04) out = mix(hex, toward, amount);
+  return out;
+}
+
 export type Scheme = "light" | "dark";
 
 export function buildColors(accent: string, scheme: Scheme = "light") {
@@ -33,6 +56,9 @@ export function buildColors(accent: string, scheme: Scheme = "light") {
   return {
     scheme,
     primary: accent,
+    // The accent as text or a small icon: links, "See all", "Edit", tinted
+    // labels. Raw Sunset orange is only 2.9:1 on the page; this reaches 4.5:1.
+    primaryText: readableOn(accent, background),
     primaryDark: mix(accent, "#000000", 0.18),
     primaryLight: dark ? mix(accent, background, 0.55) : mix(accent, "#FFFFFF", 0.7),
     // Soft accent wash for selected rows/chips; mixed into the surface colour
@@ -40,6 +66,12 @@ export function buildColors(accent: string, scheme: Scheme = "light") {
     primaryTint: dark ? mix(accent, card, 0.82) : mix(accent, "#FFFFFF", 0.92),
     accent: "#FF3D55",
     gold: "#F2A93B",
+    // Ink drawn on a gold fill (Premium buttons and badges): white on gold
+    // fails contrast, a deep brown passes.
+    onGold: "#3A2500",
+    // Gold used as text or a small icon on the page: darker in light mode
+    // so it stays readable on white.
+    goldText: dark ? "#F2A93B" : "#9A6200",
     background,
     card,
     // Raised surfaces that float over photos (back/heart buttons).
@@ -51,10 +83,12 @@ export function buildColors(accent: string, scheme: Scheme = "light") {
     // Light mode needs a firmer line: #E7E5E0 vanished on the off-white page.
     border: dark ? "#2E2E33" : "#DAD7CF",
     skeleton: dark ? "#26262A" : "#ECEBE7",
-    danger: "#E5484D",
+    danger: dark ? "#E5484D" : "#D63A3F",
     // Deeper green in light mode so small green text stays readable on white.
-    success: dark ? "#22A45D" : "#178A4A",
+    success: dark ? "#22A45D" : "#157F44",
     verified: "#1D9BF0",
+    // Verified blue as text (the badge itself is an icon and can stay bright).
+    verifiedText: dark ? "#1D9BF0" : "#0B78C2",
     price: mix(accent, "#000000", 0.08),
   };
 }
@@ -67,6 +101,11 @@ export const conditionColors: Record<string, string> = {
   GOOD: "#E39A1F",
   FAIR: "#E5484D",
 };
+
+// A condition colour as text on the page ("Good" on the item page).
+export function conditionInk(condition: string, colors: { background: string }) {
+  return readableOn(conditionColors[condition] ?? "#5E5E5B", colors.background);
+}
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
 export const radius = { sm: 10, md: 16, lg: 24, pill: 999 };

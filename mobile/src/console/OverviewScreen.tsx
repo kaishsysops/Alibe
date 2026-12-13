@@ -66,7 +66,7 @@ export default function OverviewScreen() {
                   {n > 0 ? (
                     <>
                       <Text style={styles.cardAction}>Review now</Text>
-                      <ArrowRight size={15} color={colors.primary} />
+                      <ArrowRight size={15} color={colors.primaryText} />
                     </>
                   ) : (
                     <>
@@ -153,7 +153,7 @@ const useStyles = makeStyles((colors) => ({
   number: { fontSize: 34, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -1 },
   cardTitle: { fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textMuted },
   cardFoot: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: spacing.sm },
-  cardAction: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  cardAction: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   notice: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm + 2, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.primaryTint, borderWidth: 1, borderColor: `${colors.primary}33` },
   noticeText: { flex: 1, fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.text, lineHeight: 21 },
   section: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.md },

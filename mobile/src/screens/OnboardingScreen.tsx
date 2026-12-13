@@ -136,15 +136,15 @@ function SlideView({ slide, index, width, scrollX }: { slide: Slide; index: numb
     <View style={[styles.slide, { width }]}>
       <Animated.View style={[styles.art, { opacity }]}>
         <Animated.View style={[styles.artSmall, { left: 0, top: 26, transform: [drift(width * 0.5), { rotate: "-10deg" }] }]}>
-          <Left size={26} color={colors.primary} strokeWidth={2.2} />
+          <Left size={26} color={colors.primaryText} strokeWidth={2.2} />
         </Animated.View>
         <Animated.View style={[styles.artSmall, { right: 0, bottom: 22, transform: [drift(width * 0.32), { rotate: "9deg" }] }]}>
-          <Right size={26} color={colors.primary} strokeWidth={2.2} />
+          <Right size={26} color={colors.primaryText} strokeWidth={2.2} />
         </Animated.View>
         <Animated.View style={{ transform: [{ scale }] }}>
           <Float distance={7}>
             <View style={styles.artMain}>
-              <Icon size={58} color={colors.primary} strokeWidth={2} />
+              <Icon size={58} color={colors.primaryText} strokeWidth={2} />
             </View>
           </Float>
         </Animated.View>
@@ -264,7 +264,7 @@ function MethodSwitch({ method, onChange }: { method: Method; onChange: (m: Meth
         return (
           <Tap key={key} style={styles.switchOption} scaleTo={0.96} onPress={() => onChange(key)} accessibilityRole="tab" accessibilityState={{ selected: active }}>
             <Icon size={17} color={active ? colors.primary : colors.textMuted} strokeWidth={2.4} />
-            <Text style={[styles.switchText, active && { color: colors.primary }]}>{label}</Text>
+            <Text style={[styles.switchText, active && { color: colors.primaryText }]}>{label}</Text>
           </Tap>
         );
       })}
@@ -661,7 +661,7 @@ export default function OnboardingScreen() {
       <View style={[styles.brand, { paddingTop: insets.top + spacing.md }]}>
         <Pop from={0.5}>
           <View style={styles.logo}>
-            <AlibeMark size={28} color={colors.primary} />
+            <AlibeMark size={28} color={colors.primaryText} />
           </View>
         </Pop>
         <FadeIn delay={120} distance={6}>
@@ -682,8 +682,8 @@ export default function OnboardingScreen() {
         <View style={[styles.welcomeBottom, { paddingBottom: insets.bottom + spacing.lg }]}>
           <FadeIn delay={420}>
             <Tap style={styles.startButton} onPress={() => setStep("enter")} scaleTo={0.96}>
-              <Text style={[styles.startText, { color: colors.primary }]}>Get started</Text>
-              <ArrowRight size={20} color={colors.primary} strokeWidth={2.6} />
+              <Text style={[styles.startText, { color: colors.primaryText }]}>Get started</Text>
+              <ArrowRight size={20} color={colors.primaryText} strokeWidth={2.6} />
             </Tap>
           </FadeIn>
           <FadeIn delay={520}>
@@ -734,7 +734,7 @@ export default function OnboardingScreen() {
               </Tap>
               {bothMethods && (
                 <Tap style={[styles.button, styles.secondaryButton]} onPress={useExistingAccount} scaleTo={0.97}>
-                  <Text style={[styles.buttonText, { color: colors.primary }]}>I've used Alibe with my {newContact.method === "phone" ? "email" : "phone"}</Text>
+                  <Text style={[styles.buttonText, { color: colors.primaryText }]}>I've used Alibe with my {newContact.method === "phone" ? "email" : "phone"}</Text>
                 </Tap>
               )}
             </FadeIn>
@@ -808,7 +808,7 @@ export default function OnboardingScreen() {
                 <Text style={styles.orText}>or</Text>
                 <View style={styles.orLine} />
               </View>
-              {signingInWithGoogle ? <ActivityIndicator color={colors.primary} style={{ height: 44 }} /> : <GoogleButton clientId={googleClientId} onCredential={(c) => googleSignIn(c)} />}
+              {signingInWithGoogle ? <ActivityIndicator color={colors.primaryText} style={{ height: 44 }} /> : <GoogleButton clientId={googleClientId} onCredential={(c) => googleSignIn(c)} />}
             </View>
           )}
 
@@ -826,7 +826,7 @@ export default function OnboardingScreen() {
                 {verifying ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Sign in</Text>}
               </Tap>
               <Tap style={styles.resend} onPress={() => requestCode()} disabled={retryIn > 0 || requesting} hitSlop={8}>
-                <Text style={[styles.resendText, retryIn <= 0 && { color: colors.primary }]}>{retryIn > 0 ? `Didn't get it? Send a new code in ${retryIn}s` : "Send a new code"}</Text>
+                <Text style={[styles.resendText, retryIn <= 0 && { color: colors.primaryText }]}>{retryIn > 0 ? `Didn't get it? Send a new code in ${retryIn}s` : "Send a new code"}</Text>
               </Tap>
               {!isPhone && <Text style={styles.spamHint}>Can't find it? Check your spam folder.</Text>}
             </FadeIn>
@@ -999,7 +999,7 @@ export default function OnboardingScreen() {
               <View style={styles.notifyHero}>
                 <Float distance={5}>
                   <View style={styles.bellCircle}>
-                    <Bell size={34} color={colors.primary} strokeWidth={2.2} />
+                    <Bell size={34} color={colors.primaryText} strokeWidth={2.2} />
                   </View>
                 </Float>
               </View>
@@ -1013,7 +1013,7 @@ export default function OnboardingScreen() {
                 <FadeIn key={text} delay={120 + i * 80}>
                   <View style={styles.notifyRow}>
                     <View style={styles.notifyIcon}>
-                      <Icon size={18} color={colors.primary} />
+                      <Icon size={18} color={colors.primaryText} />
                     </View>
                     <Text style={styles.notifyText}>{text}</Text>
                   </View>
@@ -1055,7 +1055,7 @@ export default function OnboardingScreen() {
                   )}
                   <View style={[styles.summaryRow, styles.summaryDivider]}>
                     <View style={styles.summaryIcon}>
-                      <Sparkles size={18} color={colors.primary} />
+                      <Sparkles size={18} color={colors.primaryText} />
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={styles.summaryTitle}>{interests.length ? "Your Home leads with" : "A bit of everything"}</Text>
@@ -1067,7 +1067,7 @@ export default function OnboardingScreen() {
                   {sellerKind === "STORE" && (
                     <View style={[styles.summaryRow, styles.summaryDivider]}>
                       <View style={styles.summaryIcon}>
-                        <Store size={18} color={colors.primary} />
+                        <Store size={18} color={colors.primaryText} />
                       </View>
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={styles.summaryTitle}>Selling as a store</Text>
@@ -1078,7 +1078,7 @@ export default function OnboardingScreen() {
                   {notificationsOn && (
                     <View style={[styles.summaryRow, styles.summaryDivider]}>
                       <View style={styles.summaryIcon}>
-                        <Bell size={18} color={colors.primary} />
+                        <Bell size={18} color={colors.primaryText} />
                       </View>
                       <Text style={[styles.summaryTitle, { flex: 1 }]}>Notifications on</Text>
                     </View>
@@ -1096,8 +1096,8 @@ export default function OnboardingScreen() {
 
           {step === "done" && (
             <View style={styles.done} accessibilityLiveRegion="polite">
-              <SuccessBurst color={colors.primary} size={84}>
-                <Check size={42} color={colors.primary} strokeWidth={3} />
+              <SuccessBurst color={colors.primaryText} size={84}>
+                <Check size={42} color={colors.primaryText} strokeWidth={3} />
               </SuccessBurst>
               <FadeIn delay={220}>
                 <Text style={styles.doneTitle}>{greeting}</Text>
@@ -1123,7 +1123,7 @@ const useStyles = makeStyles((colors) => ({
   sellerWarning: { flexDirection: "row", alignItems: "center", gap: spacing.sm, padding: spacing.sm + 2, borderRadius: radius.md, backgroundColor: `${colors.gold}16`, marginTop: spacing.md },
   sellerWarningText: { flex: 1, fontSize: fontSize.caption, fontWeight: fontWeight.semibold, color: colors.text, lineHeight: 17 },
   legal: { fontSize: fontSize.caption, color: colors.textMuted, textAlign: "center", marginTop: spacing.sm + 2, lineHeight: 18 },
-  legalLink: { color: colors.primary, fontWeight: fontWeight.semibold },
+  legalLink: { color: colors.primaryText, fontWeight: fontWeight.semibold },
   container: { flex: 1, overflow: "hidden" },
   brand: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm + 2, paddingBottom: spacing.sm },
   logo: { width: 44, height: 44, borderRadius: 14, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
@@ -1174,7 +1174,7 @@ const useStyles = makeStyles((colors) => ({
   fieldDivider: { width: 1, height: 24, backgroundColor: colors.border, marginHorizontal: spacing.sm + 4 },
   input: { flex: 1, height: "100%", fontSize: fontSize.lg, color: colors.text, outlineStyle: "none" as any },
   testCode: { alignSelf: "center", marginTop: spacing.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  testCodeText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  testCodeText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginTop: spacing.lg },
   buttonDisabled: { opacity: 0.45 },
   buttonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.lg },
@@ -1188,7 +1188,7 @@ const useStyles = makeStyles((colors) => ({
   orText: { fontSize: fontSize.sm, color: colors.textMuted },
   secondaryButton: { backgroundColor: colors.primaryTint, marginTop: spacing.sm },
   linkNotice: { backgroundColor: colors.primaryTint, borderRadius: radius.md, padding: spacing.sm + 4, marginBottom: spacing.sm },
-  linkNoticeText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.primary },
+  linkNoticeText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.primaryText },
   progressWrap: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.xs, marginBottom: spacing.sm },
   progressBars: { flex: 1, flexDirection: "row", gap: 5 },
   progressTrack: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.border, overflow: "hidden" },
@@ -1196,7 +1196,7 @@ const useStyles = makeStyles((colors) => ({
   progressText: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.textMuted },
   skip: { height: 44, alignItems: "center", justifyContent: "center", marginTop: spacing.xs },
   skipText: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.textMuted },
-  linkText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  linkText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   photoStage: { alignItems: "center", gap: spacing.sm + 2, paddingVertical: spacing.sm },
   bigAvatar: { width: 116, height: 116, borderRadius: 58, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   bigAvatarText: { color: "#fff", fontSize: 48, fontWeight: fontWeight.extrabold },

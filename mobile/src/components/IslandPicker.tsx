@@ -156,10 +156,10 @@ export default function IslandPicker(props: Props) {
               >
                 <MapPin size={16} color={on ? colors.primary : colors.textMuted} />
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.resultTitle, on && { color: colors.primary }]}>{island?.name ?? atoll.name}</Text>
+                  <Text style={[styles.resultTitle, on && { color: colors.primaryText }]}>{island?.name ?? atoll.name}</Text>
                   {island && <Text style={styles.resultMeta}>{atoll.name}</Text>}
                 </View>
-                {on && <Check size={16} color={colors.primary} strokeWidth={3} />}
+                {on && <Check size={16} color={colors.primaryText} strokeWidth={3} />}
               </Tap>
             );
           })}
@@ -190,16 +190,16 @@ export default function IslandPicker(props: Props) {
                 <ScrollView showsHorizontalScrollIndicator={false} style={{ maxHeight: mapHeight }} showsVerticalScrollIndicator={false} nestedScrollEnabled>
                   <Tap style={[styles.atollRow, !props.value && styles.atollRowOn]} onPress={() => pickAtoll(undefined)} scaleTo={0.97}>
                     <Globe2 size={15} color={!props.value ? colors.primary : colors.textMuted} />
-                    <Text style={[styles.atollRowText, !props.value && { color: colors.primary }]}>Anywhere</Text>
+                    <Text style={[styles.atollRowText, !props.value && { color: colors.primaryText }]}>Anywhere</Text>
                   </Tap>
                   {atolls.map((a) => {
                     const on = a.id === props.value;
                     return (
                       <Tap key={a.id} style={[styles.atollRow, on && styles.atollRowOn]} onPress={() => onMapSelect(a.code)} scaleTo={0.97}>
-                        <Text style={[styles.atollRowText, on && { color: colors.primary }]} numberOfLines={2}>
+                        <Text style={[styles.atollRowText, on && { color: colors.primaryText }]} numberOfLines={2}>
                           {a.name}
                         </Text>
-                        {on && <Check size={14} color={colors.primary} strokeWidth={3} />}
+                        {on && <Check size={14} color={colors.primaryText} strokeWidth={3} />}
                       </Tap>
                     );
                   })}
@@ -297,10 +297,10 @@ export function AtollFilter({ atolls: unsorted, value, onChange }: { atolls: Ato
           return (
             <Tap key={row.id ?? "any"} style={[styles.filterRow, on && styles.atollRowOn]} onPress={() => onChange(row.id)} scaleTo={0.98} accessibilityRole="radio" accessibilityState={{ selected: on }}>
               {row.id ? null : <Globe2 size={14} color={on ? colors.primary : colors.textMuted} />}
-              <Text style={[styles.atollRowText, on && { color: colors.primary }]} numberOfLines={1}>
+              <Text style={[styles.atollRowText, on && { color: colors.primaryText }]} numberOfLines={1}>
                 {row.label}
               </Text>
-              {on && <Check size={14} color={colors.primary} strokeWidth={3} />}
+              {on && <Check size={14} color={colors.primaryText} strokeWidth={3} />}
             </Tap>
           );
         })}
@@ -313,7 +313,7 @@ export function AtollFilter({ atolls: unsorted, value, onChange }: { atolls: Ato
         <View style={{ paddingHorizontal: spacing.lg, flexDirection: "row", gap: spacing.sm }}>
           {!!value && (
             <Tap style={[styles.done, styles.anywhere]} onPress={() => onChange(undefined)} scaleTo={0.97}>
-              <Text style={[styles.doneText, { color: colors.primary }]}>Anywhere</Text>
+              <Text style={[styles.doneText, { color: colors.primaryText }]}>Anywhere</Text>
             </Tap>
           )}
           <Tap style={[styles.done, { flex: 1 }]} onPress={() => setBig(false)} scaleTo={0.97}>
@@ -413,5 +413,5 @@ const useStyles = makeStyles((colors) => ({
   field: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, padding: spacing.sm, paddingRight: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background },
   fieldTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
   fieldMeta: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
-  fieldAction: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  fieldAction: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
 }));

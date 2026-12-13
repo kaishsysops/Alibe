@@ -374,7 +374,7 @@ export default function ChatThreadView({
     return (
       <View style={[styles.offerCard, mine ? styles.offerMine : styles.offerTheirs]}>
         <View style={styles.offerHead}>
-          <Tag size={14} color={colors.primary} />
+          <Tag size={14} color={colors.primaryText} />
           <Text style={styles.offerLabel}>{offer.fromId === conversation.sellerId ? "Counter-offer" : "Offer"}</Text>
         </View>
         <Text style={styles.offerAmount}>MVR {offer.amount.toLocaleString("en-US")}</Text>
@@ -443,7 +443,7 @@ export default function ChatThreadView({
               <ChevronRight size={18} color="#fff" />
             </Nudge>
           ) : (
-            <ChevronRight size={18} color={colors.primary} />
+            <ChevronRight size={18} color={colors.primaryText} />
           )}
         </Tap>
         </FadeIn>
@@ -459,13 +459,13 @@ export default function ChatThreadView({
           )}
           {canOffer && (
             <Tap style={styles.stripButton} onPress={() => setOfferSheet(true)} scaleTo={0.94}>
-              <Tag size={14} color={colors.primary} />
+              <Tag size={14} color={colors.primaryText} />
               <Text style={styles.stripText}>{pendingOffer ? "New offer" : isBuyer ? "Make an offer" : "Send a price"}</Text>
             </Tap>
           )}
           {canRate && (
             <Tap style={styles.stripButton} onPress={() => setReviewSheet(true)} scaleTo={0.94}>
-              <Star size={14} color={colors.primary} />
+              <Star size={14} color={colors.primaryText} />
               <Text style={styles.stripText}>Rate seller</Text>
             </Tap>
           )}
@@ -584,7 +584,7 @@ export default function ChatThreadView({
               </View>
               {seen && (
                 <View style={styles.seenRow}>
-                  <CheckCheck size={13} color={colors.primary} />
+                  <CheckCheck size={13} color={colors.primaryText} />
                   <Text style={styles.seenText}>Seen</Text>
                 </View>
               )}
@@ -601,7 +601,7 @@ export default function ChatThreadView({
       ) : (
         <View style={styles.inputRow}>
           <Tap style={styles.attachButton} onPress={attach} scaleTo={0.85} accessibilityLabel="Send a photo or video">
-            <ImagePlus size={20} color={colors.primary} />
+            <ImagePlus size={20} color={colors.primaryText} />
           </Tap>
           <TextInput
             style={styles.input}
@@ -662,15 +662,15 @@ const useStyles = makeStyles((colors) => ({
   },
   listingThumb: { width: 44, height: 44, borderRadius: radius.sm, backgroundColor: colors.skeleton },
   listingTitle: { fontSize: fontSize.base, color: colors.text, fontWeight: fontWeight.semibold },
-  listingPrice: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary, marginTop: 1 },
+  listingPrice: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText, marginTop: 1 },
   trustRow: { paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   orderBar: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, marginHorizontal: spacing.md, marginTop: spacing.sm, paddingHorizontal: spacing.md, minHeight: 48, borderRadius: radius.md, backgroundColor: colors.primaryTint },
   orderBarAction: { backgroundColor: colors.primary },
-  orderBarText: { flex: 1, fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.primary },
+  orderBarText: { flex: 1, fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.primaryText },
   actionStrip: { flexDirection: "row", gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: colors.background },
   stripPrimary: { backgroundColor: colors.primary },
   stripButton: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.sm + 4, height: 34, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  stripText: { color: colors.primary, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
+  stripText: { color: colors.primaryText, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
   listContent: { paddingHorizontal: spacing.md, paddingVertical: spacing.md, gap: 6 },
   dayLabel: { alignSelf: "center", fontSize: fontSize.caption, color: colors.textMuted, fontWeight: fontWeight.semibold, marginVertical: spacing.sm },
   newDivider: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginVertical: spacing.sm },
@@ -699,7 +699,7 @@ const useStyles = makeStyles((colors) => ({
   offerMine: { backgroundColor: colors.primaryTint, borderColor: colors.primaryLight },
   offerTheirs: { backgroundColor: colors.card, borderColor: colors.border },
   offerHead: { flexDirection: "row", alignItems: "center", gap: 6 },
-  offerLabel: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.primary },
+  offerLabel: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.primaryText },
   offerAmount: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: 2 },
   offerStatus: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
   offerActions: { flexDirection: "row", gap: spacing.xs + 2, marginTop: spacing.sm + 2 },
@@ -712,7 +712,7 @@ const useStyles = makeStyles((colors) => ({
   emptyText: { fontSize: fontSize.base, color: colors.textMuted, marginTop: 4 },
   quickRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: spacing.sm, marginTop: spacing.md },
   quickChip: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  quickText: { color: colors.primary, fontWeight: fontWeight.semibold, fontSize: fontSize.sm },
+  quickText: { color: colors.primaryText, fontWeight: fontWeight.semibold, fontSize: fontSize.sm },
   blockedBar: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.card },
   blockedText: { color: colors.textMuted, fontSize: fontSize.sm, fontWeight: fontWeight.medium },
   inputRow: {

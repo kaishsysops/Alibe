@@ -42,7 +42,7 @@ export function AppAlertProvider({ children }: { children: React.ReactNode }) {
     success: { Icon: CheckCircle2, color: colors.success },
     error: { Icon: XCircle, color: colors.danger },
     warning: { Icon: AlertTriangle, color: colors.gold },
-    info: { Icon: Info, color: colors.primary },
+    info: { Icon: Info, color: colors.primaryText },
   };
   const { Icon, color } = kindMeta[opts?.kind ?? "info"];
   const buttons = opts?.buttons?.length ? opts.buttons : [{ text: "OK", style: "default" as const }];

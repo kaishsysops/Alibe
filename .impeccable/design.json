@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T12:26:09.074717+00:00",
+  "title": "Design System: Alibe",
+  "extensions": {
+    "colorMeta": {
+      "sunset": {
+        "role": "primary",
+        "displayName": "Sunset",
+        "canonical": "#FF6A00",
+        "tonalRamp": [
+          "#3D1A00",
+          "#6B2E00",
+          "#9A4200",
+          "#B84C00",
+          "#E05E00",
+          "#FF8A3D",
+          "#FFB585",
+          "#FFE8D9"
+        ]
+      },
+      "sunset-ink": {
+        "role": "primary",
+        "displayName": "Sunset Ink",
+        "canonical": "#B84C00"
+      },
+      "premium-gold": {
+        "role": "secondary",
+        "displayName": "Premium Gold",
+        "canonical": "#F2A93B",
+        "tonalRamp": [
+          "#3A2500",
+          "#5C3B00",
+          "#7D5000",
+          "#9A6200",
+          "#C98614",
+          "#F2A93B",
+          "#F7CB85",
+          "#FDF1DD"
+        ]
+      },
+      "sand-page": {
+        "role": "neutral",
+        "displayName": "Sand Page",
+        "canonical": "#F7F7F5"
+      },
+      "night-page": {
+        "role": "neutral",
+        "displayName": "Night Page",
+        "canonical": "#121214"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1A1A1A"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#DAD7CF"
+      },
+      "pay-green": {
+        "role": "tertiary",
+        "displayName": "Pay Green",
+        "canonical": "#0E2D1F"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Onboarding hero and the Alibe Pay headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page headers and the wordmark."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "In-screen section titles."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Rail titles, card titles, prices on cards."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions, list rows, card titles."
+      },
+      "thaana": {
+        "displayName": "Thaana",
+        "purpose": "Dhivehi text, right to left."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 4px 12px rgba(0,0,0,0.06)",
+        "purpose": "Cards, search bar, floating buttons over photos."
+      },
+      {
+        "name": "tab-bar",
+        "value": "0 10px 30px rgba(20,20,30,0.16)",
+        "purpose": "The floating tab bar only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "press-spring",
+        "value": "spring to scale 0.96, opacity 0.85 in 90ms",
+        "purpose": "Every tap on iOS and web; Android dims only."
+      },
+      {
+        "name": "tab-settle",
+        "value": "slight rise and fade on tab focus",
+        "purpose": "Switching tabs."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "form",
+        "value": "560px"
+      },
+      {
+        "name": "list",
+        "value": "720px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action on a screen.",
+      "html": "<button class=\"ds-btn-primary\">Chat</button>",
+      "css": ".ds-btn-primary{height:56px;padding:0 28px;border:none;border-radius:999px;background:#FF6A00;color:#fff;font:600 15px system-ui;cursor:pointer;transition:transform .12s,opacity .12s}.ds-btn-primary:hover{background:#E05E00}.ds-btn-primary:focus-visible{outline:2px solid #B84C00;outline-offset:3px}.ds-btn-primary:active{transform:scale(.96);opacity:.85}"
+    },
+    {
+      "name": "Tonal Button",
+      "kind": "button",
+      "refersTo": "button-tonal",
+      "description": "Second action beside a primary (Offer, Edit).",
+      "html": "<button class=\"ds-btn-tonal\">Offer</button>",
+      "css": ".ds-btn-tonal{height:56px;padding:0 24px;border:none;border-radius:999px;background:#FFF0E5;color:#B84C00;font:600 15px system-ui;cursor:pointer}.ds-btn-tonal:hover{background:#FFE3CF}.ds-btn-tonal:focus-visible{outline:2px solid #B84C00;outline-offset:3px}.ds-btn-tonal:active{transform:scale(.96)}"
+    },
+    {
+      "name": "Premium Button",
+      "kind": "button",
+      "refersTo": "button-premium",
+      "description": "Premium upgrade only.",
+      "html": "<button class=\"ds-btn-gold\">Go Premium</button>",
+      "css": ".ds-btn-gold{height:40px;padding:0 16px;border:none;border-radius:999px;background:#F2A93B;color:#3A2500;font:800 13px system-ui;cursor:pointer}.ds-btn-gold:hover{background:#E89C2A}.ds-btn-gold:focus-visible{outline:2px solid #9A6200;outline-offset:3px}.ds-btn-gold:active{transform:scale(.96)}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field with its label above.",
+      "html": "<label class=\"ds-field\"><span>Name</span><input placeholder=\"Your name\"></label>",
+      "css": ".ds-field{display:grid;gap:6px;font:600 13px system-ui;color:#1A1A1A}.ds-field input{height:52px;padding:0 16px;border:1px solid #DAD7CF;border-radius:16px;background:#F7F7F5;font:400 15px system-ui;color:#1A1A1A}.ds-field input:focus-visible{outline:none;border-color:#B84C00}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filters; selected chips turn ink.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-on\">All</button><button class=\"ds-chip\">Unread</button></div>",
+      "css": ".ds-chips{display:flex;gap:8px}.ds-chip{height:36px;padding:0 16px;border:1px solid #DAD7CF;border-radius:999px;background:#fff;color:#1A1A1A;font:600 13px system-ui;cursor:pointer}.ds-chip:hover{border-color:#5E5E5B}.ds-chip:focus-visible{outline:2px solid #B84C00;outline-offset:2px}.ds-chip.ds-on{background:#1A1A1A;color:#fff;border-color:#1A1A1A}"
+    },
+    {
+      "name": "First-time Tip",
+      "kind": "card",
+      "refersTo": "tip",
+      "description": "Quiet, dismissible explainer; one per screen.",
+      "html": "<div class=\"ds-tip\"><strong>New to Alibe?</strong><p>Find something you like, message the seller, and pay when it's in your hands.</p><div><button>Got it</button><button class=\"ds-muted\">Learn more</button></div></div>",
+      "css": ".ds-tip{padding:12px 16px;border:1px solid #DAD7CF;border-radius:16px;background:#fff;font:400 13px/1.4 system-ui;color:#5E5E5B;max-width:360px}.ds-tip strong{color:#1A1A1A;font-weight:800}.ds-tip p{margin:4px 0 8px}.ds-tip button{border:none;background:none;padding:0 16px 0 0;font:800 13px system-ui;color:#B84C00;cursor:pointer}.ds-tip button.ds-muted{color:#5E5E5B}.ds-tip button:focus-visible{outline:2px solid #B84C00}"
+    },
+    {
+      "name": "Floating Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Signature floating pill navigation with a centre Sell button.",
+      "html": "<nav class=\"ds-tabs\"><span class=\"ds-on\">Home</span><span>Search</span><b>+</b><span>Chats</span><span>Profile</span></nav>",
+      "css": ".ds-tabs{display:flex;align-items:center;justify-content:space-around;height:64px;width:350px;border-radius:999px;background:#fff;box-shadow:0 10px 30px rgba(20,20,30,.16);font:600 12px system-ui;color:#5E5E5B}.ds-tabs .ds-on{background:#FFE8D9;color:#B84C00;border-radius:999px;padding:14px 10px}.ds-tabs b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#FF6A00;color:#fff;font-size:24px}"
+    },
+    {
+      "name": "Alibe Pay Card",
+      "kind": "custom",
+      "description": "Deep green sub-brand card explaining held payments.",
+      "html": "<div class=\"ds-pay\"><div class=\"ds-pay-brand\">Alibe <span>Pay</span></div><h3>Get the item, or your money back.</h3><p>You pay → Alibe holds → You get it → Seller paid</p></div>",
+      "css": ".ds-pay{padding:20px;border-radius:24px;background:linear-gradient(160deg,#0E2D1F,#0A1A13);color:#fff;font:400 13px system-ui;max-width:360px}.ds-pay-brand{font-weight:800}.ds-pay-brand span{color:#46E0A0}.ds-pay h3{font:800 22px/1.2 system-ui;margin:10px 0 8px}.ds-pay p{color:#46E0A0;margin:0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Harbour Market",
+    "overview": "Alibe is the market by the jetty: bright daylight, goods laid out cleanly, and the people selling them easy to see. The page is warm sand, and the cards are white tables. One sunset accent marks what you can act on. Everything else stays quiet so the photos of the things for sale do the talking. Trust is built in the open with plain labels (\"Alibe holds the money\", \"New to Alibe\", \"Pay only when it's in your hands\"), not hidden in fine print.\n\nIt's bright without being loud. Colour comes from the islands (sunset, ocean, lagoon, reef, hibiscus) and is spent on category tiles, the user's chosen accent and a few status marks. It is never spent on urgency. The app rejects four things by name: the dense, banner-heavy classifieds page; the flashing countdowns and red badges of bargain apps; the grey formality of a bank app; and the purple-gradient, glassy look of generic startup templates.\n\nOn phones the app speaks each platform's language: iOS pushes and swipes back like iOS, Android dims on press and honours system Back, and both use the system typeface. The brand comes through the accent, the shapes and the voice.",
+    "keyCharacteristics": [
+      "Warm off-white page, white cards, one accent colour the user picks",
+      "Soft rounded shapes: pill buttons and chips, 24px cards, 16px inputs",
+      "System fonts, heavy weights (800) for titles and prices, regular for body",
+      "Quiet tips, with at most one promo before the first row of items",
+      "Light and dark are equal; Dhivehi (Thaana) mirrors right to left"
+    ],
+    "rules": [
+      {
+        "name": "The Ink Rule",
+        "body": "Accent-coloured text uses `primaryText`, never the raw accent. Raw Sunset is 2.9:1 on the page, which is too faint for 13px links. The raw accent is for fills, large type and the logo.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Accent Rule",
+        "body": "At most one accent plus gold (Premium) and green (Pay) on a screen. Category colours live only on category tiles.",
+        "section": "colors"
+      },
+      {
+        "name": "The Daylight Rule",
+        "body": "Shadows are soft and offset downward, as if lit from above. No coloured glows and no hard offset shadows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use `colors.primaryText` for accent text and small icons, and `colors.primary` for fills, large type and the wordmark.",
+      "**Do** put text on gold in On Gold (#3A2500), and gold text on the page in Gold Ink (#9A6200).",
+      "**Do** keep at most one promo (Alibe Pay, a tip or Premium) above the first row of items on Home.",
+      "**Do** design and check every screen in light, dark and Dhivehi (right to left).",
+      "**Do** use the platform's own patterns: haptics on save, follow, success and error; native switches; system Back on Android; edge-swipe back on iOS.",
+      "**Do** keep labels above inputs and write copy that is plain, short and free of em dashes."
+    ],
+    "donts": [
+      "**Don't** look like a cluttered classifieds site: no stacks of banners, tiny dense text or walls of boxes before the content.",
+      "**Don't** use bargain-app pressure: no countdown timers, flashing deals or red urgency badges.",
+      "**Don't** go cold and grey like a bank app, or use purple gradients and glassy cards like a startup template.",
+      "**Don't** put small text in raw Sunset (#FF6A00) or white text on gold. Both fail contrast.",
+      "**Don't** add small uppercase labels above headings, decorative blobs, or a coloured bar down one side of a card.",
+      "**Don't** change the logo, the mark, the category icons or the floating tab bar."
+    ]
+  }
+}

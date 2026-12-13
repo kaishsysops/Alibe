@@ -60,7 +60,7 @@ export default function PostsScreen() {
     }
   };
 
-  if (!posts) return <ActivityIndicator color={colors.primary} style={{ margin: spacing.xl }} />;
+  if (!posts) return <ActivityIndicator color={colors.primaryText} style={{ margin: spacing.xl }} />;
 
   return (
     <ScrollView contentContainerStyle={[styles.list, page]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => (setRefreshing(true), load())} />}>
@@ -154,7 +154,7 @@ const useStyles = makeStyles((colors) => ({
   holdText: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.text },
   titleRow: { flexDirection: "row", alignItems: "flex-start", gap: spacing.md },
   title: { flex: 1, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
-  price: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.primary },
+  price: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.primaryText },
   meta: { fontSize: fontSize.sm, color: colors.textMuted },
   description: { fontSize: fontSize.base, lineHeight: 21, color: colors.text, marginTop: 4 },
   facts: { gap: 4, marginTop: 4 },

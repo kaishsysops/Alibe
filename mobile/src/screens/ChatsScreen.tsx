@@ -57,7 +57,7 @@ function ConversationRow({ item, selected, onPress }: { item: Conversation; sele
             </Text>
             {other.verified && <VerifiedBadge size={14} />}
           </View>
-          <Text style={[styles.time, unread > 0 && { color: colors.primary, fontWeight: fontWeight.bold }]}>{timeAgo(last?.createdAt ?? item.updatedAt)}</Text>
+          <Text style={[styles.time, unread > 0 && { color: colors.primaryText, fontWeight: fontWeight.bold }]}>{timeAgo(last?.createdAt ?? item.updatedAt)}</Text>
         </View>
         <Text style={styles.listingTitle} numberOfLines={1}>
           {role}: {item.listing.title}
@@ -273,6 +273,6 @@ const useStyles = makeStyles((colors) => ({
   rowTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   otherName: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text, flex: 1 },
   time: { fontSize: fontSize.caption, color: colors.textMuted, marginLeft: spacing.xs },
-  listingTitle: { fontSize: fontSize.caption, color: colors.primary, marginTop: 2, fontWeight: fontWeight.semibold },
+  listingTitle: { fontSize: fontSize.caption, color: colors.primaryText, marginTop: 2, fontWeight: fontWeight.semibold },
   preview: { flex: 1, fontSize: fontSize.sm, color: colors.textMuted },
 }));

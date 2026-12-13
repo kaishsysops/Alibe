@@ -64,7 +64,7 @@ function WebNavBarInner({ active, onSearch }: NavProps) {
       <View style={styles.bar}>
         <Tap onPress={() => go("HomeTab")} scaleTo={0.95} accessibilityLabel="Alibe home">
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <AlibeMark size={30} color={colors.primary} />
+            <AlibeMark size={30} color={colors.primaryText} />
             <Text style={styles.logo}>Alibe</Text>
             <SeasonalMark size={14} />
           </View>
@@ -180,7 +180,7 @@ const useStyles = makeStyles((colors) => ({
   iconBadge: { position: "absolute", top: -2, right: -2 },
   linkActive: { backgroundColor: colors.primaryTint },
   linkText: { fontSize: fontSize.base, color: colors.textMuted, fontWeight: fontWeight.semibold },
-  linkTextActive: { color: colors.primary },
+  linkTextActive: { color: colors.primaryText },
   searchBox: {
     flex: 1,
     maxWidth: 440,

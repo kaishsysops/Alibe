@@ -101,7 +101,7 @@ export default function VerifyScreen() {
           </Tap>
         ) : pending ? (
           <View style={[styles.status, { backgroundColor: colors.primaryTint }]}>
-            <Clock size={20} color={colors.primary} />
+            <Clock size={20} color={colors.primaryText} />
             <View style={{ flex: 1 }}>
               <Text style={styles.statusTitle}>Being checked</Text>
               <Text style={styles.statusText}>Sent {timeAgo(app!.createdAt, true)}. You'll get a notification and an email with the result.</Text>

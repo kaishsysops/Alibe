@@ -26,7 +26,9 @@ export default function Tap({ style, scaleTo = 0.96, nested, disabled, onPressIn
 
   const animate = (toScale: number, toOpacity: number) => {
     // Reduce Motion: keep the opacity dip as feedback, drop the scale spring.
-    if (reduceMotion) toScale = 1;
+    // Android: Material controls don't shrink when pressed, they dim; so
+    // Android gets the dim only and iOS and web keep the spring.
+    if (reduceMotion || Platform.OS === "android") toScale = 1;
     Animated.parallel([
       Animated.spring(scale, { toValue: toScale, useNativeDriver, speed: 40, bounciness: toScale === 1 ? 8 : 0 }),
       Animated.timing(opacity, { toValue: toOpacity, duration: 90, useNativeDriver }),

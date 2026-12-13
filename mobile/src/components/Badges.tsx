@@ -99,7 +99,7 @@ export function SellerBadgePill({ badge, verified }: { badge?: SellerBadge; veri
 function OnePill({ badge }: { badge?: SellerBadge }) {
   const { colors } = useTheme();
   if (!badge) return null;
-  const tint = badge === "PREMIUM" ? colors.gold : badge === "STORE" ? colors.primary : colors.verified;
+  const tint = badge === "PREMIUM" ? colors.goldText : badge === "STORE" ? colors.primary : colors.verified;
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingLeft: 4, paddingRight: 9, height: 24, borderRadius: radius.pill, backgroundColor: `${tint}1F` }}>
       <SingleBadge badge={badge} size={16} />

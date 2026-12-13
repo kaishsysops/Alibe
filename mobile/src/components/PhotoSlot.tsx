@@ -71,12 +71,12 @@ export default function PhotoSlot({
           </>
         ) : busy ? (
           <>
-            <ActivityIndicator color={colors.primary} />
+            <ActivityIndicator color={colors.primaryText} />
             <Text style={styles.hint}>{Math.round(progress * 100)}%</Text>
           </>
         ) : (
           <>
-            <View style={styles.iconWrap}>{camera ? <Camera size={20} color={colors.primary} /> : <Icon size={20} color={colors.primary} />}</View>
+            <View style={styles.iconWrap}>{camera ? <Camera size={20} color={colors.primaryText} /> : <Icon size={20} color={colors.primaryText} />}</View>
             <Text style={styles.add}>{camera && Platform.OS !== "web" ? "Take photo" : "Add photo"}</Text>
           </>
         )}
@@ -93,7 +93,7 @@ const useStyles = makeStyles((colors) => ({
   image: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   done: { position: "absolute", top: 8, right: 8, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.success, alignItems: "center", justifyContent: "center" },
   iconWrap: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center" },
-  add: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  add: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   label: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
   hint: { fontSize: fontSize.caption, color: colors.textMuted, lineHeight: 16 },
 }));

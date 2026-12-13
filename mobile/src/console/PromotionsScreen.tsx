@@ -79,7 +79,7 @@ export default function PromotionsScreen() {
     }
   };
 
-  if (!doc) return <ActivityIndicator color={colors.primary} style={{ margin: spacing.xl }} />;
+  if (!doc) return <ActivityIndicator color={colors.primaryText} style={{ margin: spacing.xl }} />;
 
   // ---- shared bits (render functions, so inputs keep focus) -----------------
   const state = (x: { startsOn: string; endsOn: string }) =>
@@ -135,7 +135,7 @@ export default function PromotionsScreen() {
           </View>
         ))}
         <Tap style={styles.add} onPress={() => change({ [key]: [...items, fresh()] } as Partial<Promotions>)} scaleTo={0.97}>
-          <Plus size={17} color={colors.primary} />
+          <Plus size={17} color={colors.primaryText} />
           <Text style={styles.addText}>{addLabel}</Text>
         </Tap>
       </View>
@@ -338,7 +338,7 @@ const useStyles = makeStyles((colors) => ({
   chipText: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.text },
   chipTextOn: { color: colors.inverseText },
   add: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 46, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.primary, backgroundColor: colors.primaryTint },
-  addText: { fontSize: fontSize.base, fontWeight: fontWeight.extrabold, color: colors.primary },
+  addText: { fontSize: fontSize.base, fontWeight: fontWeight.extrabold, color: colors.primaryText },
   seasonGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm + 4 },
   seasonCard: { flexGrow: 1, flexBasis: 160, padding: spacing.md, gap: 4, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.card },
   seasonIcon: { width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center", marginBottom: 4 },

@@ -76,7 +76,7 @@ export default function StoreApplyScreen() {
       <ScrollView contentContainerStyle={[styles.scroll, { paddingHorizontal: gutter }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
           <View style={styles.heroIcon}>
-            <Store size={30} color={colors.primary} />
+            <Store size={30} color={colors.primaryText} />
           </View>
           <Text style={styles.title}>Sell as a store</Text>
           <Text style={styles.lead}>For registered businesses. A store gets its own page, the Store badge and a place above individual sellers.</Text>
@@ -90,7 +90,7 @@ export default function StoreApplyScreen() {
         {me && (
           <View style={styles.fee}>
             <View style={styles.feeIcon}>
-              <Receipt size={19} color={colors.primary} />
+              <Receipt size={19} color={colors.primaryText} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.feeTitle}>
@@ -119,7 +119,7 @@ export default function StoreApplyScreen() {
           </View>
         ) : pending ? (
           <View style={[styles.status, { backgroundColor: colors.primaryTint }]}>
-            <Clock size={20} color={colors.primary} />
+            <Clock size={20} color={colors.primaryText} />
             <View style={{ flex: 1 }}>
               <Text style={styles.statusTitle}>Your store is being checked</Text>
               <Text style={styles.statusText}>You'll get a notification and an email with the result. Nothing else to do for now.</Text>

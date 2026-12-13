@@ -203,7 +203,7 @@ function AdminCategoriesScreenInner() {
               { Icon: FolderTree, label: "In the whole tree", v: rows.length },
             ].map(({ Icon, label, v }) => (
               <View key={label} style={styles.stat}>
-                <Icon size={16} color={colors.primary} />
+                <Icon size={16} color={colors.primaryText} />
                 <View>
                   <Text style={styles.statNum}>{v.toLocaleString("en-US")}</Text>
                   <Text style={styles.statLabel}>{label}</Text>
@@ -322,7 +322,7 @@ const useStyles = makeStyles((colors) => ({
   list: { paddingVertical: spacing.md, gap: spacing.md, width: "100%", maxWidth: contentWidth.list, alignSelf: "center", paddingBottom: spacing.xl },
   head: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", gap: spacing.md },
   trail: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 4 },
-  crumb: { fontSize: fontSize.sm, color: colors.primary, fontWeight: fontWeight.semibold },
+  crumb: { fontSize: fontSize.sm, color: colors.primaryText, fontWeight: fontWeight.semibold },
   crumbOn: { color: colors.textMuted },
   title: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.5 },
   add: { flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", height: controlHeight.secondary, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.primary, ...cardShadow },

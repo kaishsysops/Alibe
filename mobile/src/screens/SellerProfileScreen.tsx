@@ -117,7 +117,7 @@ export default function SellerProfileScreen() {
           {!!seller.bio && <Text style={styles.bio}>{seller.bio}</Text>}
           {!!seller.store && (
             <Tap style={styles.storeLink} onPress={() => navigation.navigate("Store", { slug: seller.store!.slug })} scaleTo={0.97} accessibilityLabel={`Visit ${seller.store.name}`}>
-              <StoreIcon size={15} color={colors.primary} />
+              <StoreIcon size={15} color={colors.primaryText} />
               <Text style={styles.storeLinkText}>Visit {seller.store.name}</Text>
             </Tap>
           )}
@@ -206,7 +206,7 @@ export default function SellerProfileScreen() {
 
 const useStyles = makeStyles((colors) => ({
   storeLink: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", marginTop: 10, paddingHorizontal: 12, height: 34, borderRadius: 17, backgroundColor: colors.primaryTint },
-  storeLinkText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  storeLinkText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   container: { flex: 1, backgroundColor: colors.background },
   desktopColumn: { maxWidth: MAX_CONTENT_WIDTH, width: "100%", alignSelf: "center", paddingTop: spacing.lg, flex: 1 },
   card: { flexDirection: "row", gap: spacing.md, alignItems: "center", backgroundColor: colors.card, borderRadius: radius.lg, ...cardShadow, padding: spacing.md, marginTop: spacing.sm },
@@ -223,6 +223,6 @@ const useStyles = makeStyles((colors) => ({
   reviewText: { fontSize: fontSize.base, color: colors.text, marginTop: spacing.sm, lineHeight: fontSize.base * 1.45 },
   reviewItem: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: spacing.sm },
   moreReviews: { alignSelf: "center", paddingVertical: spacing.sm, paddingHorizontal: spacing.md, marginTop: spacing.xs },
-  moreReviewsText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  moreReviewsText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   sectionTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.lg, marginBottom: spacing.sm },
 }));

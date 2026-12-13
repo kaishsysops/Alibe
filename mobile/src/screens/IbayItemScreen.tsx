@@ -187,7 +187,7 @@ export default function IbayItemScreen() {
           {(phoneSignIn || item.isMine) && (
           <View style={styles.card}>
             <View style={styles.sellerRow}>
-              <Store size={18} color={colors.primary} />
+              <Store size={18} color={colors.primaryText} />
               <Text style={styles.heading}>Is this your item?</Text>
             </View>
             {item.isMine ? (
@@ -205,7 +205,7 @@ export default function IbayItemScreen() {
                 <Text style={styles.description}>Sign in with the phone number on this listing, and you can move it to Alibe or remove it from here.</Text>
                 {item.myPhoneMissing && phoneSignIn && (
                   <Tap style={styles.link} onPress={() => navigation.navigate("ChangePhone")}>
-                    <Text style={[styles.linkText, { color: colors.primary }]}>Add my phone number</Text>
+                    <Text style={[styles.linkText, { color: colors.primaryText }]}>Add my phone number</Text>
                   </Tap>
                 )}
               </>

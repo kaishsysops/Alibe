@@ -7,6 +7,7 @@ import { CheckCircle2, XCircle, Info } from "lucide-react-native";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
 import Tap from "./Tap";
+import { haptics } from "../utils/haptics";
 
 type ToastKind = "success" | "error" | "info";
 type ToastAction = { label: string; onPress: () => void };
@@ -42,7 +43,7 @@ function ToastView({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
   const meta = {
     success: { Icon: CheckCircle2, color: colors.success },
     error: { Icon: XCircle, color: colors.danger },
-    info: { Icon: Info, color: colors.primary },
+    info: { Icon: Info, color: colors.primaryText },
   }[item.kind];
 
   return (
@@ -96,8 +97,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     };
     return {
       show,
-      success: (m, a) => show("success", m, a),
-      error: (m, a) => show("error", m, a),
+      // Every success and error toast also gives a native haptic on phones.
+      success: (m, a) => (haptics.success(), show("success", m, a)),
+      error: (m, a) => (haptics.error(), show("error", m, a)),
       info: (m, a) => show("info", m, a),
     };
   }, []);
@@ -139,5 +141,5 @@ const useStyles = makeStyles((colors) => ({
   },
   message: { flex: 1, fontSize: fontSize.base, color: colors.text, fontWeight: fontWeight.medium, lineHeight: fontSize.base * 1.35 },
   action: { paddingHorizontal: spacing.sm + 2, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  actionText: { color: colors.primary, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
+  actionText: { color: colors.primaryText, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
 }));

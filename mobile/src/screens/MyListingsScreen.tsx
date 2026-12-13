@@ -201,7 +201,7 @@ export default function MyListingsScreen() {
               <Text style={styles.statsText}>{l.stats.saves}</Text>
               {l.status === "ACTIVE" && (
                 <Tap style={styles.bump} onPress={() => bump(l)} scaleTo={0.94} accessibilityLabel="Bump to the top">
-                  <ArrowUpCircle size={13} color={colors.gold} />
+                  <ArrowUpCircle size={13} color={colors.goldText} />
                   <Text style={styles.bumpText}>Bump</Text>
                 </Tap>
               )}
@@ -263,7 +263,7 @@ const useStyles = makeStyles((colors) => ({
   statsRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: -spacing.sm, marginBottom: spacing.md },
   statsText: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.textMuted, marginRight: 6 },
   bump: { flexDirection: "row", alignItems: "center", gap: 3, marginLeft: "auto", paddingHorizontal: 8, height: 24, borderRadius: 12, backgroundColor: `${colors.gold}1F` },
-  bumpText: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.gold },
+  bumpText: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.goldText },
   pending: { marginTop: -spacing.sm, marginBottom: spacing.md, gap: 2 },
   pendingTitle: { fontSize: fontSize.caption, color: colors.text, fontWeight: fontWeight.semibold },
   pendingText: { fontSize: fontSize.caption, color: colors.textMuted, lineHeight: 16 },

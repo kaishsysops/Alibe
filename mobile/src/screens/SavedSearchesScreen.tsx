@@ -86,7 +86,7 @@ export default function SavedSearchesScreen() {
       renderItem={({ item }) => (
         <Tap style={styles.row} onPress={() => open(item)} scaleTo={0.98}>
           <View style={styles.icon}>
-            <Search size={18} color={colors.primary} />
+            <Search size={18} color={colors.primaryText} />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.label} numberOfLines={1}>

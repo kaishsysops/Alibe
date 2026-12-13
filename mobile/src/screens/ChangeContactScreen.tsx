@@ -129,7 +129,7 @@ function ChangeContact({ kind }: { kind: "phone" | "email" }) {
                 <Text style={styles.label}>Code sent to {shown}</Text>
                 <CodeBoxes value={code} onChange={onCode} inputRef={codeRef} animatedStyle={shakeStyle} />
                 {!!devCode && <Text style={styles.hint}>Test mode: your code is {devCode}.</Text>}
-                {verifying && <ActivityIndicator color={colors.primary} style={{ marginTop: spacing.md }} />}
+                {verifying && <ActivityIndicator color={colors.primaryText} style={{ marginTop: spacing.md }} />}
                 <Tap style={styles.link} onPress={() => requestCode()} disabled={retryIn > 0 || requesting}>
                   <Text style={styles.linkText}>{retryIn > 0 ? `Send a new code in ${retryIn}s` : "Send a new code"}</Text>
                 </Tap>

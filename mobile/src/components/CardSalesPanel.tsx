@@ -33,7 +33,7 @@ export default function CardSalesPanel({ onChange }: { onChange?: () => void }) 
   useEffect(load, [load]);
 
   if (error) return <EmptyState compact icon={AlertTriangle} tone="error" title="Couldn't load card sales" message={error} actionLabel="Try again" onAction={load} />;
-  if (!sales) return <ActivityIndicator color={colors.primary} style={{ margin: spacing.xl }} />;
+  if (!sales) return <ActivityIndicator color={colors.primaryText} style={{ margin: spacing.xl }} />;
 
   const refunds = sales.filter((s) => s.status === "REFUND_DUE");
   const payouts = sales.filter((s) => s.status === "PAYOUT_DUE" || s.status === "PAYOUT_SENDING");
@@ -156,7 +156,7 @@ function SaleRow({ sale, onDone }: { sale: CardSale; onDone: () => void }) {
                   {acc.bankName} · {acc.accountName} · {acc.accountNumber}
                 </Text>
                 <Tap onPress={() => copy(acc.accountNumber)} scaleTo={0.9} accessibilityLabel="Copy account number">
-                  <Copy size={16} color={colors.primary} />
+                  <Copy size={16} color={colors.primaryText} />
                 </Tap>
               </View>
             )}

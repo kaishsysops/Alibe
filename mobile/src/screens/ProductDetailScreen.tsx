@@ -15,7 +15,7 @@ import { listingPayload } from "../utils/share";
 import ShareSheet from "../components/ShareSheet";
 import { addRecentlyViewed } from "../utils/recentlyViewed";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, conditionColors, cardShadow, fontSize, fontWeight } from "../theme/theme";
+import { spacing, radius, conditionColors, conditionInk, cardShadow, fontSize, fontWeight } from "../theme/theme";
 import { useAuth } from "../api/AuthContext";
 import { useFavorites } from "../api/FavoritesContext";
 import { useToast } from "../components/Toast";
@@ -336,7 +336,7 @@ export default function ProductDetailScreen() {
       <Text style={styles.title}>{listing.title}</Text>
       <View style={styles.metaRow}>
         <View style={[styles.tag, { backgroundColor: `${conditionColors[listing.condition]}18`, borderColor: "transparent" }]}>
-          <Text style={[styles.tagText, { color: conditionColors[listing.condition] }]}>{conditionLabel(listing.condition)}</Text>
+          <Text style={[styles.tagText, { color: conditionInk(listing.condition, colors) }]}>{conditionLabel(listing.condition)}</Text>
         </View>
         {/* Stock: only worth saying when there's more than one, or it's nearly gone after selling some. */}
         {available && (listing.quantity ?? 1) > 1 && (
@@ -409,7 +409,7 @@ export default function ProductDetailScreen() {
 
       {isOwner && available && !listing.hiddenAt && (
         <Tap style={styles.boostRow} onPress={() => navigation.navigate("Boost", { id: listing.id })} scaleTo={0.98}>
-          <Rocket size={18} color={colors.primary} />
+          <Rocket size={18} color={colors.primaryText} />
           <View style={{ flex: 1 }}>
             <Text style={styles.boostTitle}>Boost this item</Text>
             <Text style={styles.boostText}>Show it first, so more buyers see it.</Text>
@@ -478,12 +478,12 @@ export default function ProductDetailScreen() {
     <View style={{ gap: spacing.sm }}>
     <View style={{ flexDirection: "row", gap: spacing.sm }}>
       <Tap style={[styles.primaryButton, styles.secondaryButton, { paddingHorizontal: spacing.md }]} onPress={() => navigation.navigate("EditListing", { id: listing.id })} accessibilityLabel="Edit listing">
-        <Pencil size={17} color={colors.primary} />
-        <Text style={[styles.primaryButtonText, { color: colors.primary }]}>Edit</Text>
+        <Pencil size={17} color={colors.primaryText} />
+        <Text style={[styles.primaryButtonText, { color: colors.primaryText }]}>Edit</Text>
       </Tap>
       <Tap style={[styles.primaryButton, { flex: 1 }, !available && styles.secondaryButton]} onPress={() => toggleStatus()}>
-        {!available ? <RotateCcw size={18} color={colors.primary} /> : <CheckCircle2 size={18} color="#fff" />}
-        <Text style={[styles.primaryButtonText, !available && { color: colors.primary }]}>{!available ? "Mark as available" : "Mark as sold"}</Text>
+        {!available ? <RotateCcw size={18} color={colors.primaryText} /> : <CheckCircle2 size={18} color="#fff" />}
+        <Text style={[styles.primaryButtonText, !available && { color: colors.primaryText }]}>{!available ? "Mark as available" : "Mark as sold"}</Text>
       </Tap>
     </View>
     {/* Repeat sellers: start a new post from this one (photos aside). */}
@@ -496,8 +496,8 @@ export default function ProductDetailScreen() {
     <View style={{ flexDirection: "row", gap: spacing.sm }}>
       {available && listing.acceptsOffers !== false && (
         <Tap style={[styles.primaryButton, styles.secondaryButton, { paddingHorizontal: spacing.md }]} onPress={() => (user ? setOfferOpen(true) : openSignIn())}>
-          <Tag size={17} color={colors.primary} />
-          <Text style={[styles.primaryButtonText, { color: colors.primary }]}>Offer</Text>
+          <Tag size={17} color={colors.primaryText} />
+          <Text style={[styles.primaryButtonText, { color: colors.primaryText }]}>Offer</Text>
         </Tap>
       )}
       <Tap style={[styles.primaryButton, { flex: 1 }, isSold && styles.buttonDisabled]} onPress={() => messageSeller()} disabled={startingChat || isSold}>
@@ -602,7 +602,7 @@ const useStyles = makeStyles((colors) => ({
   crumbs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", rowGap: 6, marginBottom: spacing.md },
   crumbSep: { marginHorizontal: 4 },
   crumb: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted },
-  crumbLast: { color: colors.primary, fontWeight: fontWeight.bold },
+  crumbLast: { color: colors.primaryText, fontWeight: fontWeight.bold },
   specGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   specTile: { flexBasis: "48%", flexGrow: 1, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 4, ...cardShadow },
   specLabel: { fontSize: fontSize.caption, color: colors.textMuted, fontWeight: fontWeight.semibold },
@@ -656,7 +656,7 @@ const useStyles = makeStyles((colors) => ({
   avatarText: { color: "#fff", fontWeight: fontWeight.extrabold, fontSize: fontSize.md },
   sellerName: { fontWeight: fontWeight.bold, color: colors.text, fontSize: fontSize.base },
   sellerMeta: { color: colors.textMuted, fontSize: fontSize.caption, marginTop: 1 },
-  sellerLink: { color: colors.primary, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
+  sellerLink: { color: colors.primaryText, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
   sectionTitle: { fontWeight: fontWeight.bold, fontSize: fontSize.lg, marginTop: spacing.lg, marginBottom: spacing.sm, color: colors.text },
   deliveryCard: { marginTop: spacing.lg, gap: spacing.sm },
   deliveryTitle: { fontWeight: fontWeight.bold, fontSize: fontSize.lg, color: colors.text },

@@ -34,7 +34,7 @@ export default function CategorySidebar({
             <Text style={[styles.rowText, isActive && styles.rowTextActive]} numberOfLines={1}>
               {row.name}
             </Text>
-            <Text style={[styles.count, isActive && { color: colors.primary }]}>{row.count}</Text>
+            <Text style={[styles.count, isActive && { color: colors.primaryText }]}>{row.count}</Text>
           </Tap>
         );
       })}
@@ -62,6 +62,6 @@ const useStyles = makeStyles((colors) => ({
   },
   rowActive: { backgroundColor: colors.primaryTint },
   rowText: { flex: 1, fontSize: fontSize.base, color: colors.text },
-  rowTextActive: { color: colors.primary, fontWeight: fontWeight.bold },
+  rowTextActive: { color: colors.primaryText, fontWeight: fontWeight.bold },
   count: { fontSize: fontSize.caption, color: colors.textMuted, fontWeight: fontWeight.semibold },
 }));

@@ -42,7 +42,7 @@ export default function StaffSignIn() {
     <View style={styles.page}>
       <View style={styles.card}>
         <View style={styles.brand}>
-          <AlibeMark size={34} color={colors.primary} />
+          <AlibeMark size={34} color={colors.primaryText} />
           <Text style={styles.brandText}>Alibe</Text>
           <View style={[styles.pill, SITE === "admin" && { backgroundColor: colors.text }]}>
             <Text style={[styles.pillText, SITE === "admin" && { color: colors.background }]}>{SITE === "admin" ? "Admin" : "Staff portal"}</Text>
@@ -112,7 +112,7 @@ const useStyles = makeStyles((colors) => ({
   brand: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.lg },
   brandText: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
   pill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  pillText: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, color: colors.primary, textTransform: "uppercase", letterSpacing: 0.4 },
+  pillText: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, color: colors.primaryText, textTransform: "uppercase", letterSpacing: 0.4 },
   title: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text },
   lead: { fontSize: fontSize.base, color: colors.textMuted, marginTop: 4, marginBottom: spacing.lg },
   label: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text, marginBottom: 6 },

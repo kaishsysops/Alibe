@@ -175,10 +175,10 @@ function AdminMoneyScreenInner() {
   const setSellerPlan = (k: keyof SellerPlanPrices) => (v: number) => setSettings((s) => (s ? { ...s, sellerPlans: { ...s.sellerPlans, [k]: v } } : s));
 
   const status = (p: Purchase) => {
-    if (p.status === "SUBMITTED") return { label: "Slip sent: check the bank", color: colors.primary };
+    if (p.status === "SUBMITTED") return { label: "Slip sent: check the bank", color: colors.primaryText };
     if (p.status === "REQUESTED") return { label: "Check the seller still has it", color: colors.gold };
     if (p.status === "AWAITING_PAYMENT") return { label: "Waiting for payment", color: colors.textMuted };
-    if (p.status === "ACTIVE") return p.kind === "BUY_FOR_YOU" ? { label: "Paid: deliver it", color: colors.primary } : { label: "Running", color: colors.success };
+    if (p.status === "ACTIVE") return p.kind === "BUY_FOR_YOU" ? { label: "Paid: deliver it", color: colors.primaryText } : { label: "Running", color: colors.success };
     return { label: p.status.toLowerCase(), color: colors.textMuted };
   };
 
@@ -229,13 +229,13 @@ function AdminMoneyScreenInner() {
           <View style={styles.links}>
             {!!p.slipUrl && (
               <Tap style={styles.link} onPress={() => setViewing(mediaUrl(p.slipUrl) ?? null)} scaleTo={0.96}>
-                <Receipt size={14} color={colors.primary} />
+                <Receipt size={14} color={colors.primaryText} />
                 <Text style={styles.linkText}>Payment slip</Text>
               </Tap>
             )}
             {!!p.itemUrl && (
               <Tap style={styles.link} onPress={() => Linking.openURL(p.itemUrl!).catch(() => {})} scaleTo={0.96}>
-                <ExternalLink size={14} color={colors.primary} />
+                <ExternalLink size={14} color={colors.primaryText} />
                 <Text style={styles.linkText}>Open on iBay</Text>
               </Tap>
             )}
@@ -495,7 +495,7 @@ function AdminMoneyScreenInner() {
                     scaleTo={0.97}
                     style={{ alignSelf: "flex-start" }}
                   >
-                    <Text style={[styles.cardHelp, { color: colors.primary, fontWeight: fontWeight.bold }]}>+ Add a price band</Text>
+                    <Text style={[styles.cardHelp, { color: colors.primaryText, fontWeight: fontWeight.bold }]}>+ Add a price band</Text>
                   </Tap>
                 )}
                 <View style={styles.priceGrid}>{[priceCell("Smallest fee", settings.cardFeeMinimum ?? 0, (v) => setSettings({ ...settings, cardFeeMinimum: v }))]}</View>
@@ -552,13 +552,13 @@ const useStyles = makeStyles((colors) => ({
   chip: { paddingHorizontal: 14, height: 34, justifyContent: "center", borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   chipOn: { backgroundColor: colors.primaryTint, borderColor: colors.primary },
   chipText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
-  chipTextOn: { color: colors.primary, fontWeight: fontWeight.bold },
+  chipTextOn: { color: colors.primaryText, fontWeight: fontWeight.bold },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
   purchase: { width: "100%", backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md + 2, gap: spacing.sm, ...cardShadow },
   purchaseHalf: { width: "auto", flexBasis: 380, flexGrow: 1, flexShrink: 1 },
   purchaseHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   kindPill: { paddingHorizontal: 10, height: 24, borderRadius: 12, backgroundColor: colors.primaryTint, justifyContent: "center" },
-  kindText: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.primary },
+  kindText: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.primaryText },
   reference: { flex: 1, minWidth: 0, fontSize: fontSize.caption, fontWeight: fontWeight.semibold, color: colors.textMuted, letterSpacing: 0.5 },
   amount: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   title: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
@@ -570,7 +570,7 @@ const useStyles = makeStyles((colors) => ({
   adImage: { width: "100%", aspectRatio: 2.4, borderRadius: radius.md },
   links: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   link: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, height: 34, borderRadius: 17, backgroundColor: colors.primaryTint },
-  linkText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  linkText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "flex-end", marginTop: spacing.xs },
   actionButton: { flexGrow: 1, minWidth: 130, maxWidth: 260, height: 44, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
   secondary: { backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border },

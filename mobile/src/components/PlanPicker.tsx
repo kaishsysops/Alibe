@@ -17,7 +17,7 @@ export default function PlanPicker({ prices, days, onChange }: { prices: PlanPri
         const active = days === plan;
         return (
           <Tap key={plan} style={[styles.plan, active && { borderColor: colors.primary, backgroundColor: colors.primaryTint }]} onPress={() => onChange(plan)} scaleTo={0.95} accessibilityState={{ selected: active }}>
-            <Text style={[styles.days, active && { color: colors.primary }]}>{plan} days</Text>
+            <Text style={[styles.days, active && { color: colors.primaryText }]}>{plan} days</Text>
             <Text style={styles.price}>MVR {prices[String(plan) as keyof PlanPrices].toLocaleString("en-US")}</Text>
           </Tap>
         );

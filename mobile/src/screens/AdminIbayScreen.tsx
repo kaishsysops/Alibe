@@ -102,7 +102,7 @@ function AdminIbayScreenInner() {
         </Text>
       </View>
       <Tap style={styles.hide} nested onPress={() => toggleHidden(item)} scaleTo={0.92} accessibilityLabel={item.hiddenAt ? "Show this item" : "Hide this item"}>
-        <Text style={[styles.hideText, !!item.hiddenAt && { color: colors.primary }]}>{item.hiddenAt ? "Show" : "Hide"}</Text>
+        <Text style={[styles.hideText, !!item.hiddenAt && { color: colors.primaryText }]}>{item.hiddenAt ? "Show" : "Hide"}</Text>
       </Tap>
       <ExternalLink size={16} color={colors.textMuted} />
     </Tap>
@@ -147,7 +147,7 @@ function AdminIbayScreenInner() {
           keyboardShouldPersistTaps="handled"
           onEndReached={loadMore}
           onEndReachedThreshold={0.5}
-          ListFooterComponent={loadingMore ? <ActivityIndicator color={colors.primary} style={{ margin: spacing.md }} /> : undefined}
+          ListFooterComponent={loadingMore ? <ActivityIndicator color={colors.primaryText} style={{ margin: spacing.md }} /> : undefined}
           ListEmptyComponent={<EmptyState icon={Store} title={query ? "No matches" : "No iBay items yet"} message={query ? "Try a different word." : "They appear here once the import has run."} />}
         />
       )}

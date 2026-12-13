@@ -29,11 +29,11 @@ export default function SalesSummary() {
   if (s.month.amount === 0 && s.lastMonthAmount === 0) {
     return (
       <Tap style={styles.card} onPress={() => navigation.navigate("Orders", { tab: "SELLING" })} scaleTo={0.98} accessibilityRole="button">
-        <PackageCheck size={20} color={colors.primary} />
+        <PackageCheck size={20} color={colors.primaryText} />
         <Text style={[styles.subText, { flex: 1, color: colors.text, fontSize: fontSize.base, fontWeight: fontWeight.bold }]}>
           {s.toSend} order{s.toSend === 1 ? "" : "s"} to send
         </Text>
-        <Text style={[styles.subText, { color: colors.primary, fontWeight: fontWeight.bold }]}>Open</Text>
+        <Text style={[styles.subText, { color: colors.primaryText, fontWeight: fontWeight.bold }]}>Open</Text>
       </Tap>
     );
   }

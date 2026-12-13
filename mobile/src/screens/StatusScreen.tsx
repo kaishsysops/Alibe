@@ -99,7 +99,7 @@ export default function StatusScreen() {
     <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}>
       <FadeIn>
         <View style={[styles.banner, { backgroundColor: `${tone}18`, borderColor: `${tone}55` }]}>
-          {checks.length === 0 ? <ActivityIndicator color={colors.primary} /> : <Banner size={30} color={tone} />}
+          {checks.length === 0 ? <ActivityIndicator color={colors.primaryText} /> : <Banner size={30} color={tone} />}
           <View style={{ flex: 1 }}>
             <Text style={styles.headline}>{checks.length === 0 ? "Checking..." : headline}</Text>
             {checks.length > 0 && <Text style={styles.subline}>{subline}</Text>}
@@ -146,7 +146,7 @@ export default function StatusScreen() {
           {ago !== null ? ` · checked ${ago}s ago` : ""}
         </Text>
         <Tap style={styles.again} onPress={check} disabled={checking} scaleTo={0.95}>
-          {checking ? <ActivityIndicator size="small" color={colors.primary} /> : <RefreshCw size={15} color={colors.primary} />}
+          {checking ? <ActivityIndicator size="small" color={colors.primaryText} /> : <RefreshCw size={15} color={colors.primaryText} />}
           <Text style={styles.againText}>Check now</Text>
         </Tap>
       </View>
@@ -162,11 +162,11 @@ export default function StatusScreen() {
       ) : (
         <View style={[styles.publicTop, { paddingTop: insets.top + spacing.md }]}>
           <View style={styles.brand}>
-            <AlibeMark size={26} color={colors.primary} />
+            <AlibeMark size={26} color={colors.primaryText} />
             <Text style={styles.brandText}>Alibe status</Text>
           </View>
           <Tap style={styles.openApp} onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.reset({ index: 0, routes: [{ name: "Onboarding" }] }))} scaleTo={0.95}>
-            <ChevronLeft size={16} color={colors.primary} />
+            <ChevronLeft size={16} color={colors.primaryText} />
             <Text style={styles.againText}>Open Alibe</Text>
           </Tap>
         </View>
@@ -198,5 +198,5 @@ const useStyles = makeStyles((colors) => ({
   caption: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: spacing.sm },
   footer: { alignItems: "center", gap: spacing.sm },
   again: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.md, height: 38, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  againText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  againText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
 }));

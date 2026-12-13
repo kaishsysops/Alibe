@@ -383,7 +383,7 @@ export default function SearchScreen() {
         const { Icon, color } = categoryLook(c, tree);
         return <Chip key={c.id} label={c.name} active={false} icon={<Icon size={15} color={color} strokeWidth={2.2} />} onPress={() => openCategory(c)} />;
       })}
-      <Chip label="All categories" active={false} icon={<LayoutGrid size={15} color={colors.primary} />} onPress={() => navigation.navigate("Categories")} />
+      <Chip label="All categories" active={false} icon={<LayoutGrid size={15} color={colors.primaryText} />} onPress={() => navigation.navigate("Categories")} />
     </ScrollView>
   ) : (
     <View>
@@ -619,7 +619,7 @@ export default function SearchScreen() {
       {activePills.map((p) => (
         <Tap key={p.key} style={styles.activePill} onPress={p.clear} scaleTo={0.92} accessibilityLabel={`Remove ${p.label}`}>
           <Text style={styles.activePillText}>{p.label}</Text>
-          <X size={13} color={colors.primary} strokeWidth={2.8} />
+          <X size={13} color={colors.primaryText} strokeWidth={2.8} />
         </Tap>
       ))}
     </ScrollView>
@@ -672,7 +672,7 @@ export default function SearchScreen() {
         <View style={styles.wrapRow}>
           {popular.map((q) => (
             <Tap key={q} style={styles.suggestion} onPress={() => setQuery(q)} scaleTo={0.94}>
-              <TrendingUp size={14} color={colors.primary} />
+              <TrendingUp size={14} color={colors.primaryText} />
               <Text style={styles.suggestionText}>{q}</Text>
             </Tap>
           ))}
@@ -735,7 +735,7 @@ export default function SearchScreen() {
         })}
         {overflow && (
           <Tap style={[styles.moreTile, { width: widthAt(shownTiles.length), height: tileHeight }]} onPress={() => navigation.navigate("Categories")} scaleTo={0.96} accessibilityLabel="Show all categories">
-            <AllCategoriesIcon size={22} color={colors.primary} />
+            <AllCategoriesIcon size={22} color={colors.primaryText} />
             <Text style={styles.moreTileText}>All categories</Text>
             <Text style={styles.moreTileMeta}>+{stocked.length - shownTiles.length} more</Text>
           </Tap>
@@ -797,7 +797,7 @@ export default function SearchScreen() {
   const understandingCard = understanding?.filters && (
     <FadeIn style={styles.understandCard}>
       <View style={styles.understandIcon}>
-        <Sparkles size={18} color={colors.primary} />
+        <Sparkles size={18} color={colors.primaryText} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={styles.understandTitle}>Narrow this down?</Text>
@@ -876,7 +876,7 @@ export default function SearchScreen() {
       </View>
       {!isBrowsing && (
         <Tap style={[styles.saveSearch, isSaved && styles.saveSearchDone]} onPress={saveSearch} disabled={saving || isSaved} scaleTo={0.96}>
-          {isSaved ? <BellRing size={16} color={colors.success} /> : <BellPlus size={16} color={colors.primary} />}
+          {isSaved ? <BellRing size={16} color={colors.success} /> : <BellPlus size={16} color={colors.primaryText} />}
           <Text style={[styles.saveSearchText, isSaved && { color: colors.success }]}>{isSaved ? "Saved. We'll alert you to new matches" : "Alert me when new matches appear"}</Text>
         </Tap>
       )}
@@ -1034,7 +1034,7 @@ const useStyles = makeStyles((colors) => ({
   filterCatName: { flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
   filterCatCount: { fontSize: fontSize.caption, color: colors.textMuted, fontWeight: fontWeight.semibold },
   filterCatMore: { minHeight: 44, alignItems: "center", justifyContent: "center", borderTopWidth: 1, borderTopColor: colors.border },
-  filterCatMoreText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  filterCatMoreText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   detailsBox: { gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.primaryTint },
   detailsTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
   pageTitle: { fontSize: fontSize.display, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.5, marginBottom: spacing.sm + 4 },
@@ -1065,7 +1065,7 @@ const useStyles = makeStyles((colors) => ({
   priceInput: { flex: 1, minWidth: 0, width: 0, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: spacing.md, color: colors.text, fontSize: fontSize.base, backgroundColor: colors.background, outlineStyle: "none" as any },
   priceDash: { color: colors.textMuted, fontSize: fontSize.sm },
   resetButton: { alignSelf: "flex-start", paddingVertical: spacing.xs },
-  resetText: { color: colors.primary, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
+  resetText: { color: colors.primaryText, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
   doneButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, backgroundColor: colors.primary, borderRadius: radius.pill, height: controlHeight.primary, marginTop: spacing.sm },
   doneText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.md },
   chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.md, height: 38, justifyContent: "center", borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
@@ -1074,18 +1074,18 @@ const useStyles = makeStyles((colors) => ({
   chipTextActive: { color: colors.inverseText },
   sectionTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.sm + 2 },
   moreTile: { borderRadius: radius.lg, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center", gap: 2 },
-  moreTileText: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: colors.primary },
-  moreTileMeta: { fontSize: fontSize.caption, color: colors.primary },
+  moreTileText: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: colors.primaryText },
+  moreTileMeta: { fontSize: fontSize.caption, color: colors.primaryText },
   tileGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   saveSearch: { flexDirection: "row", alignItems: "center", gap: spacing.sm, alignSelf: "flex-start", marginTop: spacing.sm, marginBottom: spacing.sm, paddingHorizontal: spacing.md, height: 40, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
   saveSearchDone: { backgroundColor: `${colors.success}18` },
-  saveSearchText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  saveSearchText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   resultsRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md, marginBottom: spacing.sm },
   resultsCount: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 },
   sortPill: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.md, height: 38, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   sortText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
   activePill: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.sm + 4, height: 32, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  activePillText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  activePillText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   blockHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   clearText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textMuted, marginBottom: spacing.sm + 2 },
   suggestion: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.sm + 6, height: 38, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },

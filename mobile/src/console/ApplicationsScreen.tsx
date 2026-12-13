@@ -96,7 +96,7 @@ export default function ApplicationsScreen() {
         ))}
       </View>
       {!items ? (
-        <ActivityIndicator color={colors.primary} style={{ margin: spacing.xl }} />
+        <ActivityIndicator color={colors.primaryText} style={{ margin: spacing.xl }} />
       ) : (
         <ScrollView contentContainerStyle={[styles.list, page]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => (setRefreshing(true), load())} />}>
           {items.length === 0 && <EmptyState icon={BadgeCheck} title={tab === "PENDING" ? "Nothing waiting" : "Nothing here yet"} message={tab === "PENDING" ? "New ID checks and store applications appear here." : "Decided applications show here."} />}
@@ -106,7 +106,7 @@ export default function ApplicationsScreen() {
               <View key={a.id} style={styles.card}>
                 <View style={styles.head}>
                   <View style={[styles.kind, isStore && { backgroundColor: `${colors.gold}22` }]}>
-                    {isStore ? <Store size={14} color={colors.gold} /> : <BadgeCheck size={14} color={colors.primary} />}
+                    {isStore ? <Store size={14} color={colors.gold} /> : <BadgeCheck size={14} color={colors.primaryText} />}
                     <Text style={[styles.kindText, isStore && { color: colors.gold }]}>{isStore ? "Store application" : "ID check"}</Text>
                   </View>
                   <Text style={styles.when}>{timeAgo(a.createdAt, true)}</Text>
@@ -215,7 +215,7 @@ const useStyles = makeStyles((colors) => ({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md + 4, gap: spacing.md, ...cardShadow },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   kind: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, height: 26, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  kindText: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.primary },
+  kindText: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.primaryText },
   when: { fontSize: fontSize.caption, color: colors.textMuted },
   person: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4 },
   avatar: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", overflow: "hidden" },

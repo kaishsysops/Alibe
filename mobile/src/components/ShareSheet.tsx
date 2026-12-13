@@ -98,7 +98,7 @@ export default function ShareSheet({
       {!!storyImage && (
         <Tap style={styles.story} onPress={postStory} scaleTo={0.98} accessibilityLabel="Post to your WhatsApp Status or Instagram Story">
           <View style={[styles.storyIcon, { backgroundColor: colors.primaryTint }]}>
-            <ImagePlus size={22} color={colors.primary} />
+            <ImagePlus size={22} color={colors.primaryText} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.storyTitle}>Post to your Status or Story</Text>

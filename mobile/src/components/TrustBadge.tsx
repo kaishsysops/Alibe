@@ -29,9 +29,9 @@ export function trustMeta(level: TrustLevel, colors: Colors) {
     case "TRUSTED":
       return { label: "Trusted seller", Icon: ShieldCheck, color: colors.success };
     case "ESTABLISHED":
-      return { label: "Has delivered before", Icon: ShieldCheck, color: colors.verified };
+      return { label: "Has delivered before", Icon: ShieldCheck, color: colors.verifiedText };
     case "NEW":
-      return { label: "New to Alibe", Icon: Sparkles, color: colors.gold };
+      return { label: "New to Alibe", Icon: Sparkles, color: colors.goldText };
     case "CAUTION":
       return { label: "Reported by others", Icon: ShieldAlert, color: colors.danger };
     default:

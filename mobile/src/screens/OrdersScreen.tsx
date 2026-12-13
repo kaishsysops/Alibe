@@ -22,9 +22,9 @@ import FirstTimeTip from "../components/FirstTimeTip";
 export function orderStatusMeta(status: OrderStatus, role: "BUYER" | "SELLER", colors: Colors) {
   switch (status) {
     case "AWAITING_DISPATCH":
-      return { label: role === "SELLER" ? "Send it now" : "Being prepared", color: role === "SELLER" ? colors.primary : colors.gold, needsAction: role === "SELLER" };
+      return { label: role === "SELLER" ? "Send it now" : "Being prepared", color: role === "SELLER" ? colors.primary : colors.goldText, needsAction: role === "SELLER" };
     case "DISPATCHED":
-      return { label: role === "SELLER" ? "Enter buyer's code" : "On its way", color: colors.primary, needsAction: role === "SELLER" };
+      return { label: role === "SELLER" ? "Enter buyer's code" : "On its way", color: colors.primaryText, needsAction: role === "SELLER" };
     case "DELIVERED":
       return { label: "Delivered", color: colors.success, needsAction: false };
     case "DISPUTED":

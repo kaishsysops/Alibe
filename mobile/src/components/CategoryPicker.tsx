@@ -93,7 +93,7 @@ export default function CategoryPicker({ categories, value, onChange, title = ""
 
       {thinking && !suggestions && (
         <View style={styles.thinking}>
-          <ActivityIndicator size="small" color={colors.primary} />
+          <ActivityIndicator size="small" color={colors.primaryText} />
           <Text style={styles.thinkingText}>Finding the right category...</Text>
         </View>
       )}
@@ -101,7 +101,7 @@ export default function CategoryPicker({ categories, value, onChange, title = ""
       {otherSuggestions.length > 0 && (
         <View style={{ gap: spacing.xs }}>
           <View style={styles.suggestHead}>
-            <Sparkles size={14} color={colors.primary} />
+            <Sparkles size={14} color={colors.primaryText} />
             <Text style={styles.suggestLabel}>{selected ? "Or maybe" : "Looks like"}</Text>
           </View>
           {otherSuggestions.slice(0, selected ? 2 : 3).map((s, i) => {
@@ -147,8 +147,8 @@ export default function CategoryPicker({ categories, value, onChange, title = ""
             <FadeIn key={here.slug} style={{ gap: spacing.xs }}>
               {/* The broad category itself, for things that don't fit a sub. */}
               <Tap style={[styles.subRow, styles.subRowAll]} onPress={() => choose(here)} scaleTo={0.98}>
-                <Text style={[styles.subName, { color: colors.primary }]}>All of {here.name}</Text>
-                {value === here.id && <Check size={18} color={colors.primary} strokeWidth={3} />}
+                <Text style={[styles.subName, { color: colors.primaryText }]}>All of {here.name}</Text>
+                {value === here.id && <Check size={18} color={colors.primaryText} strokeWidth={3} />}
               </Tap>
               {level.map((c) => {
                 const { Icon, color } = categoryLook(c, tree);
@@ -159,10 +159,10 @@ export default function CategoryPicker({ categories, value, onChange, title = ""
                     <View style={[styles.subIcon, { backgroundColor: color + "1F" }]}>
                       <Icon size={17} color={color} strokeWidth={2.2} />
                     </View>
-                    <Text style={[styles.subName, on && { color: colors.primary }]} numberOfLines={1}>
+                    <Text style={[styles.subName, on && { color: colors.primaryText }]} numberOfLines={1}>
                       {c.name}
                     </Text>
-                    {on ? <Check size={18} color={colors.primary} strokeWidth={3} /> : deeper ? <ChevronRight size={18} color={colors.textMuted} /> : null}
+                    {on ? <Check size={18} color={colors.primaryText} strokeWidth={3} /> : deeper ? <ChevronRight size={18} color={colors.textMuted} /> : null}
                   </Tap>
                 );
               })}
@@ -215,7 +215,7 @@ function SelectedCard({ tree, category, onChange }: { tree: CategoryTree; catego
         </Text>
       </View>
       <Tap style={styles.change} onPress={onChange} scaleTo={0.92} accessibilityLabel="Change category">
-        <Pencil size={14} color={colors.primary} />
+        <Pencil size={14} color={colors.primaryText} />
         <Text style={styles.changeText}>Change</Text>
       </Tap>
     </View>
@@ -277,7 +277,7 @@ const useStyles = makeStyles((colors) => ({
   thinking: { flexDirection: "row", alignItems: "center", gap: spacing.sm, padding: spacing.sm },
   thinkingText: { fontSize: fontSize.sm, color: colors.textMuted },
   suggestHead: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: spacing.xs },
-  suggestLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  suggestLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   suggestRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.sm + 2, borderWidth: 1, borderColor: colors.border },
   suggestIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   suggestPath: { flex: 1, fontSize: fontSize.sm, color: colors.textMuted },
@@ -287,7 +287,7 @@ const useStyles = makeStyles((colors) => ({
   selectedTrail: { fontSize: fontSize.caption, color: colors.textMuted, fontWeight: fontWeight.semibold },
   selectedName: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
   change: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: spacing.md, height: 36, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  changeText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  changeText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   browser: { gap: spacing.sm, marginTop: spacing.xs },
   browserHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   back: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.card, alignItems: "center", justifyContent: "center", ...cardShadow },

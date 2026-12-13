@@ -92,6 +92,6 @@ const useStyles = makeStyles((colors) => ({
   boxFilled: { backgroundColor: colors.primaryTint, borderColor: colors.primaryLight },
   digit: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text },
   paste: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, alignSelf: "center", marginTop: spacing.md, minHeight: 48, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  pasteText: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.primary },
+  pasteText: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.primaryText },
   hidden: { position: "absolute", width: 1, height: 1, opacity: 0 },
 }));

@@ -268,28 +268,28 @@ export default function EditProfileScreen() {
             <>
             <Tap style={styles.linkRow} onPress={() => navigation.navigate("ChangePhone")} scaleTo={0.98}>
               <View style={styles.channelIcon}>
-                <Phone size={18} color={colors.primary} />
+                <Phone size={18} color={colors.primaryText} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.switchLabel}>Phone number</Text>
                 <Text style={styles.switchHint}>{formatPhone(user?.phone) || "Not added yet. Buyers can only chat with you."}</Text>
               </View>
               <Text style={styles.linkText}>{user?.phone ? "Change" : "Add"}</Text>
-              <ChevronRight size={16} color={colors.primary} />
+              <ChevronRight size={16} color={colors.primaryText} />
             </Tap>
             <View style={styles.divider} />
             </>
             )}
             <Tap style={styles.linkRow} onPress={() => navigation.navigate("ChangeEmail")} scaleTo={0.98}>
               <View style={styles.channelIcon}>
-                <Mail size={18} color={colors.primary} />
+                <Mail size={18} color={colors.primaryText} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.switchLabel}>Email</Text>
                 <Text style={styles.switchHint}>{user?.email || "Add one to sign in with your email too."}</Text>
               </View>
               <Text style={styles.linkText}>{user?.email ? "Change" : "Add"}</Text>
-              <ChevronRight size={16} color={colors.primary} />
+              <ChevronRight size={16} color={colors.primaryText} />
             </Tap>
             <View style={styles.divider} />
             {!!user?.phone && (
@@ -381,7 +381,7 @@ const useStyles = makeStyles((colors) => ({
   cameraBadge: { position: "absolute", right: -2, bottom: -2, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.text, borderWidth: 2, borderColor: colors.card, alignItems: "center", justifyContent: "center" },
   photoActions: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   photoButton: { paddingHorizontal: spacing.md, height: 34, justifyContent: "center", borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  photoButtonText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  photoButtonText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   photoRemove: { paddingHorizontal: spacing.sm, height: 34, justifyContent: "center" },
   photoRemoveText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textMuted },
   colorSwatch: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
@@ -391,7 +391,7 @@ const useStyles = makeStyles((colors) => ({
   switchLabel: { fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.text },
   switchHint: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
   linkRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, padding: spacing.md },
-  linkText: { color: colors.primary, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
+  linkText: { color: colors.primaryText, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
   divider: { height: 1, backgroundColor: colors.border, marginLeft: spacing.md },
   chip: { paddingHorizontal: spacing.md, height: 38, justifyContent: "center", borderRadius: radius.pill, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },

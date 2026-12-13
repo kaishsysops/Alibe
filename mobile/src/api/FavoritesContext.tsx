@@ -3,6 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { api, errorMessage } from "./client";
 import { useAuth } from "./AuthContext";
 import { useToast } from "../components/Toast";
+import { haptics } from "../utils/haptics";
 
 type FavoritesState = {
   favoriteIds: Set<string>;
@@ -77,6 +78,7 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
   const toggleFavorite = useCallback(
     (listingId: string) => {
       if (!user) return openSignIn();
+      haptics.select();
       const next = new Set(localIds.current);
       if (next.has(listingId)) next.delete(listingId);
       else next.add(listingId);

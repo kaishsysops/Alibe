@@ -221,7 +221,7 @@ export default function OrderDetailScreen() {
 
       <FadeIn delay={260}>
       <Tap style={styles.chatButton} onPress={() => navigation.navigate("ChatThread", { id: order.conversationId })} scaleTo={0.97}>
-        <MessageCircle size={20} color={colors.primary} />
+        <MessageCircle size={20} color={colors.primaryText} />
         <Text style={styles.chatButtonText}>Message {other?.name}</Text>
       </Tap>
       </FadeIn>
@@ -542,7 +542,7 @@ function SendItemCard({ order, onChange }: { order: Order; onChange: (o: Order) 
             <Text style={styles.quoteText}>"{greeting}"</Text>
           </View>
           <Tap style={styles.secondaryButton} onPress={greet} disabled={greetBusy} scaleTo={0.97}>
-            {greetBusy ? <ActivityIndicator color={colors.primary} /> : <MessageCircle size={18} color={colors.primary} />}
+            {greetBusy ? <ActivityIndicator color={colors.primaryText} /> : <MessageCircle size={18} color={colors.primaryText} />}
             <Text style={styles.secondaryButtonText}>Send this message</Text>
           </Tap>
         </>
@@ -565,7 +565,7 @@ function SendItemCard({ order, onChange }: { order: Order; onChange: (o: Order) 
             }} scaleTo={0.98} accessibilityState={{ selected: active }}>
               <Icon size={24} color={active ? colors.primary : colors.textMuted} />
               <View style={{ flex: 1 }}>
-                <Text style={[styles.methodLabel, active && { color: colors.primary }]}>{label}</Text>
+                <Text style={[styles.methodLabel, active && { color: colors.primaryText }]}>{label}</Text>
                 <Text style={styles.methodHint}>{hint}</Text>
               </View>
               <View style={[styles.radio, active && styles.radioActive]}>{active && (
@@ -624,7 +624,7 @@ function SendItemCard({ order, onChange }: { order: Order; onChange: (o: Order) 
             </View>
           ) : (
             <Tap style={styles.receiptButton} onPress={pickReceipt} disabled={uploadingReceipt} scaleTo={0.97}>
-              {uploadingReceipt ? <ActivityIndicator color={colors.primary} /> : <ImagePlus size={18} color={colors.primary} />}
+              {uploadingReceipt ? <ActivityIndicator color={colors.primaryText} /> : <ImagePlus size={18} color={colors.primaryText} />}
               <Text style={styles.receiptButtonText}>Add the receipt photo</Text>
             </Tap>
           )}
@@ -968,7 +968,7 @@ function PaymentCard({ order, onChange }: { order: Order; onChange: (o: Order) =
     return (
       <View style={[styles.card, { gap: spacing.sm }]}>
         <View style={styles.payHead}>
-          {received ? <CheckCircle2 size={20} color={colors.success} /> : <Wallet size={20} color={colors.primary} />}
+          {received ? <CheckCircle2 size={20} color={colors.success} /> : <Wallet size={20} color={colors.primaryText} />}
           <Text style={styles.payTitle}>{received ? "Payment received" : "Payment"}</Text>
         </View>
         <Text style={styles.payBody}>
@@ -997,7 +997,7 @@ function PaymentCard({ order, onChange }: { order: Order; onChange: (o: Order) =
   if (received || paidSaid) {
     return (
       <View style={[styles.payment, received && { backgroundColor: `${colors.success}14` }]}>
-        {received ? <CheckCircle2 size={20} color={colors.success} /> : <Clock size={20} color={colors.primary} />}
+        {received ? <CheckCircle2 size={20} color={colors.success} /> : <Clock size={20} color={colors.primaryText} />}
         <Text style={styles.paymentText}>
           {received
             ? `${order.seller.name} confirmed your payment of ${formatMvr(order.amount)}.`
@@ -1017,7 +1017,7 @@ function PaymentCard({ order, onChange }: { order: Order; onChange: (o: Order) =
   return (
     <View style={[styles.card, { gap: spacing.sm }]}>
       <View style={styles.payHead}>
-        <Wallet size={20} color={colors.primary} />
+        <Wallet size={20} color={colors.primaryText} />
         <Text style={[styles.payTitle, { flex: 1 }]}>How will you pay?</Text>
         <Text style={styles.payAmount}>{formatMvr(order.amount)}</Text>
       </View>
@@ -1082,7 +1082,7 @@ function PaymentCard({ order, onChange }: { order: Order; onChange: (o: Order) =
                   </Text>
                   {(k === "Account number" || k === "Amount") && (
                     <Tap onPress={() => copy(k === "Amount" ? String(order.amount) : v)} hitSlop={8} scaleTo={0.9} accessibilityLabel={`Copy ${k.toLowerCase()}`}>
-                      <Copy size={15} color={colors.primary} />
+                      <Copy size={15} color={colors.primaryText} />
                     </Tap>
                   )}
                 </View>
@@ -1165,10 +1165,10 @@ function OrderSkeleton() {
 const useStyles = makeStyles((colors) => ({
   receiptLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text, marginTop: spacing.sm },
   receiptButton: { flexDirection: "row", alignItems: "center", gap: spacing.sm, alignSelf: "flex-start", paddingHorizontal: spacing.md, height: 42, borderRadius: radius.pill, backgroundColor: colors.primaryTint, marginTop: 6 },
-  receiptButtonText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  receiptButtonText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   receiptRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginTop: 6 },
   receiptThumb: { width: 72, height: 72, borderRadius: radius.md },
-  receiptChange: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  receiptChange: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   receiptPhoto: { width: "100%", height: 160, borderRadius: radius.md, marginTop: 6 },
   container: { flex: 1, backgroundColor: colors.background },
   content: { paddingTop: spacing.sm, gap: spacing.md },
@@ -1212,7 +1212,7 @@ const useStyles = makeStyles((colors) => ({
   quote: { borderLeftWidth: 3, borderLeftColor: colors.primaryLight, paddingLeft: spacing.sm + 4, paddingVertical: 2 },
   quoteText: { fontSize: fontSize.base, color: colors.text, lineHeight: fontSize.base * 1.45, fontStyle: "italic" },
   secondaryButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, height: controlHeight.secondary, borderRadius: radius.pill, backgroundColor: colors.primaryTint, marginTop: spacing.sm + 4 },
-  secondaryButtonText: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.primary },
+  secondaryButtonText: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.primaryText },
   doneRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xs },
   doneText: { flex: 1, fontSize: fontSize.base, color: colors.text },
   callRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, marginTop: spacing.sm + 4 },
@@ -1227,7 +1227,7 @@ const useStyles = makeStyles((colors) => ({
   chip: { paddingHorizontal: spacing.md, height: 44, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
   chipActive: { borderColor: colors.primary, backgroundColor: colors.primaryTint },
   chipText: { fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.text },
-  chipTextActive: { color: colors.primary },
+  chipTextActive: { color: colors.primaryText },
   timeRow: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.sm + 4, alignItems: "center" },
   timeInput: { width: 110, fontSize: fontSize.lg, fontWeight: fontWeight.bold, textAlign: "center" },
   ampm: { width: 64 },
@@ -1264,7 +1264,7 @@ const useStyles = makeStyles((colors) => ({
   payOr: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: fontSize.sm * 1.4, textAlign: "center" },
 
   chatButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, height: controlHeight.secondary, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.primary },
-  chatButtonText: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.primary },
+  chatButtonText: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.primaryText },
   textLink: { alignSelf: "center", paddingVertical: spacing.sm, paddingHorizontal: spacing.md },
   textLinkText: { fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textMuted, textDecorationLine: "underline" },
 }));

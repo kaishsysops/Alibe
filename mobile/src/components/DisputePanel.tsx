@@ -81,14 +81,14 @@ export default function DisputePanel({ orderId, staff, viewOnly, onSettled }: { 
     });
   };
 
-  if (!info) return <ActivityIndicator color={colors.primary} style={{ margin: spacing.lg }} />;
+  if (!info) return <ActivityIndicator color={colors.primaryText} style={{ margin: spacing.lg }} />;
   const open = info.status === "DISPUTED";
   const roleLabel = { BUYER: "Buyer", SELLER: "Seller", STAFF: "Alibe staff" } as const;
 
   return (
     <View style={styles.card}>
       <View style={styles.head}>
-        <Scale size={20} color={colors.primary} />
+        <Scale size={20} color={colors.primaryText} />
         <Text style={styles.title}>{open ? "Dispute" : "Dispute settled"}</Text>
       </View>
       <Text style={styles.lead}>{open ? "Add what happened, with photos if you have them. Alibe staff read both sides and decide." : "Alibe staff looked at both sides."}</Text>
@@ -135,7 +135,7 @@ export default function DisputePanel({ orderId, staff, viewOnly, onSettled }: { 
             </View>
           ) : (
             <Tap style={styles.photoButton} onPress={addPhoto} disabled={uploading} scaleTo={0.96}>
-              {uploading ? <ActivityIndicator color={colors.primary} /> : <ImagePlus size={16} color={colors.primary} />}
+              {uploading ? <ActivityIndicator color={colors.primaryText} /> : <ImagePlus size={16} color={colors.primaryText} />}
               <Text style={styles.photoButtonText}>Add a photo</Text>
             </Tap>
           )}
@@ -178,7 +178,7 @@ const useStyles = makeStyles((colors) => ({
   form: { gap: spacing.sm, marginTop: spacing.xs },
   input: { minHeight: 84, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: spacing.sm + 4, fontSize: fontSize.base, color: colors.text, backgroundColor: colors.background, textAlignVertical: "top", outlineStyle: "none" as any },
   photoButton: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", paddingHorizontal: spacing.md, height: 36, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  photoButtonText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  photoButtonText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   removePhoto: { position: "absolute", top: 8, left: 112, width: 24, height: 24, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center" },
   primary: { height: 46, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
   primaryText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.md },

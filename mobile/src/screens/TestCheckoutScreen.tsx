@@ -61,7 +61,7 @@ export default function TestCheckoutScreen() {
           </Tap>
         </View>
       ) : !tx ? (
-        <ActivityIndicator color={colors.primary} style={{ margin: spacing.xl }} />
+        <ActivityIndicator color={colors.primaryText} style={{ margin: spacing.xl }} />
       ) : tx.state !== "INITIATED" ? (
         <View style={styles.card}>
           <Text style={styles.title}>{tx.state === "CONFIRMED" ? "Already paid" : "This payment was cancelled"}</Text>

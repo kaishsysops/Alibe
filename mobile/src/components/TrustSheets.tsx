@@ -104,7 +104,7 @@ export function OfferSheet({
         <View style={styles.quickRow}>
           {quick.map((q) => (
             <Tap key={q} style={[styles.quick, value === q && styles.quickActive]} onPress={() => setAmount(String(q))} scaleTo={0.92}>
-              <Text style={[styles.quickText, value === q && { color: colors.primary }]}>{q.toLocaleString("en-US")}</Text>
+              <Text style={[styles.quickText, value === q && { color: colors.primaryText }]}>{q.toLocaleString("en-US")}</Text>
             </Tap>
           ))}
         </View>

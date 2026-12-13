@@ -36,7 +36,7 @@ export default function HomeRail({
         {onSeeAll && (
           <Tap style={styles.seeAll} onPress={onSeeAll} hitSlop={8}>
             <Text style={styles.seeAllText}>See all</Text>
-            <ChevronRight size={15} color={colors.primary} />
+            <ChevronRight size={15} color={colors.primaryText} />
           </Tap>
         )}
       </View>
@@ -57,9 +57,10 @@ export default function HomeRail({
 }
 
 const useStyles = makeStyles((colors) => ({
-  wrap: { marginBottom: spacing.sm },
+  // More room above a rail title than below it, so each rail reads as its own group.
+  wrap: { marginTop: spacing.md, marginBottom: spacing.sm },
   headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: spacing.sm + 2 },
   title: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   seeAll: { flexDirection: "row", alignItems: "center", gap: 2, paddingVertical: 4 },
-  seeAllText: { fontSize: fontSize.sm, color: colors.primary, fontWeight: fontWeight.bold },
+  seeAllText: { fontSize: fontSize.sm, color: colors.primaryText, fontWeight: fontWeight.bold },
 }));

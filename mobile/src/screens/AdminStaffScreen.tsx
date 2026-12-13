@@ -410,7 +410,7 @@ const useStyles = makeStyles((colors) => ({
   meta: { fontSize: fontSize.caption, color: colors.textMuted },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 4 },
   chip: { paddingHorizontal: 8, height: 22, justifyContent: "center", borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  chipText: { fontSize: fontSize.micro, fontWeight: fontWeight.bold, color: colors.primary },
+  chipText: { fontSize: fontSize.micro, fontWeight: fontWeight.bold, color: colors.primaryText },
   chipAdmin: { backgroundColor: colors.text },
   chipAdminText: { color: colors.background },
   smallButton: { flexDirection: "row", gap: 6, paddingHorizontal: spacing.md, height: 36, borderRadius: radius.pill, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" },

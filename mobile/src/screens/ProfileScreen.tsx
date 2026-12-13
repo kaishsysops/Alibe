@@ -149,7 +149,7 @@ export default function ProfileScreen() {
           </Text>
         </View>
         <Tap style={styles.editButton} onPress={() => navigation.navigate("EditProfile")} scaleTo={0.9} accessibilityLabel="Edit profile">
-          <Pencil size={15} color={colors.primary} />
+          <Pencil size={15} color={colors.primaryText} />
           <Text style={styles.editText}>Edit</Text>
         </Tap>
       </View>
@@ -227,7 +227,7 @@ const useStyles = makeStyles((colors) => ({
   name: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text },
   subline: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 },
   editButton: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: spacing.sm + 4, height: 36, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  editText: { color: colors.primary, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
+  editText: { color: colors.primaryText, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
   statsRow: { flexDirection: "row", backgroundColor: colors.card, borderRadius: radius.lg, ...cardShadow, marginTop: spacing.md, paddingVertical: spacing.md },
   statTile: { flex: 1, alignItems: "center", gap: 4 },
   statTileBorder: { borderLeftWidth: 1, borderLeftColor: colors.border },

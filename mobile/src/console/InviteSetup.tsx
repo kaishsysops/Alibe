@@ -53,7 +53,7 @@ export default function InviteSetup({ token, onDone }: { token: string; onDone: 
     <View style={styles.page}>
       <View style={styles.card}>
         <View style={styles.brand}>
-          <AlibeMark size={34} color={colors.primary} />
+          <AlibeMark size={34} color={colors.primaryText} />
           <Text style={styles.brandText}>Alibe</Text>
           <View style={styles.pill}>
             <Text style={styles.pillText}>{SITE === "admin" ? "Admin" : "Staff portal"}</Text>
@@ -72,7 +72,7 @@ export default function InviteSetup({ token, onDone }: { token: string; onDone: 
             </Tap>
           </>
         ) : !info ? (
-          <ActivityIndicator color={colors.primary} style={{ marginVertical: spacing.xl }} />
+          <ActivityIndicator color={colors.primaryText} style={{ marginVertical: spacing.xl }} />
         ) : (
           <>
             <Text style={styles.title}>Welcome, {info.name.split(" ")[0]}</Text>
@@ -127,13 +127,13 @@ const useStyles = makeStyles((colors) => ({
   brand: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.lg },
   brandText: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
   pill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  pillText: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, color: colors.primary, textTransform: "uppercase", letterSpacing: 0.4 },
+  pillText: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, color: colors.primaryText, textTransform: "uppercase", letterSpacing: 0.4 },
   title: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text },
   lead: { fontSize: fontSize.base, color: colors.textMuted, marginTop: 4, marginBottom: spacing.lg, lineHeight: 21 },
   badIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: `${colors.danger}14`, alignItems: "center", justifyContent: "center", marginBottom: spacing.md },
   userBox: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: spacing.sm + 4, borderRadius: radius.md, backgroundColor: colors.primaryTint, marginBottom: spacing.md },
   userLabel: { fontSize: fontSize.sm, color: colors.textMuted, fontWeight: fontWeight.semibold },
-  userValue: { fontSize: fontSize.md, color: colors.primary, fontWeight: fontWeight.extrabold },
+  userValue: { fontSize: fontSize.md, color: colors.primaryText, fontWeight: fontWeight.extrabold },
   warn: { fontSize: fontSize.caption, color: colors.textMuted, marginBottom: spacing.md },
   label: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text, marginBottom: 6 },
   field: { flexDirection: "row", alignItems: "center", gap: spacing.sm, height: controlHeight.input, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: spacing.md, backgroundColor: colors.background },

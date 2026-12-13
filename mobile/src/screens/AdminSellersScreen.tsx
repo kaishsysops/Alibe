@@ -177,7 +177,7 @@ function AdminSellersScreenInner() {
         {!s.isAdmin &&
           canBan &&
           (busyId === s.id ? (
-            <ActivityIndicator color={colors.primary} style={styles.actionSpinner} />
+            <ActivityIndicator color={colors.primaryText} style={styles.actionSpinner} />
           ) : (
             <Tap nested style={[styles.action, banned ? styles.actionUnban : styles.actionBan]} onPress={() => (banned ? confirmUnban(s) : confirmBan(s))} scaleTo={0.92} accessibilityLabel={banned ? `Unban ${s.name}` : `Ban ${s.name}`}>
               <Text style={[styles.actionText, { color: banned ? colors.primary : colors.danger }]}>{banned ? "Unban" : "Ban"}</Text>
@@ -230,7 +230,7 @@ function AdminSellersScreenInner() {
           keyboardShouldPersistTaps="handled"
           onEndReached={loadMore}
           onEndReachedThreshold={0.5}
-          ListFooterComponent={loadingMore ? <ActivityIndicator color={colors.primary} style={{ margin: spacing.md }} /> : undefined}
+          ListFooterComponent={loadingMore ? <ActivityIndicator color={colors.primaryText} style={{ margin: spacing.md }} /> : undefined}
           ListEmptyComponent={
             <EmptyState
               icon={Users}
@@ -263,7 +263,7 @@ const useStyles = makeStyles((colors) => ({
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   name: { flexShrink: 1, fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text },
   tag: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.pill, overflow: "hidden" },
-  tagStaff: { color: colors.primary, backgroundColor: colors.primaryTint },
+  tagStaff: { color: colors.primaryText, backgroundColor: colors.primaryTint },
   tagBanned: { color: "#fff", backgroundColor: colors.danger },
   meta: { fontSize: fontSize.caption, color: colors.textMuted },
   stats: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 4 },

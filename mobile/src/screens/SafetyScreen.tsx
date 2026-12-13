@@ -64,7 +64,7 @@ export default function SafetyScreen() {
           <FadeIn key={title} delay={140 + i * 50}>
             <View style={styles.item}>
               <View style={styles.itemIcon}>
-                <Icon size={22} color={colors.primary} />
+                <Icon size={22} color={colors.primaryText} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.itemTitle}>{title}</Text>

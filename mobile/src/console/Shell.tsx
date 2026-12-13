@@ -92,7 +92,7 @@ function Brand() {
   const { colors } = useTheme();
   return (
     <View style={styles.brand}>
-      <AlibeMark size={26} color={colors.primary} />
+      <AlibeMark size={26} color={colors.primaryText} />
       <Text style={styles.brandText}>Alibe</Text>
       <View style={[styles.sitePill, SITE === "admin" && { backgroundColor: colors.text }]}>
         <Text style={[styles.sitePillText, SITE === "admin" && { color: colors.background }]}>{SITE === "admin" ? "Admin" : "Portal"}</Text>
@@ -206,11 +206,11 @@ const useStyles = makeStyles((colors) => ({
   brand: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   brandText: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   sitePill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
-  sitePillText: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, color: colors.primary, letterSpacing: 0.4, textTransform: "uppercase" },
+  sitePillText: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, color: colors.primaryText, letterSpacing: 0.4, textTransform: "uppercase" },
   navItem: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, height: 42, paddingHorizontal: spacing.sm + 4, borderRadius: radius.md },
   navItemActive: { backgroundColor: colors.primaryTint },
   navText: { flex: 1, fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.text },
-  navTextActive: { color: colors.primary, fontWeight: fontWeight.bold },
+  navTextActive: { color: colors.primaryText, fontWeight: fontWeight.bold },
   count: { minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
   countText: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, color: "#fff" },
   account: { borderTopWidth: 1, borderTopColor: colors.border, padding: spacing.md, gap: spacing.sm },

@@ -68,7 +68,7 @@ export default function CardPaymentsSettings() {
       <View style={styles.card}>
         <View style={styles.head}>
           <View style={styles.icon}>
-            <Landmark size={20} color={colors.primary} />
+            <Landmark size={20} color={colors.primaryText} />
           </View>
           <Text style={styles.title}>Bank details for transfers</Text>
         </View>
@@ -229,7 +229,7 @@ const useStyles = makeStyles((colors) => ({
   muted: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: fontSize.sm * 1.45 },
   steps: { gap: spacing.xs + 2 },
   step: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start" },
-  stepNum: { width: 22, height: 22, borderRadius: 11, overflow: "hidden", textAlign: "center", lineHeight: 22, fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.primary, backgroundColor: colors.primaryTint },
+  stepNum: { width: 22, height: 22, borderRadius: 11, overflow: "hidden", textAlign: "center", lineHeight: 22, fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.primaryText, backgroundColor: colors.primaryTint },
   stepText: { flex: 1, fontSize: fontSize.sm, color: colors.text, lineHeight: fontSize.sm * 1.5 },
   note: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start", padding: spacing.sm + 2, borderRadius: radius.md, backgroundColor: `${colors.gold}14` },
   noteText: { flex: 1, fontSize: fontSize.sm, color: colors.text, lineHeight: fontSize.sm * 1.45 },
@@ -238,14 +238,14 @@ const useStyles = makeStyles((colors) => ({
   chip: { paddingHorizontal: spacing.md, height: 36, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
   chipOn: { borderColor: colors.primary, backgroundColor: colors.primaryTint },
   chipText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
-  chipTextOn: { color: colors.primary },
+  chipTextOn: { color: colors.primaryText },
   input: { height: controlHeight.input, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: spacing.md, fontSize: fontSize.base, color: colors.text, backgroundColor: colors.background },
   button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.lg },
   secondary: { backgroundColor: colors.background, borderWidth: 1.5, borderColor: colors.border },
   buttonText: { color: "#fff", fontSize: fontSize.base, fontWeight: fontWeight.bold },
   account: { flexDirection: "row", alignItems: "center", gap: spacing.sm, padding: spacing.sm + 4, borderRadius: radius.md, backgroundColor: colors.background },
   accountText: { flex: 1, fontSize: fontSize.sm, color: colors.text },
-  link: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary },
+  link: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
   switchText: { fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.text },
   totals: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start", paddingTop: spacing.xs },
