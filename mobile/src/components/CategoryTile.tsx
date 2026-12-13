@@ -53,8 +53,9 @@ export default function CategoryTile({
   return (
     <Tap style={[styles.tile, { width: size, height: height ?? size, backgroundColor: color }]} onPress={onPress} scaleTo={0.93} accessibilityLabel={name}>
       {/* The icon sits under the photo, so a slow or broken photo never leaves a blank tile. */}
-      <View style={styles.iconWrap}>
-        <Icon size={Math.round(Math.min(size, height ?? size) * 0.3)} color="#fff" strokeWidth={2} />
+      {/* Wide, short cards (Search) keep the icon in the corner, clear of the name. */}
+      <View style={subtitle ? styles.iconCorner : styles.iconWrap}>
+        <Icon size={subtitle ? 22 : Math.round(Math.min(size, height ?? size) * 0.3)} color="#fff" strokeWidth={2} />
       </View>
       {hasPhoto && <Image source={{ uri: mediaUrl(image) }} style={styles.photo} resizeMode="cover" onError={() => setFailed(true)} />}
       {/* Bottom fade so white text is readable on any photo. */}
@@ -73,6 +74,7 @@ const useStyles = makeStyles(() => ({
   tile: { borderRadius: radius.md, overflow: "hidden", justifyContent: "flex-end" },
   photo: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, width: "100%", height: "100%" },
   iconWrap: { position: "absolute", top: 0, left: 0, right: 0, bottom: "28%", alignItems: "center", justifyContent: "center" },
+  iconCorner: { position: "absolute", top: spacing.sm + 2, right: spacing.sm + 2, opacity: 0.9 },
   fade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "60%" },
   labelLarge: { fontSize: fontSize.md, lineHeight: fontSize.md * 1.25, paddingHorizontal: spacing.sm + 2, paddingBottom: 0 },
   subtitle: { color: "rgba(255,255,255,0.85)", fontSize: fontSize.caption, fontWeight: fontWeight.semibold, paddingHorizontal: spacing.sm + 2, paddingBottom: spacing.sm, marginTop: 1 },

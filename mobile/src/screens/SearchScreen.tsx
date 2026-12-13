@@ -695,7 +695,8 @@ export default function SearchScreen() {
   }
   const tileAreaWidth = isDesktopWeb ? contentWidth - FILTER_PANEL_WIDTH - spacing.lg : width - gutter * 2;
   const tileWidth = Math.floor((tileAreaWidth - spacing.sm * (tileColumns - 1)) / tileColumns);
-  const tileHeight = Math.round(Math.min(tileWidth, Math.floor((tileAreaWidth - spacing.sm * 3) / 4)) * 0.62);
+  // Phones get a little more height so a two-word name and its count never crowd.
+  const tileHeight = isDesktopWeb || width >= 600 ? Math.round(Math.min(tileWidth, Math.floor((tileAreaWidth - spacing.sm * 3) / 4)) * 0.62) : 76;
   // Only categories with something in them, busiest first, in full rows:
   // 8 tiles on a phone (or 7 + "All categories"), so the grid stays balanced
   // and listings start within a scroll.
@@ -847,7 +848,7 @@ export default function SearchScreen() {
                   </Text>
                 )}
               </View>
-              <Text style={styles.subMeta}>{(c.listingCount ?? 0).toLocaleString("en-US")}</Text>
+              {(c.listingCount ?? 0) > 0 && <Text style={styles.subMeta}>{(c.listingCount ?? 0).toLocaleString("en-US")}</Text>}
               <ChevronRight size={16} color={colors.textMuted} />
             </Tap>
           );

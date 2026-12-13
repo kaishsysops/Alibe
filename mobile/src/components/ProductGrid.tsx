@@ -1,5 +1,5 @@
-import React from "react";
-import { FlatList, View, Platform, useWindowDimensions, ActivityIndicator } from "react-native";
+import React, { useCallback, useState } from "react";
+import { FlatList, View, Platform, useWindowDimensions, ActivityIndicator, LayoutChangeEvent } from "react-native";
 import { Listing } from "../api/client";
 import ListingCard from "./ListingCard";
 import { GridSkeleton } from "./Skeleton";
@@ -17,12 +17,24 @@ const WEB_SCROLLBAR_BUFFER = Platform.OS === "web" ? 18 : 0;
 // Wide web screens get fewer, bigger cards: photos are what people shop by.
 const CARD_MIN_WIDTH_WIDE = 230;
 
-export function computeGrid(width: number, horizontalPadding = spacing.md) {
-  const usable = width - horizontalPadding * 2 - WEB_SCROLLBAR_BUFFER;
+// `measured` widths come from onLayout and are exact, so they skip the buffer.
+export function computeGrid(width: number, horizontalPadding = spacing.md, measured = false) {
+  const usable = width - horizontalPadding * 2 - (measured ? 0 : WEB_SCROLLBAR_BUFFER);
   const minWidth = Platform.OS === "web" && usable >= 700 ? CARD_MIN_WIDTH_WIDE : CARD_MIN_WIDTH;
   const numColumns = Math.min(MAX_COLUMNS, Math.max(2, Math.floor((usable + GRID_GAP) / (minWidth + GRID_GAP))));
   const cardWidth = Math.floor((usable - GRID_GAP * (numColumns - 1)) / numColumns);
   return { numColumns, cardWidth, usable };
+}
+
+// The grid's real width once laid out. Until then, the passed-in estimate.
+// Guessing a scrollbar left an empty strip down the right edge on phones.
+function useMeasuredWidth() {
+  const [measured, setMeasured] = useState<number | null>(null);
+  const onLayout = useCallback((e: LayoutChangeEvent) => {
+    const w = Math.floor(e.nativeEvent.layout.width);
+    setMeasured((prev) => (prev === w ? prev : w));
+  }, []);
+  return { measured, onLayout };
 }
 
 export default function ProductGrid({
@@ -54,12 +66,13 @@ export default function ProductGrid({
   loadingMore?: boolean;
 }) {
   const { width: windowWidth } = useWindowDimensions();
-  const width = containerWidth ?? windowWidth;
-  const { numColumns, cardWidth } = computeGrid(width, horizontalPadding);
+  const { measured, onLayout } = useMeasuredWidth();
+  const { numColumns, cardWidth } = computeGrid(measured ?? containerWidth ?? windowWidth, horizontalPadding, measured != null);
 
   return (
     <FlatList showsHorizontalScrollIndicator={false}
       key={numColumns}
+      onLayout={onLayout}
       // A desktop-style scrollbar would eat into the column width math.
       showsVerticalScrollIndicator={false}
       data={loading ? [] : data}
@@ -107,18 +120,19 @@ export function StaticProductGrid({
   horizontalPadding?: number;
   loading?: boolean;
 }) {
-  const { numColumns, cardWidth } = computeGrid(containerWidth, horizontalPadding);
+  const { measured, onLayout } = useMeasuredWidth();
+  const { numColumns, cardWidth } = computeGrid(measured ?? containerWidth, horizontalPadding, measured != null);
 
   if (loading) {
     return (
-      <View style={{ paddingHorizontal: horizontalPadding }}>
+      <View onLayout={onLayout} style={{ paddingHorizontal: horizontalPadding }}>
         <GridSkeleton columns={numColumns} cardWidth={cardWidth} rows={2} gap={GRID_GAP} />
       </View>
     );
   }
 
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: horizontalPadding, columnGap: GRID_GAP }}>
+    <View onLayout={onLayout} style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: horizontalPadding, columnGap: GRID_GAP }}>
       {data.map((item, index) => (
         <FadeIn key={item.id} delay={Math.min(index, 8) * 45}>
           <ListingCard listing={item} onPress={() => onPressItem(item)} width={cardWidth} />

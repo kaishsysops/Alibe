@@ -1,6 +1,6 @@
 # Overnight report
 
-Last updated: 13 Dec, 4:50am, when my credits ran out. I'll pick up again when they reset. Everything below is pushed to `main`.
+Last updated: 13 Dec, after credits reset. Everything below is pushed to `main`.
 
 ## Do these 3 things first
 
@@ -46,6 +46,9 @@ Last updated: 13 Dec, 4:50am, when my credits ran out. I'll pick up again when t
 - Five staff-added categories (Beauty, Boats, Fishing, Music, Sports) now have proper icons and colours instead of the same orange bag.
 - Admin Reports: "Ban account" is a smaller outlined button instead of a big red one, so a slip doesn't ban someone. It still asks to confirm.
 - Your own item page no longer warns you to "take extra care" with yourself.
+- Search page: category tiles on phones had the icon sitting on top of the name. The icon is now in the corner.
+- Item grids everywhere (Search, Home, saved, stores) left an empty strip down the right edge on phones. They now fill the width evenly.
+- Matching categories in search results no longer show a "0" count.
 
 **Worth a look:** there are two similar categories, "Boats & Marine" and "Vehicles & boats". I didn't merge them because that's your call. Admin → Categories.
 
