@@ -128,7 +128,6 @@ export default function MyListingsScreen() {
       <SalesSummary />
       <SiteBanners place="seller" />
       <FirstTimeTip id="mylistings" title="Managing your listings" text="Sold something? Tap the tick so buyers stop asking. The pencil edits it." topic="selling" />
-      {!loading && allListings.length > 0 && <PremiumPromo variant="banner" />}
       {rejected.length > 0 && tab !== "REVIEW" && (
         <Tap style={styles.alert} onPress={() => setTab("REVIEW")} scaleTo={0.98}>
           <AlertCircle size={18} color={colors.danger} />
@@ -174,6 +173,8 @@ export default function MyListingsScreen() {
       horizontalPadding={isDesktopWeb ? 0 : gutter}
       bottomPadding={spacing.xl}
       ListEmptyComponent={empty}
+      // The Premium pitch sits under the items, not stacked on top of them.
+      ListFooterComponent={!loading && listings.length > 0 ? <PremiumPromo variant="banner" style={{ marginHorizontal: isDesktopWeb ? 0 : gutter, marginTop: spacing.md }} /> : null}
       renderCard={(l, width) => (
         <View style={{ width }}>
           <ListingCard listing={l} width={width} onPress={() => goToProduct(l)} sellerView onToggleSold={() => toggleSold(l)} onEdit={() => navigation.navigate("EditListing", { id: l.id })} />

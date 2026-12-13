@@ -348,7 +348,7 @@ export default function ProductDetailScreen() {
         {!!listing.previousPrice && <Text style={styles.wasPrice}>was {listing.previousPrice.toLocaleString("en-US")}</Text>}
         {!available && (
           <View style={[styles.soldBadge, isReserved && { backgroundColor: colors.gold }]}>
-            <Text style={styles.soldBadgeText}>{isReserved ? "Reserved" : "Sold"}</Text>
+            <Text style={[styles.soldBadgeText, isReserved && { color: colors.onGold }]}>{isReserved ? "Reserved" : "Sold"}</Text>
           </View>
         )}
       </View>
@@ -424,6 +424,12 @@ export default function ProductDetailScreen() {
         </View>
         <ChevronRight size={18} color={colors.textMuted} style={{ marginTop: 12 }} />
       </Tap>
+      {!isOwner && available && !isDesktopWeb && (listing.seller.whatsapp || listing.seller.viber) && (
+        <View style={styles.contactRow}>
+          <Text style={styles.contactLabel}>Also on</Text>
+          <ContactIconButtons contact={{ ...listing.seller, phone: null }} listingTitle={listing.title} size={40} />
+        </View>
+      )}
       {!isOwner && available && (
         <Tap
           style={styles.payRule}
@@ -535,7 +541,7 @@ export default function ProductDetailScreen() {
       )}
       <Tap style={[styles.primaryButton, { flex: 1 }, isSold && styles.buttonDisabled]} onPress={() => messageSeller()} disabled={startingChat || isSold}>
         {startingChat ? <ActivityIndicator color="#fff" /> : <MessageCircle size={18} color="#fff" />}
-        <Text style={styles.primaryButtonText}>{isSold ? "This item is sold" : available ? "Chat to buy" : "Chat"}</Text>
+        <Text style={styles.primaryButtonText} numberOfLines={1}>{isSold ? "This item is sold" : available ? "Chat to buy" : "Chat"}</Text>
       </Tap>
     </View>
   );
@@ -618,7 +624,6 @@ export default function ProductDetailScreen() {
         {similarRail && <View style={{ marginTop: spacing.lg }}>{similarRail}</View>}
       </Animated.ScrollView>
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.sm) + spacing.xs, paddingHorizontal: gutter }]}>
-        {!isOwner && available && <ContactIconButtons contact={{ ...listing.seller, phone: null }} listingTitle={listing.title} size={50} />}
         <View style={{ flex: 1 }}>{primaryAction}</View>
       </View>
       <OfferSheet visible={offerOpen} onClose={() => setOfferOpen(false)} listingPrice={listing.price} title="Make an offer" onSubmit={sendOffer} />
@@ -690,6 +695,8 @@ const useStyles = makeStyles((colors) => ({
     padding: spacing.md,
     marginTop: spacing.lg,
   },
+  contactRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.md, paddingLeft: 44 + spacing.sm + 2 },
+  contactLabel: { fontSize: fontSize.caption, color: colors.textMuted },
   sellerRow: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm + 2 },
   // The one "how to pay safely" line, as the seller card's footer.
   payRule: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, marginTop: spacing.md, paddingTop: spacing.sm + 4, borderTopWidth: 1, borderTopColor: colors.border },

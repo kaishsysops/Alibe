@@ -412,17 +412,20 @@ function Card({ icon: Icon, color, title, text, children }: { icon: typeof Ship;
   );
 }
 
-function BigButton({ label, onPress, busy, disabled, tone }: { label: string; onPress: () => void; busy?: boolean; disabled?: boolean; tone?: "primary" | "success" }) {
+// `quiet`: a tonal button for an action that's available but not the next
+// step yet (e.g. confirming money the buyer hasn't said they've sent).
+function BigButton({ label, onPress, busy, disabled, tone }: { label: string; onPress: () => void; busy?: boolean; disabled?: boolean; tone?: "primary" | "success" | "quiet" }) {
   const styles = useStyles();
   const { colors } = useTheme();
+  const quiet = tone === "quiet";
   return (
     <Tap
-      style={[styles.bigButton, { backgroundColor: tone === "success" ? colors.success : colors.primary }, (disabled || busy) && { opacity: 0.5 }]}
+      style={[styles.bigButton, { backgroundColor: tone === "success" ? colors.success : quiet ? colors.primaryTint : colors.primary }, (disabled || busy) && { opacity: 0.5 }]}
       onPress={onPress}
       disabled={disabled || busy}
       scaleTo={0.97}
     >
-      {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.bigButtonText}>{label}</Text>}
+      {busy ? <ActivityIndicator color={quiet ? colors.primaryText : "#fff"} /> : <Text style={[styles.bigButtonText, quiet && { color: colors.primaryText }]}>{label}</Text>}
     </Tap>
   );
 }
@@ -982,12 +985,17 @@ function PaymentCard({ order, onChange }: { order: Order; onChange: (o: Order) =
         </Text>
         {chosen === "BANK_TRANSFER" && !received && !card?.hasBankDetails && (
           <Tap style={styles.payHint} onPress={() => navigation.navigate("SellerAccount")} scaleTo={0.98}>
-            <Landmark size={16} color={colors.gold} />
+            <Landmark size={16} color={colors.goldText} />
             <Text style={styles.payHintText}>Add your bank account in Seller account so buyers see where to send it. Until then, send it in the chat.</Text>
           </Tap>
         )}
         {!received && chosen !== "ALIBE_PAY" && (
-          <BigButton label={paidSaid ? "Yes, I've got the money" : "I've received the payment"} onPress={() => run(() => api.orderReceived(order.id), "Marked as paid. The buyer has been told.")} busy={paying} />
+          <BigButton
+            label={paidSaid ? "Yes, I've got the money" : "I've received the payment"}
+            tone={paidSaid ? "primary" : "quiet"}
+            onPress={() => run(() => api.orderReceived(order.id), "Marked as paid. The buyer has been told.")}
+            busy={paying}
+          />
         )}
       </View>
     );
@@ -1178,7 +1186,7 @@ const useStyles = makeStyles((colors) => ({
   itemThumb: { width: 72, height: 72, borderRadius: radius.md, backgroundColor: colors.skeleton },
   itemTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
   itemQty: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted },
-  itemPrice: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.price, marginTop: 2 },
+  itemPrice: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: 2 },
   itemMeta: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 },
 
   steps: { flexDirection: "row", alignItems: "flex-start", paddingHorizontal: spacing.xs },
@@ -1209,7 +1217,7 @@ const useStyles = makeStyles((colors) => ({
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
 
   stepHeading: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text, marginTop: spacing.md + 4, marginBottom: spacing.sm + 2 },
-  quote: { borderLeftWidth: 3, borderLeftColor: colors.primaryLight, paddingLeft: spacing.sm + 4, paddingVertical: 2 },
+  quote: { padding: spacing.sm + 4, borderRadius: radius.md, backgroundColor: colors.background },
   quoteText: { fontSize: fontSize.base, color: colors.text, lineHeight: fontSize.base * 1.45, fontStyle: "italic" },
   secondaryButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, height: controlHeight.secondary, borderRadius: radius.pill, backgroundColor: colors.primaryTint, marginTop: spacing.sm + 4 },
   secondaryButtonText: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.primaryText },

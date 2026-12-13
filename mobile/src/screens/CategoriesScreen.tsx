@@ -156,7 +156,7 @@ export default function CategoriesScreen() {
                   <FadeIn key={c.id} delay={Math.min(i, 9) * 40}>
                     <CategoryTile
                       name={c.name}
-                      subtitle={`${(c.listingCount ?? 0).toLocaleString("en-US")} items${inside ? "  ›" : ""}`}
+                      subtitle={`${c.listingCount ? `${c.listingCount.toLocaleString("en-US")} ${c.listingCount === 1 ? "item" : "items"}` : "Nothing yet"}${inside ? "  ›" : ""}`}
                       image={c.photo ?? undefined}
                       Icon={TileIcon}
                       color={color}

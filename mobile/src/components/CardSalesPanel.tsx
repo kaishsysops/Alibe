@@ -248,7 +248,7 @@ const useStyles = makeStyles((colors) => ({
   rowHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   rowTitle: { flex: 1, fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text },
   testPill: { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.gold },
-  testText: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: "#fff" },
+  testText: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.onGold },
   line: { fontSize: fontSize.sm, color: colors.textMuted },
   box: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start", padding: spacing.sm + 2, borderRadius: radius.md, backgroundColor: colors.background },
   boxText: { flex: 1, fontSize: fontSize.sm, color: colors.text, lineHeight: fontSize.sm * 1.45 },

@@ -8,6 +8,7 @@ import * as ImagePicker from "expo-image-picker";
 import { ImagePlus, ChevronLeft, ChevronRight, Check, TrendingUp, Star, X, Plus, Phone, ShieldCheck } from "lucide-react-native";
 import { api, Category, Atoll, Island, newClientId, errorMessage, Listing, ListingAttributes, DeliveryOption, uploadMedia, mediaUrl, SellerMe } from "../api/client";
 import { useAuth, DRAFT_PREFIX } from "../api/AuthContext";
+import { haptics } from "../utils/haptics";
 import { useToast } from "../components/Toast";
 import WebNavBar from "../components/WebNavBar";
 import Tap from "../components/Tap";
@@ -146,7 +147,12 @@ function SellForm() {
       .catch(() => {})
       .finally(() => (navigation as any).setParams({ copyFrom: undefined }));
   }, [hydrated, copyFrom]);
-  const update = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
+  // The reason Continue didn't work, shown next to the field it's about.
+  const [fieldError, setFieldError] = useState<{ field: "photos" | "title" | "price" | "category" | "island"; text: string } | null>(null);
+  const update = (patch: Partial<Draft>) => {
+    setFieldError(null);
+    setDraft((d) => ({ ...d, ...patch }));
+  };
   const { step, images, coverIndex, title, description, price, condition, categoryId, islandId } = draft;
   const attributes = draft.attributes ?? {};
   const categoryTree = useMemo(() => buildCategoryTree(categories), [categories]);
@@ -294,18 +300,28 @@ function SellForm() {
     }
   });
 
-  const stepError = (): string | null => {
-    if (step === 0 && images.length === 0) return "Add at least one photo so buyers know what they're getting.";
-    if (step === 1 && title.trim().length < 3) return "Give your item a title of at least 3 characters.";
-    if (step === 1 && !price) return "Add a price. Use 0 if you're giving it away.";
-    if (step === 2 && !categoryId) return "Pick a category.";
-    if (step === 3 && !islandId) return "Pick the island buyers will collect from.";
+  const stepError = (): NonNullable<typeof fieldError> | null => {
+    if (step === 0 && images.length === 0) return { field: "photos", text: "Add at least one photo so buyers know what they're getting." };
+    if (step === 1 && title.trim().length < 3) return { field: "title", text: "Give your item a title of at least 3 characters." };
+    if (step === 1 && !price) return { field: "price", text: "Add a price. Use 0 if you're giving it away." };
+    if (step === 2 && !categoryId) return { field: "category", text: "Pick a category." };
+    if (step === 3 && !islandId) return { field: "island", text: "Pick the island buyers will collect from." };
     return null;
   };
 
+  const errorFor = (field: NonNullable<typeof fieldError>["field"]) =>
+    fieldError?.field === field ? (
+      <Text style={styles.fieldError} accessibilityRole="alert">
+        {fieldError.text}
+      </Text>
+    ) : null;
+
   const goNext = () => {
     const error = stepError();
-    if (error) return toast.error(error);
+    if (error) {
+      setFieldError(error);
+      return haptics.error();
+    }
     if (step === STEPS.length - 1) return publish();
     update({ step: step + 1 });
   };
@@ -335,6 +351,7 @@ function SellForm() {
         <Text style={styles.subheader}>
           {images.length > 0 ? "Tap a photo to make it the cover. Buyers see the cover first." : `Up to ${MAX_IMAGES} photos${standing?.premium ? "" : " (12 with Premium)"}. Bright, clear shots sell faster.`}
         </Text>
+        {errorFor("photos")}
         <View style={styles.photoGrid}>
           {images.map((uri, i) => (
             <Tap key={uri + i} style={[styles.photoTile, i === coverIndex && styles.photoTileCover]} onPress={() => update({ coverIndex: i })} scaleTo={0.94}>
@@ -362,12 +379,14 @@ function SellForm() {
         <Text style={styles.header}>Describe it</Text>
         <Text style={styles.subheader}>The key details buyers ask about first.</Text>
         <Text style={styles.fieldLabel}>Title</Text>
-        <TextInput style={styles.input} value={title} onChangeText={(t) => update({ title: t })} placeholder="e.g. iPhone 13 Pro 256GB" placeholderTextColor={colors.textMuted} maxLength={80} returnKeyType="next" />
+        <TextInput style={[styles.input, fieldError?.field === "title" && styles.inputError]} value={title} onChangeText={(t) => update({ title: t })} placeholder="e.g. iPhone 13 Pro 256GB" placeholderTextColor={colors.textMuted} maxLength={80} returnKeyType="next" />
+        {errorFor("title")}
         <Text style={styles.fieldLabel}>Price</Text>
-        <View style={styles.priceField}>
+        <View style={[styles.priceField, fieldError?.field === "price" && styles.inputError]}>
           <Text style={styles.currency}>MVR</Text>
           <TextInput style={styles.priceInput} value={price} onChangeText={(t) => update({ price: t.replace(/\D/g, "") })} keyboardType="number-pad" placeholder="0" placeholderTextColor={colors.textMuted} maxLength={9} />
         </View>
+        {errorFor("price")}
         {hintText && <Text style={styles.helper}>{hintText}</Text>}
         <Text style={styles.fieldLabel}>How many do you have?</Text>
         <QuantityStepper value={draft.quantity ?? 1} onChange={(n) => update({ quantity: n })} label="How many do you have" />
@@ -404,6 +423,7 @@ function SellForm() {
       <View>
         <Text style={styles.header}>Category and condition</Text>
         <Text style={styles.subheader}>Helps the right buyers find it.</Text>
+        {errorFor("category")}
         <Text style={styles.fieldLabel}>Category</Text>
         <CategoryPicker
           categories={categories}
@@ -452,6 +472,7 @@ function SellForm() {
       <View>
         <Text style={styles.header}>Where is it?</Text>
         <Text style={styles.subheader}>Pick the island buyers will collect from.</Text>
+        {errorFor("island")}
         <View style={{ marginBottom: spacing.lg }}>
           <IslandPicker atolls={atolls} value={islandId} onChange={(id) => update({ islandId: id })} mapHeight={360} />
         </View>
@@ -728,6 +749,8 @@ const useStyles = makeStyles((colors) => ({
   coverBadge: { position: "absolute", left: 6, bottom: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
   coverBadgeMuted: { backgroundColor: "rgba(20,20,20,0.4)" },
   removeBadge: { position: "absolute", right: 6, top: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: "rgba(20,20,20,0.55)", alignItems: "center", justifyContent: "center" },
+  fieldError: { fontSize: fontSize.sm, color: colors.danger, marginTop: spacing.xs + 2, fontWeight: fontWeight.semibold },
+  inputError: { borderColor: colors.danger, borderWidth: 1.5 },
   fieldLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text, marginBottom: spacing.sm, marginTop: spacing.md },
   groupLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted, marginBottom: spacing.sm },
   input: {

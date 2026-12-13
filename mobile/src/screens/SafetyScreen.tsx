@@ -23,7 +23,7 @@ const PROTECTIONS = [
   { Icon: Ban, title: "Block in one tap", text: "Blocked people can't message you or see your listings." },
 ];
 
-const RULES = ["Never pay before the item is in your hands.", "Never share your secret code early.", "Never pay with gift cards or crypto.", "Keep chats inside Alibe so we can warn you."];
+const RULES = ["Pay with Alibe Pay, or only once the item is in your hands.", "Never share your secret code early.", "Never pay with gift cards or crypto.", "Keep chats inside Alibe so we can warn you."];
 
 export default function SafetyScreen() {
   const styles = useStyles();

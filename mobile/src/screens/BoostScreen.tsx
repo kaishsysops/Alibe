@@ -86,11 +86,10 @@ export default function BoostScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { paddingHorizontal: gutter }]}>
         {/* The item, as it'll look boosted */}
         <View style={styles.hero}>
-          <View style={styles.glow} />
           <View style={styles.preview}>
             {listing?.images[0] ? <Image source={{ uri: mediaUrl(listing.images[0]) }} style={styles.previewImage} contentFit="cover" /> : <View style={[styles.previewImage, { backgroundColor: colors.skeleton }]} />}
             <View style={styles.featured}>
-              <Sparkles size={11} color="#fff" />
+              <Sparkles size={11} color={colors.onGold} />
               <Text style={styles.featuredText}>Featured</Text>
             </View>
             <View style={styles.previewBody}>
@@ -131,7 +130,7 @@ export default function BoostScreen() {
             </View>
             <Text style={styles.lockedTitle}>Boosts are for verified sellers</Text>
             <Text style={styles.lockedText}>It keeps the top of Alibe trustworthy. Verifying is free and takes a minute.</Text>
-            <Tap style={[styles.button, { backgroundColor: colors.verified, alignSelf: "stretch" }]} onPress={() => navigation.navigate("Verify")} scaleTo={0.97}>
+            <Tap style={[styles.button, { backgroundColor: colors.primary, alignSelf: "stretch" }]} onPress={() => navigation.navigate("Verify")} scaleTo={0.97}>
               <Text style={styles.buttonText}>Get verified</Text>
             </Tap>
           </FadeIn>
@@ -209,11 +208,10 @@ const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   scroll: { paddingVertical: spacing.md, paddingBottom: spacing.xl, width: "100%", maxWidth: contentWidth.form, alignSelf: "center", gap: spacing.md, flexGrow: 1, justifyContent: "center" },
   hero: { height: 210, alignItems: "center", justifyContent: "center", borderRadius: radius.lg, backgroundColor: `${colors.gold}14`, overflow: "hidden" },
-  glow: { position: "absolute", width: 260, height: 260, borderRadius: 130, backgroundColor: `${colors.gold}22` },
   preview: { width: 150, backgroundColor: colors.card, borderRadius: radius.md, overflow: "hidden", transform: [{ rotate: "-4deg" }], ...cardShadow },
   previewImage: { width: "100%", height: 110 },
   featured: { position: "absolute", top: 8, left: 8, flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 7, height: 20, borderRadius: 10, backgroundColor: colors.gold },
-  featuredText: { color: "#fff", fontSize: fontSize.micro, fontWeight: fontWeight.extrabold },
+  featuredText: { color: colors.onGold, fontSize: fontSize.micro, fontWeight: fontWeight.extrabold },
   previewBody: { padding: 8 },
   previewPrice: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: colors.text },
   previewTitle: { fontSize: fontSize.caption, color: colors.textMuted },

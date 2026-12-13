@@ -42,6 +42,7 @@ export default function ProductGrid({
   onPressItem,
   loading,
   ListHeaderComponent,
+  ListFooterComponent,
   ListEmptyComponent,
   refreshControl,
   containerWidth,
@@ -55,6 +56,8 @@ export default function ProductGrid({
   onPressItem: (l: Listing) => void;
   loading?: boolean;
   ListHeaderComponent?: React.JSX.Element | null;
+  // Shown under the last row (once more pages are loaded).
+  ListFooterComponent?: React.JSX.Element | null;
   ListEmptyComponent?: React.ReactElement;
   refreshControl?: React.ReactElement;
   containerWidth?: number;
@@ -93,7 +96,7 @@ export default function ProductGrid({
       refreshControl={refreshControl}
       onEndReached={onEndReached}
       onEndReachedThreshold={0.6}
-      ListFooterComponent={loadingMore ? <ActivityIndicator style={{ marginVertical: spacing.lg }} /> : undefined}
+      ListFooterComponent={loadingMore ? <ActivityIndicator style={{ marginVertical: spacing.lg }} /> : ListFooterComponent ?? undefined}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       renderItem={({ item, index }) => (

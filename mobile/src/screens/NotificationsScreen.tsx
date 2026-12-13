@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { View, SectionList, RefreshControl } from "react-native";
+import { View, SectionList, RefreshControl, Platform } from "react-native";
 import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { BellOff, MessageCircle, Tag, BellRing, Package, TrendingDown, Wallet, BadgeCheck, Store, CheckCircle2, XCircle, LucideIcon } from "lucide-react-native";
@@ -113,10 +113,9 @@ export default function NotificationsScreen() {
   const renderItem = ({ item, index }: { item: NotificationItem; index: number }) => {
     const meta = metaFor(item);
     const image = "image" in item ? item.image : null;
-    const urgent = item.type === "message" || item.type === "offer" || item.type === "order" || item.type === "purchase";
     return (
       <FadeIn delay={Math.min(index, 8) * 30}>
-        <Tap style={[styles.row, urgent && { borderLeftColor: meta.tint }]} onPress={() => open(item)} scaleTo={0.98}>
+        <Tap style={styles.row} onPress={() => open(item)} scaleTo={0.98}>
           <View>
             {image ? (
               <ListingImage uri={image} style={styles.thumb} />
@@ -172,7 +171,7 @@ export default function NotificationsScreen() {
       ListHeaderComponent={
         data.items.length ? (
           <Text style={styles.summary}>
-            {data.total ? `${data.total} ${data.total === 1 ? "thing needs" : "things need"} you` : "Nothing urgent"} · pull down to refresh
+            {data.total ? `${data.total} ${data.total === 1 ? "thing needs" : "things need"} you` : "Nothing urgent"}{Platform.OS === "web" ? "" : " · pull down to refresh"}
           </Text>
         ) : undefined
       }
@@ -224,7 +223,7 @@ const useStyles = makeStyles((colors) => ({
   header: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.xs },
   summary: { fontSize: fontSize.sm, color: colors.textMuted, marginBottom: spacing.xs },
   section: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.textMuted, textTransform: "uppercase", letterSpacing: 0.7, marginTop: spacing.md, marginBottom: spacing.sm },
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, padding: spacing.sm + 4, borderRadius: radius.lg, backgroundColor: colors.card, borderLeftWidth: 3, borderLeftColor: "transparent", ...cardShadow },
+  row: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, padding: spacing.sm + 4, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow },
   thumb: { width: 52, height: 52, borderRadius: radius.md, backgroundColor: colors.skeleton },
   iconThumb: { alignItems: "center", justifyContent: "center" },
   typeIcon: { position: "absolute", right: -4, bottom: -4, width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.card, alignItems: "center", justifyContent: "center" },

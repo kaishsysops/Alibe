@@ -77,8 +77,8 @@ export default function SavedSearchesScreen() {
       ListEmptyComponent={
         <EmptyState
           icon={Bookmark}
-          title="No saved searches"
-          message={'Search for something, then tap "Save" to get alerted when new matches are listed.'}
+          title="No search alerts yet"
+          message={'Search for something, then tap "Alert me when new matches appear". We\'ll tell you when one is listed.'}
           actionLabel="Go to search"
           onAction={() => navigation.navigate("Tabs", { screen: "SearchTab" })}
         />
@@ -114,7 +114,7 @@ export default function SavedSearchesScreen() {
       <View style={styles.container}>
         <WebNavBar />
         <View style={styles.desktopColumn}>
-          <Text style={styles.header}>Saved searches</Text>
+          <Text style={styles.header}>Search alerts</Text>
           {list}
         </View>
       </View>
@@ -122,7 +122,7 @@ export default function SavedSearchesScreen() {
   }
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Saved searches" />
+      <ScreenHeader title="Search alerts" />
       {list}
     </View>
   );

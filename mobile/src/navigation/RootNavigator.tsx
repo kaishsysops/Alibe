@@ -6,6 +6,8 @@ import { FocusSettle } from "../components/Motion";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { useAuth } from "../api/AuthContext";
+import SignInPrompt from "../components/SignInPrompt";
+import { Camera, MessageCircle, UserRound } from "lucide-react-native";
 import { useTheme } from "../theme/ThemeContext";
 import { DEFAULT_ACCENT } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
@@ -131,11 +133,19 @@ function settle<P extends object>(Screen: React.ComponentType<P>) {
     );
   };
 }
+// Tabs that need an account show guests a sign-in prompt instead of an empty
+// shell (a "?" profile, a sell form they can't post).
+function forMembers<P extends object>(Screen: React.ComponentType<P>, prompt: React.ComponentProps<typeof SignInPrompt>) {
+  return function MembersOnly(props: P) {
+    const { user } = useAuth();
+    return user ? <Screen {...props} /> : <SignInPrompt {...prompt} />;
+  };
+}
 const HomeTabScreen = settle(HomeScreen);
 const SearchTabScreen = settle(SearchScreen);
-const SellTabScreen = settle(SellScreen);
-const ChatsTabScreen = settle(ChatsScreen);
-const ProfileTabScreen = settle(ProfileScreen);
+const SellTabScreen = settle(forMembers(SellScreen, { icon: Camera, title: "Sell something", message: "Sign in to post an item. It takes a minute, and buyers can message you straight away." }));
+const ChatsTabScreen = settle(forMembers(ChatsScreen, { icon: MessageCircle, title: "Your chats", message: "Sign in to message sellers, make offers and follow your orders." }));
+const ProfileTabScreen = settle(forMembers(ProfileScreen, { icon: UserRound, title: "Your profile", message: "Sign in to see your orders, saved items and listings." }));
 
 function Tabs() {
   const { isDesktopWeb } = useResponsive();

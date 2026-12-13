@@ -133,7 +133,7 @@ export default function FavoritesScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Saved items" subtitle={loading ? undefined : `${saved.length} saved`} />
+      <ScreenHeader title="Saved items" subtitle={loading || !saved.length ? undefined : `${saved.length} saved`} />
       {grid}
     </View>
   );

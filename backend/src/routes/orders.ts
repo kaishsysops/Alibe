@@ -85,8 +85,11 @@ async function serializeOrder(o: FullOrder, viewerId: string) {
   };
 }
 
-async function systemMessage(tx: Tx, order: Order, senderId: string, text: string) {
-  await tx.message.create({ data: { conversationId: order.conversationId, senderId, text } });
+// `note`: an order update the app draws as a centred note ("Sold to you for
+// MVR 500..."), marked by a "system:" clientId. First-person lines posted for
+// someone ("I'll pay MVR 500 by bank transfer.") stay as that person's bubble.
+async function systemMessage(tx: Tx, order: Order, senderId: string, text: string, note = true) {
+  await tx.message.create({ data: { conversationId: order.conversationId, senderId, text, ...(note ? { clientId: `system:${crypto.randomUUID()}` } : {}) } });
   await tx.conversation.update({ where: { id: order.conversationId }, data: { updatedAt: new Date() } });
 }
 
@@ -300,7 +303,7 @@ ordersRouter.post("/:id/share-code", async (req, res) => {
   if (!order) return res.status(404).json({ error: "This order no longer exists." });
   if (order.buyerId !== userId) return res.status(403).json({ error: "Only the buyer can share the handover code." });
   if (order.status !== "DISPATCHED") return res.status(409).json({ error: "You can share the code once the seller has sent the item." });
-  await prisma.$transaction(async (tx) => systemMessage(tx, order, userId, `I've received the item. My handover code is ${order.handoverCode}.`));
+  await prisma.$transaction(async (tx) => systemMessage(tx, order, userId, `I've received the item. My handover code is ${order.handoverCode}.`, false));
   notifyUser(order.sellerId, "The buyer received the item", "Open the order and enter their handover code to finish the delivery.", { type: "order", orderId: order.id, conversationId: order.conversationId });
   res.status(204).send();
 });
@@ -367,7 +370,7 @@ ordersRouter.post("/:id/pay-with", async (req, res) => {
   if (order.payWith !== method) {
     await prisma.$transaction(async (tx) => {
       await tx.order.update({ where: { id: order.id }, data: { payWith: method } });
-      await systemMessage(tx, order, order.buyerId, `I'll pay ${formatMvr(order.amount)} by ${PAY_LABEL[method]}.`);
+      await systemMessage(tx, order, order.buyerId, `I'll pay ${formatMvr(order.amount)} by ${PAY_LABEL[method]}.`, false);
     });
     notifyUser(order.sellerId, "How the buyer will pay", `${order.listing.title}: by ${PAY_LABEL[method]}.`, { type: "order", orderId: order.id, conversationId: order.conversationId });
   }
@@ -382,7 +385,7 @@ ordersRouter.post("/:id/paid", async (req, res) => {
   if (order.payWith !== "BANK_TRANSFER" && order.payWith !== "CASH") return res.status(409).json({ error: "Choose bank transfer or cash first." });
   const { count } = await prisma.order.updateMany({ where: { id: order.id, buyerPaidAt: null, status: { in: [...OPEN] } }, data: { buyerPaidAt: new Date() } });
   if (count) {
-    await prisma.$transaction((tx) => systemMessage(tx, order, order.buyerId, order.payWith === "CASH" ? `Paid ${formatMvr(order.amount)} in cash.` : `Sent ${formatMvr(order.amount)} by bank transfer. Please check it arrived.`));
+    await prisma.$transaction((tx) => systemMessage(tx, order, order.buyerId, order.payWith === "CASH" ? `Paid ${formatMvr(order.amount)} in cash.` : `Sent ${formatMvr(order.amount)} by bank transfer. Please check it arrived.`, false));
     notifyUser(order.sellerId, order.payWith === "CASH" ? "The buyer says they paid in cash" : "The buyer sent a bank transfer", `${order.listing.title}: ${formatMvr(order.amount)}. Confirm once you have it.`, { type: "order", orderId: order.id, conversationId: order.conversationId });
   }
   const full = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
@@ -397,7 +400,7 @@ ordersRouter.post("/:id/received", async (req, res) => {
   if (order.status === "CANCELLED") return res.status(409).json({ error: "This order was cancelled." });
   const { count } = await prisma.order.updateMany({ where: { id: order.id, sellerReceivedAt: null }, data: { sellerReceivedAt: new Date(), payWith: order.payWith ?? "CASH" } });
   if (count) {
-    await prisma.$transaction((tx) => systemMessage(tx, order, order.sellerId, `Got your payment of ${formatMvr(order.amount)}. Thanks!`));
+    await prisma.$transaction((tx) => systemMessage(tx, order, order.sellerId, `Got your payment of ${formatMvr(order.amount)}. Thanks!`, false));
     notifyUser(order.buyerId, "Payment received", `${order.listing.title}: the seller confirmed your payment.`, { type: "order", orderId: order.id, conversationId: order.conversationId });
   }
   const full = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });

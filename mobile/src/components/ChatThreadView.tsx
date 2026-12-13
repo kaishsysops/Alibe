@@ -48,6 +48,8 @@ type Row = {
   offer?: Offer;
   flag?: Message["flag"];
   divider?: boolean;
+  // Order updates Alibe posts in the chat ("Sold to you for MVR 500...").
+  system?: boolean;
 };
 
 function MaybeSlideIn({ animate, style, children }: { animate: boolean; style: any; children: React.ReactNode }) {
@@ -324,6 +326,7 @@ export default function ChatThreadView({
         media: m.mediaUrl && m.mediaType ? { uri: mediaUrl(m.mediaUrl)!, type: m.mediaType } : undefined,
         offer: m.offerId ? offersById.get(m.offerId) : undefined,
         flag: m.flag,
+        system: !!m.clientId?.startsWith("system:"),
       });
     }
     for (const p of pending) {
@@ -362,9 +365,9 @@ export default function ChatThreadView({
   const orderBarLabel = !order
     ? ""
     : order.status === "AWAITING_DISPATCH"
-    ? isBuyer ? "Order confirmed · See your secret code" : "Next step: send the item"
+    ? isBuyer ? "Order confirmed · Your code" : "Next step: send the item"
     : order.status === "DISPATCHED"
-    ? isBuyer ? "On its way · See your secret code" : "Next step: enter the buyer's code"
+    ? isBuyer ? "On its way · Your code" : "Next step: enter the buyer's code"
     : order.status === "DELIVERED"
     ? "Delivered · View order"
     : "Problem reported · View order";
@@ -474,9 +477,17 @@ export default function ChatThreadView({
 
       {showPayTip && (
         <View style={styles.payTip} accessibilityRole="alert">
-          <ShieldAlert size={18} color={colors.gold} />
+          <ShieldAlert size={18} color={colors.goldText} />
           <Text style={styles.payTipText}>
-            <Text style={{ fontWeight: fontWeight.extrabold }}>Never pay in full before you have the item.</Text> Pay on pickup, or send part now and the rest when it arrives.
+            {listing.acceptsCard ? (
+              <>
+                <Text style={{ fontWeight: fontWeight.extrabold }}>Pay with Alibe Pay.</Text> The seller is paid only after you have the item.
+              </>
+            ) : (
+              <>
+                <Text style={{ fontWeight: fontWeight.extrabold }}>Pay only when you have the item,</Text> on pickup or when it arrives.
+              </>
+            )}
           </Text>
           <Tap onPress={() => setPayTipClosed(true)} hitSlop={10} scaleTo={0.85} accessibilityLabel="Close tip">
             <X size={16} color={colors.textMuted} />
@@ -512,6 +523,14 @@ export default function ChatThreadView({
                 <View style={styles.newLine} />
                 <Text style={styles.newText}>New messages</Text>
                 <View style={styles.newLine} />
+              </View>
+            );
+          }
+          if (item.system) {
+            return (
+              <View style={styles.systemNote} accessibilityRole="text">
+                <Package size={14} color={colors.textMuted} />
+                <Text style={styles.systemNoteText}>{item.text}</Text>
               </View>
             );
           }
@@ -662,7 +681,7 @@ const useStyles = makeStyles((colors) => ({
   },
   listingThumb: { width: 44, height: 44, borderRadius: radius.sm, backgroundColor: colors.skeleton },
   listingTitle: { fontSize: fontSize.base, color: colors.text, fontWeight: fontWeight.semibold },
-  listingPrice: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText, marginTop: 1 },
+  listingPrice: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text, marginTop: 1 },
   trustRow: { paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   orderBar: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, marginHorizontal: spacing.md, marginTop: spacing.sm, paddingHorizontal: spacing.md, minHeight: 48, borderRadius: radius.md, backgroundColor: colors.primaryTint },
   orderBarAction: { backgroundColor: colors.primary },
@@ -673,6 +692,8 @@ const useStyles = makeStyles((colors) => ({
   stripText: { color: colors.primaryText, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
   listContent: { paddingHorizontal: spacing.md, paddingVertical: spacing.md, gap: 6 },
   dayLabel: { alignSelf: "center", fontSize: fontSize.caption, color: colors.textMuted, fontWeight: fontWeight.semibold, marginVertical: spacing.sm },
+  systemNote: { flexDirection: "row", alignItems: "center", alignSelf: "center", gap: spacing.xs + 2, maxWidth: "85%", marginVertical: spacing.sm, paddingHorizontal: spacing.sm + 4, paddingVertical: spacing.xs + 2, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  systemNoteText: { flexShrink: 1, fontSize: fontSize.caption, color: colors.textMuted, textAlign: "center" },
   newDivider: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginVertical: spacing.sm },
   newLine: { flex: 1, height: 1, backgroundColor: colors.danger, opacity: 0.4 },
   newText: { fontSize: fontSize.caption, color: colors.danger, fontWeight: fontWeight.bold },
