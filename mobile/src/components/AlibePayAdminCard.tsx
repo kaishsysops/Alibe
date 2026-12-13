@@ -61,7 +61,7 @@ export default function AlibePayAdminCard({ cardMode }: { cardMode?: "live" | "s
       <Text style={styles.help}>
         {data.launched
           ? `Live for everyone${data.launchedAt ? ` since ${new Date(data.launchedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}` : ""}.`
-          : "Only staff see Alibe Pay right now, so you can try it (with test mode) before anyone else. Launch when you're ready."}
+          : "Not launched yet. While test mode is on, any account can try it with pretend money. Launch when you're ready."}
       </Text>
       <View style={styles.row}>
         <Rocket size={18} color={colors.textMuted} />

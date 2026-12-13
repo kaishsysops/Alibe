@@ -94,13 +94,15 @@ export async function alibePayBadges(sellerIds: string[]) {
 }
 
 // Test mode is a pretend checkout (no real money), switched on site-wide for a
-// day at a time. For item sales only Alibe staff accounts get it, so a real
-// buyer can never "pay" a seller with pretend money and have them ship.
-// Before Alibe Pay is launched (src/alibePay.ts) it's the same: staff only.
+// day at a time by an admin. Any signed-in buyer can use it, so the owner can
+// test with ordinary accounts; every test payment says "test payment, no real
+// money" in the chat and its payout is a pretend transfer.
+// Live BML before Alibe Pay is launched (src/alibePay.ts): staff only.
 export async function buyerCanPayByCard(buyerId: string | undefined) {
   const [mode, pay] = await Promise.all([cardMode(), alibePaySettings()]);
   if (mode === "live" && pay.launched) return true;
   if (mode === "off" || !buyerId) return false;
+  if (mode === "simulated") return true;
   const u = await prisma.user.findUnique({ where: { id: buyerId }, select: { isAdmin: true, staffRoles: true } });
   return !!u && (u.isAdmin || u.staffRoles.length > 0);
 }
@@ -168,7 +170,7 @@ export async function startOrderCardPayment(orderId: string, buyerId: string) {
   if (order.amount <= 0) throw new CardError(409, "There's nothing to pay for this order.");
   const state = await sellerCardState(order.sellerId);
   if (!state.accepts) throw new CardError(409, "This seller doesn't take card payments right now. Please pay them directly.");
-  if (!(await buyerCanPayByCard(buyerId))) throw new CardError(409, "Card payments are in test mode, so only Alibe staff can try them. Please pay the seller directly.");
+  if (!(await buyerCanPayByCard(buyerId))) throw new CardError(409, "Card payments are not open yet. Please pay the seller directly.");
   const recent = order.cardPayments.filter((p) => p.createdAt.getTime() > Date.now() - 3600_000).length;
   if (recent >= MAX_CHECKOUTS_PER_HOUR) throw new CardError(429, "Too many card payment attempts. Please wait a while and try again.");
 

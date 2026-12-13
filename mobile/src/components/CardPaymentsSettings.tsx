@@ -147,7 +147,7 @@ export default function CardPaymentsSettings() {
               <AlertTriangle size={16} color={colors.gold} />
               <Text style={styles.noteText}>
                 {data.mode === "simulated"
-                  ? "Alibe is testing Alibe Pay right now (no real money), so only Alibe staff can try it."
+                  ? "Alibe Pay is in test mode right now: buyers can try it, but no real money moves."
                   : "Alibe Pay isn't switched on across Alibe yet. Set this up now and buyers will see it as soon as it is."}
               </Text>
             </View>
