@@ -510,7 +510,7 @@ export type SiteNow = {
   discounts: Array<Pick<Discount, "label" | "percent" | "appliesTo" | "endsOn">>;
   season: Season | null;
   // Alibe Pay: launched by admins; `promo` while the launch campaign runs.
-  alibePay?: { launched: boolean; promo: boolean; verifiedSellers?: boolean };
+  alibePay?: { launched: boolean; promo: boolean; verifiedSellers?: boolean; feeTiers?: Array<{ upTo: number | null; percent: number }>; feeMinimum?: number };
 };
 export type AlibePaySettings = { launched: boolean; verifiedSellers: boolean; launchedAt: string | null };
 export type SellerApplicationItem = {

@@ -57,14 +57,16 @@ export function shareToFacebook(p: SharePayload) {
   return open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(p.url)}`);
 }
 
-// Instagram has no "share a link" address: copy the link, then open the app
-// so it can go in a story (link sticker), a message or the bio.
+// Instagram has no "share a link" address. On phones the system share menu
+// lists Instagram (story, message), so that's what opens; the link is also
+// copied for pasting. On a computer: copy, then open Instagram's messages.
+// (Opening instagram.com in a tab on a phone looked like "nothing happened".)
 export async function shareToInstagram(p: SharePayload) {
-  const copied = copyLink(p);
-  if (Platform.OS === "web") {
-    open("https://www.instagram.com/");
+  const copied = copyLink(p).catch(() => {});
+  if (canShareNatively()) {
+    await shareNatively(p);
   } else {
-    await Linking.openURL("instagram://app").catch(() => Linking.openURL("https://www.instagram.com/"));
+    await open("https://www.instagram.com/direct/inbox/");
   }
   await copied;
 }

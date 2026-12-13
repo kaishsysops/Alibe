@@ -32,9 +32,14 @@ function Screens() {
 }
 
 // The web version: no scroll bars anywhere (the phone apps turn them off per list).
+// On touch screens, text boxes are at least 16px: iPhone Safari zooms the whole
+// page into any smaller input when the keyboard opens (the chat box did this).
+// This keeps pinch-zoom working, unlike a maximum-scale viewport.
 if (Platform.OS === "web" && typeof document !== "undefined") {
   const style = document.createElement("style");
-  style.textContent = "* { scrollbar-width: none; -ms-overflow-style: none; } *::-webkit-scrollbar { display: none; width: 0; height: 0; }";
+  style.textContent =
+    "* { scrollbar-width: none; -ms-overflow-style: none; } *::-webkit-scrollbar { display: none; width: 0; height: 0; }" +
+    " @media (pointer: coarse) { input, textarea, select { font-size: 16px !important; } }";
   document.head.appendChild(style);
 }
 

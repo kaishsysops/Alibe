@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { prisma } from "./db.js";
 import { cached, invalidate } from "./cache.js";
+import { moneySettings } from "./money.js";
 
 // Alibe Pay: what people see of card payments for item sales (src/orderCard.ts).
 // Buyer pays Alibe by card, Alibe holds it until they have the item, then pays
@@ -42,8 +43,16 @@ export async function saveAlibePay(input: z.infer<typeof alibePaySchema>) {
 
 // What the app needs to know (public): whether to show Alibe Pay at all, and
 // whether the launch promo is still running.
+// The fee bands are public too: the Alibe Pay page works out a seller's
+// payout from them, so it always matches what admins set.
 export async function alibePayPublic() {
-  const s = await alibePaySettings();
+  const [s, m] = await Promise.all([alibePaySettings(), moneySettings()]);
   const since = s.launchedAt ? Date.now() - new Date(s.launchedAt).getTime() : Infinity;
-  return { launched: s.launched, promo: s.launched && since < LAUNCH_PROMO_DAYS * 86_400_000, verifiedSellers: s.verifiedSellers };
+  return {
+    launched: s.launched,
+    promo: s.launched && since < LAUNCH_PROMO_DAYS * 86_400_000,
+    verifiedSellers: s.verifiedSellers,
+    feeTiers: m.cardFeeTiers,
+    feeMinimum: m.cardFeeMinimum,
+  };
 }

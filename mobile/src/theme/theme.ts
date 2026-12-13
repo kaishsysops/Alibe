@@ -45,13 +45,15 @@ export function buildColors(accent: string, scheme: Scheme = "light") {
     // Raised surfaces that float over photos (back/heart buttons).
     floating: dark ? "rgba(28,28,31,0.92)" : "rgba(255,255,255,0.94)",
     text: dark ? "#F2F2EF" : "#1A1A1A",
-    textMuted: dark ? "#A3A3A0" : "#6B6B6B",
+    textMuted: dark ? "#A3A3A0" : "#5E5E5B",
     // Text drawn on a `text`-coloured background (selected dark chips).
     inverseText: dark ? "#121214" : "#FFFFFF",
-    border: dark ? "#2E2E33" : "#E7E5E0",
+    // Light mode needs a firmer line: #E7E5E0 vanished on the off-white page.
+    border: dark ? "#2E2E33" : "#DAD7CF",
     skeleton: dark ? "#26262A" : "#ECEBE7",
     danger: "#E5484D",
-    success: "#22A45D",
+    // Deeper green in light mode so small green text stays readable on white.
+    success: dark ? "#22A45D" : "#178A4A",
     verified: "#1D9BF0",
     price: mix(accent, "#000000", 0.08),
   };

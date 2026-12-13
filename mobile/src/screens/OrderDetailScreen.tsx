@@ -31,6 +31,7 @@ import * as ImagePicker from "expo-image-picker";
 import DisputePanel from "../components/DisputePanel";
 import { ContactIconButtons } from "../components/ContactButtons";
 import { useAuth, DRAFT_PREFIX } from "../api/AuthContext";
+import PaymentLogos from "../components/PaymentLogos";
 import ScreenHeader from "../components/ScreenHeader";
 import WebNavBar from "../components/WebNavBar";
 import EmptyState from "../components/EmptyState";
@@ -1039,6 +1040,11 @@ function PaymentCard({ order, onChange }: { order: Order; onChange: (o: Order) =
                   )}
                 </View>
                 <Text style={styles.payOptText}>{o.text}</Text>
+                {o.key === "ALIBE_PAY" && (
+                  <View style={{ marginTop: 6 }}>
+                    <PaymentLogos height={20} gap={5} />
+                  </View>
+                )}
               </View>
               <View style={[styles.radio, on && { borderColor: tint }]}>{on && <View style={[styles.radioDot, { backgroundColor: tint }]} />}</View>
             </Tap>

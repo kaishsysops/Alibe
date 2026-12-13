@@ -61,7 +61,7 @@ export default function ShareSheet({
       label: "Instagram",
       bg: INSTAGRAM_PINK,
       icon: <InstagramIcon size={24} color="#fff" />,
-      onPress: run(shareToInstagram, "Link copied. Paste it in your story (link sticker) or a message.", "Instagram"),
+      onPress: run(shareToInstagram, canShareNatively() ? undefined : "Link copied. Paste it in an Instagram message.", "Instagram"),
     },
     { key: "copy", label: "Copy link", bg: colors.background, icon: <Link2 size={24} color={colors.text} />, onPress: run(copyLink, "Link copied. Paste it anywhere to share.") },
     ...(canShareNatively()
