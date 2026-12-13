@@ -1,5 +1,5 @@
 import React from "react";
-import { View } from "react-native";
+import { View, Animated } from "react-native";
 import { Text } from "../i18n/Text";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -44,6 +44,7 @@ export default function ScreenHeader({
   subtitle,
   right,
   floating,
+  backdrop,
 }: {
   title?: string;
   subtitle?: string;
@@ -51,6 +52,9 @@ export default function ScreenHeader({
   // Overlay variant: transparent bar with circular buttons, drawn on top of a
   // full-bleed hero image (product detail).
   floating?: boolean;
+  // Floating only: 0..1 opacity of a solid bar behind the buttons, faded in
+  // once the hero photo has scrolled away so content never runs under them.
+  backdrop?: Animated.AnimatedInterpolation<number> | Animated.Value;
 }) {
   const inConsole = useConsole().inConsole;
   const insets = useSafeAreaInsets();
@@ -61,6 +65,7 @@ export default function ScreenHeader({
       style={[floating ? styles.floatingBar : styles.bar, { paddingTop: insets.top + (floating ? spacing.sm : spacing.xs) }]}
       pointerEvents="box-none"
     >
+      {floating && backdrop && <Animated.View pointerEvents="none" style={[styles.backdrop, { opacity: backdrop }]} />}
       <BackButton variant={floating ? "floating" : "plain"} />
       <View style={styles.titleWrap} pointerEvents="none">
         {!!title && (
@@ -88,6 +93,7 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.background,
     gap: spacing.xs,
   },
+  backdrop: { position: "absolute", top: 0, left: 0, right: 0, bottom: -spacing.sm, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border },
   floatingBar: {
     position: "absolute",
     top: 0,

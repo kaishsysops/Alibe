@@ -136,6 +136,8 @@ export default function ProductDetailScreen() {
   const [notFound, setNotFound] = useState(false);
   const [similar, setSimilar] = useState<Listing[]>([]);
   const heartPop = useRef(new Animated.Value(1)).current;
+  // Drives the solid header bar that fades in once the photo scrolls away.
+  const scrollY = useRef(new Animated.Value(0)).current;
   const [offerOpen, setOfferOpen] = useState(false);
   // "posted": straight after the seller posted it (invite them to share it).
   const [shareOpen, setShareOpen] = useState<false | "share" | "posted">(false);
@@ -321,6 +323,23 @@ export default function ProductDetailScreen() {
     .filter((def) => listing.attributes?.[def.key] !== undefined)
     .map((def) => ({ label: def.label, value: `${typeof listing.attributes![def.key] === "number" ? Number(listing.attributes![def.key]).toLocaleString("en-US") : listing.attributes![def.key]}${def.unit ? ` ${def.unit}` : ""}` }));
 
+  const delivers = listing.deliveryOptions?.some((d) => d !== "PICKUP") ?? false;
+  const deliveryFact = !listing.deliveryOptions?.length
+    ? null
+    : !delivers
+      ? { text: "Pickup only", pickupOnly: true }
+      : listing.deliveryFee === 0
+        ? { text: "Free delivery", pickupOnly: false }
+        : listing.deliveryFee != null
+          ? { text: `Delivery MVR ${listing.deliveryFee.toLocaleString("en-US")}`, pickupOnly: false }
+          : { text: "Delivers", pickupOnly: false };
+
+  // One rule for paying safely, matched to the item, so the page never gives
+  // two different pieces of advice.
+  const payRule = listing.acceptsCard
+    ? "Agree the price in chat. The seller sends an order you can pay with Alibe Pay, and they're paid only after you have the item."
+    : "Agree the price in chat, and pay only when the item is in your hands.";
+
   // What you need to decide: price, what it is, where and when.
   const headline = (
     <>
@@ -340,8 +359,8 @@ export default function ProductDetailScreen() {
         </View>
         {/* Stock: only worth saying when there's more than one, or it's nearly gone after selling some. */}
         {available && (listing.quantity ?? 1) > 1 && (
-          <View style={[styles.tag, (listing.quantity ?? 0) <= 3 && { backgroundColor: `${colors.danger}12`, borderColor: "transparent" }]}>
-            <Text style={[styles.tagText, (listing.quantity ?? 0) <= 3 && { color: colors.danger }]}>
+          <View style={styles.tag}>
+            <Text style={styles.tagText}>
               {(listing.quantity ?? 0) <= 3 ? `Only ${listing.quantity} left` : `${listing.quantity} available`}
             </Text>
           </View>
@@ -366,6 +385,14 @@ export default function ProductDetailScreen() {
           <Clock size={14} color={colors.textMuted} />
           <Text style={styles.metaText}>{timeAgo(listing.createdAt, true)}</Text>
         </View>
+        {/* How it gets to you: the second question after price for buyers on
+            another island, so it sits with the other facts. */}
+        {!!deliveryFact && (
+          <View style={styles.metaItem}>
+            {deliveryFact.pickupOnly ? <Hand size={14} color={colors.textMuted} /> : <Truck size={14} color={colors.textMuted} />}
+            <Text style={styles.metaText}>{deliveryFact.text}</Text>
+          </View>
+        )}
       </View>
       {listing.acceptsCard && available && (
         <Tap style={styles.cardNote} onPress={() => navigation.navigate("AlibePay")} scaleTo={0.97} accessibilityLabel="Alibe Pay available: how it protects you">
@@ -382,7 +409,8 @@ export default function ProductDetailScreen() {
   // Everything else, most useful first.
   const details = (
     <>
-      <Tap style={styles.sellerCard} onPress={() => navigation.navigate("SellerProfile", { id: listing.seller.id })} scaleTo={0.98}>
+      <View style={styles.sellerCard}>
+      <Tap style={styles.sellerRow} onPress={() => navigation.navigate("SellerProfile", { id: listing.seller.id })} scaleTo={0.98}>
         <View style={[styles.avatar, { backgroundColor: listing.seller.avatarColor ?? colors.primary }]}>
           <Text style={styles.avatarText}>{listing.seller.name.charAt(0).toUpperCase()}</Text>
           <AvatarPhoto uri={listing.seller.avatarUrl} />
@@ -392,20 +420,25 @@ export default function ProductDetailScreen() {
             <Text style={styles.sellerName}>{isOwner ? "You" : listing.seller.name}</Text>
             <SellerBadgeIcon badge={listing.seller.badge} verified={listing.seller.verified} size={15} />
           </View>
-          <TrustBadge userId={listing.seller.id} />
+          <TrustBadge userId={listing.seller.id} caution={isOwner ? undefined : "New accounts can be genuine, so take extra care and follow the safe way to pay below."} />
         </View>
-        <ChevronRight size={18} color={colors.textMuted} />
+        <ChevronRight size={18} color={colors.textMuted} style={{ marginTop: 12 }} />
       </Tap>
-      {!isOwner && available && <AwayNotice seller={listing.seller} style={{ marginTop: spacing.sm }} />}
-
       {!isOwner && available && (
-        <Tap style={styles.safetyRow} onPress={() => navigation.navigate("Safety")} scaleTo={0.98} accessibilityLabel="How Alibe keeps you safe">
-          <ShieldCheck size={18} color={colors.success} />
-          <Text style={styles.safetyText} numberOfLines={1}>
-            Pay only when the item is in your hands.
-          </Text>
+        <Tap
+          style={styles.payRule}
+          onPress={() => navigation.navigate(listing.acceptsCard ? "AlibePay" : "Safety")}
+          scaleTo={0.98}
+          accessibilityLabel={listing.acceptsCard ? "How Alibe Pay protects you" : "How Alibe keeps you safe"}
+        >
+          <ShieldCheck size={18} color={colors.success} style={{ marginTop: 1 }} />
+          <Text style={styles.payRuleText}>{payRule}</Text>
+          <ChevronRight size={16} color={colors.textMuted} style={{ marginTop: 2 }} />
         </Tap>
       )}
+      </View>
+      {!isOwner && available && <AwayNotice seller={listing.seller} style={{ marginTop: spacing.sm }} />}
+
 
       {isOwner && available && !listing.hiddenAt && (
         <Tap style={styles.boostRow} onPress={() => navigation.navigate("Boost", { id: listing.id })} scaleTo={0.98}>
@@ -420,7 +453,7 @@ export default function ProductDetailScreen() {
 
       {(specs.length > 0 || categoryPath.length > 0) && (
         <>
-          <Text style={styles.sectionTitle}>Details</Text>
+          <Text style={styles.sectionTitle}>{specs.length > 0 ? "Details" : "Category"}</Text>
           {/* Breadcrumb: every level opens its own category; long paths wrap
               instead of being cut off. */}
           {categoryPath.length > 0 && (
@@ -465,12 +498,12 @@ export default function ProductDetailScreen() {
         <>
           <Text style={styles.sectionTitle}>Where it is and how to get it</Text>
           <ListingLocationCard island={listing.island} deliveryOptions={listing.deliveryOptions} />
-          {listing.deliveryFee != null && listing.deliveryOptions?.some((d) => d !== "PICKUP") && (
-            <Text style={styles.deliveryFee}>{listing.deliveryFee === 0 ? "Free delivery" : `Delivery MVR ${listing.deliveryFee.toLocaleString("en-US")}`}</Text>
-          )}
-          {!!listing.deliveryNote && <Text style={styles.deliveryNote}>{listing.deliveryNote}</Text>}
         </>
       )}
+      {listing.deliveryFee != null && delivers && (
+        <Text style={styles.deliveryFee}>{listing.deliveryFee === 0 ? "Free delivery" : `Delivery MVR ${listing.deliveryFee.toLocaleString("en-US")}`}</Text>
+      )}
+      {!!listing.deliveryNote && <Text style={styles.deliveryNote}>{listing.deliveryNote}</Text>}
     </>
   );
 
@@ -502,7 +535,7 @@ export default function ProductDetailScreen() {
       )}
       <Tap style={[styles.primaryButton, { flex: 1 }, isSold && styles.buttonDisabled]} onPress={() => messageSeller()} disabled={startingChat || isSold}>
         {startingChat ? <ActivityIndicator color="#fff" /> : <MessageCircle size={18} color="#fff" />}
-        <Text style={styles.primaryButtonText}>{isSold ? "This item is sold" : "Chat"}</Text>
+        <Text style={styles.primaryButtonText}>{isSold ? "This item is sold" : available ? "Chat to buy" : "Chat"}</Text>
       </Tap>
     </View>
   );
@@ -526,7 +559,9 @@ export default function ProductDetailScreen() {
           <View style={[styles.desktopColumn, { paddingHorizontal: gutter }]}>
             {/* The top bar has the Back button on desktop. */}
             <View style={[styles.desktopLayout, { marginTop: spacing.lg }]}>
-              <DesktopGallery images={listing.images} />
+              <View style={styles.desktopGallery}>
+                <DesktopGallery images={listing.images} />
+              </View>
               <View style={styles.desktopInfo}>
                 <View style={styles.desktopInfoCard}>
                   {headline}
@@ -558,6 +593,7 @@ export default function ProductDetailScreen() {
     <View style={styles.container}>
       <ScreenHeader
         floating
+        backdrop={scrollY.interpolate({ inputRange: [imageSize - 140, imageSize - 80], outputRange: [0, 1], extrapolate: "clamp" })}
         right={
           <>
             {headerActions}
@@ -565,7 +601,13 @@ export default function ProductDetailScreen() {
           </>
         }
       />
-      <ScrollView showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingBottom: spacing.xl }} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: spacing.xl }}
+        showsVerticalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: Platform.OS !== "web" })}
+      >
         <View style={{ alignItems: "center", backgroundColor: colors.skeleton }}>
           <Gallery images={listing.images} width={imageSize} height={imageSize} />
         </View>
@@ -574,7 +616,7 @@ export default function ProductDetailScreen() {
           {details}
         </View>
         {similarRail && <View style={{ marginTop: spacing.lg }}>{similarRail}</View>}
-      </ScrollView>
+      </Animated.ScrollView>
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.sm) + spacing.xs, paddingHorizontal: gutter }]}>
         {!isOwner && available && <ContactIconButtons contact={{ ...listing.seller, phone: null }} listingTitle={listing.title} size={50} />}
         <View style={{ flex: 1 }}>{primaryAction}</View>
@@ -597,8 +639,9 @@ const useStyles = makeStyles((colors) => ({
   thumbRow: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.sm },
   thumb: { width: 76, height: 76, borderRadius: radius.sm, backgroundColor: colors.skeleton, opacity: 0.55 },
   thumbActive: { opacity: 1, borderWidth: 2, borderColor: colors.primary },
-  // Stays in view while the photos scroll, so Chat and Offer are always there.
-  desktopInfo: { width: 420, ...(Platform.OS === "web" ? ({ position: "sticky", top: spacing.md, alignSelf: "flex-start" } as object) : {}) },
+  // The photos stay in view while the (taller) details column scrolls past.
+  desktopGallery: { flex: 1, minWidth: 0, ...(Platform.OS === "web" ? ({ position: "sticky", top: spacing.md, alignSelf: "flex-start" } as object) : {}) },
+  desktopInfo: { width: 420 },
   crumbs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", rowGap: 6, marginBottom: spacing.md },
   crumbSep: { marginHorizontal: 4 },
   crumb: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted },
@@ -640,18 +683,17 @@ const useStyles = makeStyles((colors) => ({
   tagRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.md },
   tag: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: spacing.sm + 4, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   tagText: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.text },
-  safetyRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, marginTop: spacing.md, padding: spacing.sm + 4, borderRadius: radius.md, backgroundColor: `${colors.success}14` },
-  safetyText: { flex: 1, fontSize: fontSize.sm, color: colors.text, lineHeight: fontSize.sm * 1.4 },
   sellerCard: {
-    flexDirection: "row",
-    alignItems: "center",
     backgroundColor: colors.card,
     borderRadius: radius.lg,
     ...cardShadow,
     padding: spacing.md,
     marginTop: spacing.lg,
-    gap: spacing.sm + 2,
   },
+  sellerRow: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm + 2 },
+  // The one "how to pay safely" line, as the seller card's footer.
+  payRule: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, marginTop: spacing.md, paddingTop: spacing.sm + 4, borderTopWidth: 1, borderTopColor: colors.border },
+  payRuleText: { flex: 1, fontSize: fontSize.sm, color: colors.text, lineHeight: fontSize.sm * 1.45 },
   avatar: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   avatarText: { color: "#fff", fontWeight: fontWeight.extrabold, fontSize: fontSize.md },
   sellerName: { fontWeight: fontWeight.bold, color: colors.text, fontSize: fontSize.base },

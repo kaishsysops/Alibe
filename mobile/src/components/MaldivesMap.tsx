@@ -6,6 +6,9 @@ import { MapPin } from "lucide-react-native";
 import { ATOLL_GEO, AtollGeo, ISLAND_GEO } from "../data/maldives";
 import { useTheme } from "../theme/ThemeContext";
 
+// SVG text on the web falls back to a serif face unless told otherwise.
+const MAP_FONT = Platform.OS === "web" ? "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" : undefined;
+
 // An illustrated, interactive map of the Maldives. Each atoll is a ring of tiny
 // islets. Tap anywhere and the nearest atoll is chosen; or drag a finger along
 // the chain to scrub through atolls (each lights up, with a haptic tick on
@@ -176,13 +179,13 @@ export default function MaldivesMap({ width, height, codes, selected, pin, onSel
         <>
           {/* Equator: Gaafu and Addu sit just south of it. */}
           <Line x1={6} x2={width - 6} y1={equatorY} y2={equatorY} stroke={reef} strokeWidth={1} strokeDasharray="3 4" />
-          <SvgText x={8} y={equatorY - 4} fontSize={9} fill={reef} fontWeight="700">
+          <SvgText fontFamily={MAP_FONT} x={8} y={equatorY - 4} fontSize={9} fill={reef} fontWeight="700">
             0°
           </SvgText>
           {/* North arrow */}
           <G x={width - 18} y={16}>
             <Path d="M0 -8 L5 6 L0 3 L-5 6 Z" fill={reef} />
-            <SvgText x={0} y={18} fontSize={9} fill={reef} fontWeight="800" textAnchor="middle">
+            <SvgText fontFamily={MAP_FONT} x={0} y={18} fontSize={9} fill={reef} fontWeight="800" textAnchor="middle">
               N
             </SvgText>
           </G>
@@ -218,7 +221,7 @@ export default function MaldivesMap({ width, height, codes, selected, pin, onSel
       <G>
         <Circle cx={male.x} cy={male.y} r={thumbnail ? 2.2 : 3.4} fill={dark ? "#fff" : "#1B2B34"} stroke={sand} strokeWidth={1.2} />
         {!thumbnail && (
-          <SvgText x={male.x + 7} y={male.y + 3} fontSize={10} fontWeight="800" fill={dark ? "#fff" : "#1B2B34"}>
+          <SvgText fontFamily={MAP_FONT} x={male.x + 7} y={male.y + 3} fontSize={10} fontWeight="800" fill={dark ? "#fff" : "#1B2B34"}>
             Malé
           </SvgText>
         )}
@@ -226,6 +229,7 @@ export default function MaldivesMap({ width, height, codes, selected, pin, onSel
 
       {selectedRing && !thumbnail && shown !== "KAA" && (
         <SvgText
+          fontFamily={MAP_FONT}
           x={selectedRing.cx > width / 2 ? selectedRing.cx - selectedRing.rx - 6 : selectedRing.cx + selectedRing.rx + 6}
           y={selectedRing.cy + 4}
           fontSize={11}
@@ -368,7 +372,7 @@ export function AtollDetailMap({
           <G key={p.id}>
             {on && <Circle cx={p.x} cy={p.y} r={13} fill={sel} fillOpacity={0.18} />}
             <Circle cx={p.x} cy={p.y} r={on ? 7 : 5} fill={on ? sel : dark ? "#BFE6D2" : "#3E9E78"} stroke={dark ? "#0B2A3C" : "#fff"} strokeWidth={2} />
-            <SvgText x={right ? p.x + 10 : p.x - 10} y={p.y + 4} fontSize={on ? 12 : 10.5} fontWeight={on ? "800" : "600"} fill={on ? sel : ink} textAnchor={right ? "start" : "end"}>
+            <SvgText fontFamily={MAP_FONT} x={right ? p.x + 10 : p.x - 10} y={p.y + 4} fontSize={on ? 12 : 10.5} fontWeight={on ? "800" : "600"} fill={on ? sel : ink} textAnchor={right ? "start" : "end"}>
               {p.name}
             </SvgText>
           </G>
