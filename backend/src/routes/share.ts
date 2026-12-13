@@ -3,6 +3,8 @@ import { safeRouter } from "../http.js";
 import { cached } from "../cache.js";
 import { categoryIndex, descendants, pathOf } from "../categories.js";
 import { sellerBadges } from "../sellers.js";
+import { renderStory } from "../storyImage.js";
+import { alibePayBadges } from "../orderCard.js";
 
 // What search engines and link previews (Google, WhatsApp, Viber, Facebook,
 // X...) see. The app is a single page drawn with JavaScript, so on its own a
@@ -264,6 +266,39 @@ ${listing.images.slice(0, 6).map((i) => `<img src="${esc(abs(i))}" alt="${esc(li
 ${itemList(more)}`,
     })
   );
+});
+
+// ---- Story image -----------------------------------------------------------
+
+// A listing as a WhatsApp Status / Instagram Story picture (src/storyImage.ts).
+// Kept for a while per version of the listing: drawing one takes a moment.
+const stories = new Map<string, Buffer>();
+shareRouter.get("/listing/:id/story.png", async (req, res) => {
+  const listing = await prisma.listing.findUnique({
+    where: { id: req.params.id },
+    select: { id: true, title: true, price: true, images: true, status: true, hiddenAt: true, condition: true, sellerId: true, updatedAt: true, island: { select: { name: true } } },
+  });
+  if (!listing || listing.hiddenAt || !["ACTIVE", "SOLD"].includes(listing.status)) return res.status(404).json({ error: "This listing is no longer on Alibe." });
+  const alibePay = listing.status === "ACTIVE" && (await alibePayBadges([listing.sellerId])).has(listing.sellerId);
+  const key = `${listing.id}:${listing.updatedAt.getTime()}:${alibePay}`;
+  let png = stories.get(key);
+  if (!png) {
+    png = await renderStory({
+      title: listing.title,
+      price: listing.price,
+      image: listing.images[0],
+      place: listing.island?.name,
+      condition: CONDITION[listing.condition],
+      alibePay,
+      sold: listing.status === "SOLD",
+    });
+    stories.set(key, png);
+    if (stories.size > 60) stories.delete(stories.keys().next().value!);
+  }
+  res.setHeader("Content-Type", "image/png");
+  res.setHeader("Cache-Control", "public, max-age=600");
+  res.setHeader("Content-Disposition", `inline; filename="alibe-${listing.id}.png"`);
+  res.send(png);
 });
 
 // ---- Sitemap ----------------------------------------------------------------

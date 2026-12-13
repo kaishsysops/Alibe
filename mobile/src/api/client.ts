@@ -139,6 +139,9 @@ export function mediaUrl(uri: string | null | undefined) {
   return API_FILE_PATHS.some((p) => uri.startsWith(p)) ? `${BASE_URL}${uri}` : uri;
 }
 
+// A listing drawn as a 1080x1920 picture for WhatsApp Status / Instagram Stories.
+export const storyImageUrl = (listingId: string) => `${BASE_URL}/share/listing/${encodeURIComponent(listingId)}/story.png`;
+
 export type UploadedMedia = { url: string; type: "IMAGE" | "VIDEO"; size: number };
 
 // Uploads one local photo/video (picker URI) and returns its server path.

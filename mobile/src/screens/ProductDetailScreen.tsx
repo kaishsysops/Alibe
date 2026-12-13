@@ -5,7 +5,7 @@ import { View, Text, Image, ScrollView, ActivityIndicator, NativeSyntheticEvent,
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Copy, MapPin, MessageCircle, Heart, CheckCircle2, RotateCcw, PackageSearch, ChevronRight, ChevronLeft, Clock, Tag, Share2, MoreHorizontal, Pencil, Truck, Ship, Hand, Flag, Ban, ShieldCheck, Rocket, CreditCard } from "lucide-react-native";
-import { api, Category, errorMessage, Listing, newClientId, DeliveryOption } from "../api/client";
+import { api, Category, errorMessage, Listing, newClientId, DeliveryOption, storyImageUrl } from "../api/client";
 import { buildCategoryTree } from "../utils/categoryTree";
 import { VerifiedBadge, SellerBadgeIcon } from "../components/Badges";
 import { OfferSheet, useTrustActions } from "../components/TrustSheets";
@@ -219,6 +219,7 @@ export default function ProductDetailScreen() {
       title={shareOpen === "posted" ? "Your listing is live" : "Share listing"}
       subtitle={shareOpen === "posted" ? "Share it to your groups and chats. Items that get shared sell faster." : undefined}
       dismissLabel={shareOpen === "posted" ? "Not now" : "Cancel"}
+      storyImage={listing && listing.status === "ACTIVE" ? storyImageUrl(listing.id) : undefined}
     />
   );
 

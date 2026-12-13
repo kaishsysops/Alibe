@@ -93,3 +93,43 @@ export async function shareNatively(p: SharePayload): Promise<"shared" | "dismis
   const result = await Share.share(Platform.OS === "ios" ? { message: p.text, url: p.url } : { message: `${p.text}\n${p.url}` });
   return result.action === Share.dismissedAction ? "dismissed" : "shared";
 }
+
+// ---- Story picture (WhatsApp Status / Instagram Story) -----------------------
+
+// Fetched ahead of the tap: iPhone Safari only allows sharing straight from a
+// tap, and waiting on a download first makes it refuse.
+export async function loadStoryFile(imageUrl: string): Promise<File | null> {
+  if (Platform.OS !== "web" || typeof File === "undefined") return null;
+  try {
+    const r = await fetch(imageUrl);
+    if (!r.ok) return null;
+    return new File([await r.blob()], "alibe-story.png", { type: "image/png" });
+  } catch {
+    return null;
+  }
+}
+
+// Phones: the share menu with the picture itself (WhatsApp, Instagram...).
+// Computers: download it. The app: open it, to save from there.
+export async function shareStory(p: SharePayload, imageUrl: string, file: File | null): Promise<"shared" | "saved" | "dismissed"> {
+  if (Platform.OS !== "web") {
+    await Linking.openURL(imageUrl);
+    return "shared";
+  }
+  const nav = navigator as any;
+  if (file && typeof nav.canShare === "function" && nav.canShare({ files: [file] })) {
+    try {
+      await nav.share({ files: [file], text: `${p.text}\n${p.url}` });
+      return "shared";
+    } catch {
+      return "dismissed";
+    }
+  }
+  const a = document.createElement("a");
+  a.href = file ? URL.createObjectURL(file) : imageUrl;
+  a.download = "alibe-story.png";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  return "saved";
+}

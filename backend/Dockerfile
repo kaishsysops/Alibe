@@ -1,5 +1,6 @@
 FROM node:20-alpine AS base
-RUN apk add --no-cache openssl
+# fontconfig + Inter: text in server-drawn images (src/storyImage.ts).
+RUN apk add --no-cache openssl fontconfig font-inter
 WORKDIR /app
 COPY package.json ./
 RUN npm install

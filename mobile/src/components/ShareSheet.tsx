@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Text, View } from "react-native";
-import { Link2, Share2 } from "lucide-react-native";
+import { ImagePlus, Link2, Share2 } from "lucide-react-native";
 import { Sheet } from "./Sheet";
 import Tap from "./Tap";
 import { useToast } from "./Toast";
@@ -16,6 +16,8 @@ import {
   shareToInstagram,
   shareToViber,
   shareToWhatsApp,
+  loadStoryFile,
+  shareStory,
 } from "../utils/share";
 
 // Share a listing or store to the apps people in the Maldives trade on.
@@ -27,6 +29,7 @@ export default function ShareSheet({
   title = "Share",
   subtitle,
   dismissLabel = "Cancel",
+  storyImage,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -35,10 +38,29 @@ export default function ShareSheet({
   subtitle?: string;
   // "Cancel" like every other sheet; "Not now" when we're inviting them to share.
   dismissLabel?: string;
+  // Listings: their Status/Story picture (storyImageUrl), offered first.
+  storyImage?: string;
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const toast = useToast();
+  const [storyFile, setStoryFile] = useState<File | null>(null);
+  useEffect(() => {
+    if (!visible || !storyImage) return;
+    let live = true;
+    loadStoryFile(storyImage).then((f) => live && setStoryFile(f));
+    return () => {
+      live = false;
+    };
+  }, [visible, storyImage]);
+
+  const postStory = () => {
+    if (!payload || !storyImage) return;
+    shareStory(payload, storyImage, storyFile)
+      .then((r) => r === "saved" && toast.success("Picture saved. Post it to your WhatsApp Status or Instagram Story."))
+      .catch(() => toast.error("Couldn't make the picture. Try again."));
+    onClose();
+  };
 
   const run = (fn: (p: SharePayload) => unknown, after?: string, failApp?: string) => () => {
     if (!payload) return;
@@ -72,6 +94,17 @@ export default function ShareSheet({
   return (
     <Sheet visible={visible} onClose={onClose} title={title}>
       {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+      {!!storyImage && (
+        <Tap style={styles.story} onPress={postStory} scaleTo={0.98} accessibilityLabel="Post to your WhatsApp Status or Instagram Story">
+          <View style={[styles.storyIcon, { backgroundColor: colors.primaryTint }]}>
+            <ImagePlus size={22} color={colors.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.storyTitle}>Post to your Status or Story</Text>
+            <Text style={styles.storyText}>A ready-made picture with the photo, price and link</Text>
+          </View>
+        </Tap>
+      )}
       <View style={styles.grid}>
         {targets.map((t) => (
           <Tap key={t.key} style={styles.target} onPress={t.onPress} scaleTo={0.92} accessibilityLabel={`Share on ${t.label}`}>
@@ -91,6 +124,10 @@ export default function ShareSheet({
 
 const useStyles = makeStyles((colors) => ({
   subtitle: { fontSize: fontSize.sm, color: colors.textMuted, paddingHorizontal: spacing.lg, marginTop: -spacing.xs, marginBottom: spacing.sm, lineHeight: 20 },
+  story: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginHorizontal: spacing.md, marginTop: spacing.xs, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+  storyIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  storyTitle: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text },
+  storyText: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
   grid: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
   target: { width: "33.33%", alignItems: "center", gap: spacing.xs, paddingVertical: spacing.sm },
   circle: { width: 56, height: 56, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
