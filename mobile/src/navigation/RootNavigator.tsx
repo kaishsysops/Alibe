@@ -25,6 +25,7 @@ import ChatThreadScreen from "../screens/ChatThreadScreen";
 import SellerProfileScreen from "../screens/SellerProfileScreen";
 import FavoritesScreen from "../screens/FavoritesScreen";
 import EditProfileScreen from "../screens/EditProfileScreen";
+import AppearanceScreen from "../screens/AppearanceScreen";
 import { ChangeEmailScreen, ChangePhoneScreen } from "../screens/ChangeContactScreen";
 import CategoriesScreen from "../screens/CategoriesScreen";
 import LegalScreen from "../screens/LegalScreen";
@@ -101,6 +102,7 @@ const linking = {
       Notifications: "notifications",
       SavedSearches: "saved-searches",
       EditProfile: "settings",
+      Appearance: "appearance",
       IbayBrowse: "ibay",
       IbayItem: "ibay/:id",
       Categories: "categories/:slug?",
@@ -213,6 +215,7 @@ export default function RootNavigator() {
             <Stack.Screen name="SellerProfile" component={SellerProfileScreen} />
             <Stack.Screen name="Favorites" component={FavoritesScreen} />
             <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+            <Stack.Screen name="Appearance" component={AppearanceScreen} />
             <Stack.Screen name="ChangePhone" component={ChangePhoneScreen} />
             <Stack.Screen name="ChangeEmail" component={ChangeEmailScreen} />
             <Stack.Screen name="Categories" component={CategoriesScreen} />

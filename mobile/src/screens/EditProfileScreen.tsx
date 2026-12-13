@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, TextInput, ScrollView, ActivityIndicator, Switch, KeyboardAvoidingView, Platform } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
-import { Camera, Check, ChevronRight, Mail, Phone, Sun, Moon, SunMoon } from "lucide-react-native";
+import { Camera, Check, ChevronRight, Mail, Phone } from "lucide-react-native";
 import { api, Atoll, Category, FullUser, PaymentMethod, errorMessage, uploadMedia } from "../api/client";
 import AvatarPhoto from "../components/AvatarPhoto";
 import { useAuth } from "../api/AuthContext";
@@ -13,7 +13,6 @@ import WebNavBar from "../components/WebNavBar";
 import Tap from "../components/Tap";
 import { Skeleton, SkeletonGroup } from "../components/Skeleton";
 import { WhatsAppIcon, ViberIcon } from "../components/BrandIcons";
-import { AccentPicker } from "./OnboardingScreen";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, cardShadow, fontSize, fontWeight, controlHeight, contentWidth, AVATAR_COLORS } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
@@ -52,7 +51,7 @@ export default function EditProfileScreen() {
   // Phone number (sign-in via SMS) only while phone sign-in is on.
   const { phone: phoneSignIn } = useAuthMethods();
   const styles = useStyles();
-  const { colors, accent, mode, setMode } = useTheme();
+  const { colors } = useTheme();
   const { user, updateUser } = useAuth();
   const navigation = useNavigation<any>();
   const toast = useToast();
@@ -106,19 +105,6 @@ export default function EditProfileScreen() {
     api.atolls().then(setAtolls).catch(() => {});
     api.categories().then((list) => setCategories(list.filter((c) => !c.parentId))).catch(() => {});
   }, [user, toast]);
-
-  // The app colour applies the moment it's tapped and is saved in the
-  // background (optimistic); a failure only costs cross-device sync.
-  const firstAccent = useRef(accent);
-  useEffect(() => {
-    if (!user || accent === firstAccent.current) return;
-    const t = setTimeout(() => {
-      updateUser({ themeColor: accent });
-      api.updateProfile(user.id, { themeColor: accent }).catch(() => toast.error("Colour saved on this device only. We'll sync it later."));
-    }, 400);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accent]);
 
   const [save, saving] = useSingleFlight(async () => {
     if (!user) return;
@@ -365,30 +351,6 @@ export default function EditProfileScreen() {
             </View>
           </Section>
 
-          <Section title="App colour">
-            <View style={{ padding: spacing.md }}>
-              <AccentPicker />
-            </View>
-          </Section>
-
-          <Section title="Light or dark">
-            <View style={styles.modeRow}>
-              {([
-                { key: "system", label: "Automatic", Icon: SunMoon },
-                { key: "light", label: "Light", Icon: Sun },
-                { key: "dark", label: "Dark", Icon: Moon },
-              ] as const).map(({ key, label, Icon }) => {
-                const active = mode === key;
-                return (
-                  <Tap key={key} style={[styles.modeOption, active && styles.modeOptionActive]} onPress={() => setMode(key)} scaleTo={0.94} accessibilityState={{ selected: active }}>
-                    <Icon size={22} color={active ? colors.primary : colors.textMuted} />
-                    <Text style={[styles.modeLabel, active && { color: colors.primary }]}>{label}</Text>
-                  </Tap>
-                );
-              })}
-            </View>
-          </Section>
-
         </ScrollView>
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.sm) + spacing.xs }]}>
           <Tap style={styles.saveButton} onPress={() => save()} disabled={saving}>
@@ -403,10 +365,6 @@ export default function EditProfileScreen() {
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   scroll: { padding: spacing.md, paddingTop: 0, paddingBottom: spacing.xl, width: "100%", maxWidth: contentWidth.form, alignSelf: "center" },
-  modeRow: { flexDirection: "row", gap: spacing.sm, padding: spacing.md },
-  modeOption: { flex: 1, alignItems: "center", gap: 6, paddingVertical: spacing.md, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border },
-  modeOptionActive: { borderColor: colors.primary, backgroundColor: colors.primaryTint },
-  modeLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted },
   sectionTitle: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text, marginBottom: spacing.sm, marginLeft: 2 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, ...cardShadow, overflow: "hidden" },
   field: { paddingHorizontal: spacing.md, paddingTop: spacing.md },
