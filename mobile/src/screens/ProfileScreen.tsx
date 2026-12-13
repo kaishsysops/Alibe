@@ -1,8 +1,10 @@
 import React, { useCallback, useState } from "react";
-import { View, Text, ScrollView, ActivityIndicator, Linking } from "react-native";
+import { useLanguage } from "../i18n/LanguageContext";
+import { View, ScrollView, ActivityIndicator, Linking } from "react-native";
+import { Text } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { LogOut, Archive, Heart, Phone, Mail, Palette, HelpCircle, Info, ChevronRight, Pencil, Trash2, MessageSquareText, Package, ShieldCheck, BellRing, Bell, Ban, SunMoon, Flag, Store, Megaphone, Wallet, Landmark, Users, Scale, Activity, UserCog, FolderTree, FileText } from "lucide-react-native";
+import { LogOut, Archive, Heart, Phone, Mail, Palette, HelpCircle, Info, ChevronRight, Pencil, Trash2, MessageSquareText, Package, ShieldCheck, BellRing, Bell, Ban, SunMoon, Flag, Store, Megaphone, Wallet, Landmark, Users, Scale, Activity, UserCog, FolderTree, FileText, Languages } from "lucide-react-native";
 import { api, errorMessage } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import { useFavorites } from "../api/FavoritesContext";
@@ -25,6 +27,7 @@ export default function ProfileScreen() {
   const { phone: phoneSignIn } = useAuthMethods();
   const styles = useStyles();
   const { colors, mode } = useTheme();
+  const { lang, available: langAvailable } = useLanguage();
   const { user, signOut, deleteAccount } = useAuth();
   const { favoriteIds } = useFavorites();
   const navigation = useNavigation<any>();
@@ -110,6 +113,7 @@ export default function ProfileScreen() {
         ...(phoneSignIn ? [{ icon: Phone, label: "Phone number", value: formatPhone(user?.phone) || "Add", onPress: () => navigation.navigate("ChangePhone") }] : []),
         { icon: Mail, label: "Email", value: user?.email || "Add", onPress: () => navigation.navigate("ChangeEmail") },
         { icon: MessageSquareText, label: "WhatsApp and Viber", value: contactSummary, onPress: () => navigation.navigate("EditProfile", { section: "contact" }) },
+        ...(langAvailable ? [{ icon: Languages, label: "Language", value: lang === "dv" ? "ދިވެހި" : "English", onPress: () => navigation.navigate("Appearance") }] : []),
         { icon: Palette, label: "App colour", value: <View style={[styles.colorDot, { backgroundColor: colors.primary }]} />, onPress: () => navigation.navigate("Appearance") },
         { icon: SunMoon, label: "Light or dark", value: mode === "system" ? "Automatic" : mode === "dark" ? "Dark" : "Light", onPress: () => navigation.navigate("Appearance") },
         { icon: Ban, label: "Blocked people", onPress: () => navigation.navigate("BlockedUsers") },

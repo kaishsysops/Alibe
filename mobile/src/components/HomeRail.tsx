@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, FlatList } from "react-native";
+import { View, FlatList } from "react-native";
+import { Text } from "../i18n/Text";
 import { ChevronRight } from "lucide-react-native";
 import { Listing } from "../api/client";
 import ListingCard from "./ListingCard";

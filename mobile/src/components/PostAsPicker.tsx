@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
+import { Text } from "../i18n/Text";
 import { Image } from "expo-image";
 import { Store, User, Check } from "lucide-react-native";
 import { mediaUrl } from "../api/client";

@@ -1,5 +1,6 @@
 import React from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
+import { Text } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { KeyRound, MessageSquareWarning, ShieldCheck, Ship, Flag, Ban, Check } from "lucide-react-native";

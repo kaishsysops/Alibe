@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, TextInput, ActivityIndicator } from "react-native";
+import { View, ActivityIndicator } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import * as Clipboard from "expo-clipboard";
 import { AlertTriangle, Copy, RotateCcw, Send, ShieldCheck, CheckCircle2 } from "lucide-react-native";
 import { api, CardSale, errorMessage } from "../api/client";

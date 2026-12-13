@@ -1,5 +1,7 @@
+import { tr } from "../i18n/LanguageContext";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Platform, Text, View } from "react-native";
+import { Animated, Platform, View } from "react-native";
+import { Text } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CheckCircle2, XCircle, Info } from "lucide-react-native";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
@@ -83,12 +85,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const remove = useCallback((id: number) => setItems((prev) => prev.filter((t) => t.id !== id)), []);
 
   const api = useMemo<ToastApi>(() => {
-    const show = (kind: ToastKind, message: string, action?: ToastAction) =>
+    const show = (kind: ToastKind, raw: string, action?: ToastAction) => {
+      // Toasts sit above the language provider: translate when shown.
+      const message = tr(raw);
       setItems((prev) => {
         // Collapse identical back-to-back toasts (e.g. the same network error twice).
         if (prev.some((t) => t.message === message)) return prev;
         return [...prev, { id: nextId.current++, kind, message, action }].slice(-MAX_VISIBLE);
       });
+    };
     return {
       show,
       success: (m, a) => show("success", m, a),

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { Flag, Ban, ShieldAlert, PackageX, Tags, MessageCircleWarning, HelpCircle, Star, Building2 } from "lucide-react-native";
 import { api, errorMessage, PublicSeller, ReportReason } from "../api/client";
 import { useAuth } from "../api/AuthContext";

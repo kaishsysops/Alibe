@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { api, errorMessage, IbayItemDetail, newClientId } from "../api/client";
 import { useAuth, DRAFT_PREFIX } from "../api/AuthContext";

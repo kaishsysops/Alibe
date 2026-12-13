@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, ActivityIndicator, Linking } from "react-native";
+import { View, ActivityIndicator, Linking } from "react-native";
+import { Text } from "../i18n/Text";
 import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { ShieldOff, LogOut, ExternalLink, RefreshCw } from "lucide-react-native";
@@ -26,6 +27,7 @@ import AdminMoneyScreen from "../screens/AdminMoneyScreen";
 import AdminStaffScreen from "../screens/AdminStaffScreen";
 import AdminCategoriesScreen from "../screens/AdminCategoriesScreen";
 import AdminIbayScreen from "../screens/AdminIbayScreen";
+import FeaturesScreen from "./FeaturesScreen";
 
 // admin.alibe.online and portal.alibe.online: the same app bundle, opened on
 // a staff address. Sign in, then the sections this person's roles allow.
@@ -43,6 +45,7 @@ const SCREENS: Record<SectionKey, React.ComponentType<any>> = {
   Staff: AdminStaffScreen,
   Categories: AdminCategoriesScreen,
   Ibay: AdminIbayScreen,
+  Features: FeaturesScreen,
 };
 
 // Each section sits inside the shell (sidebar + title).

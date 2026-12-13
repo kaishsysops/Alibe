@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, Modal, Pressable, ActivityIndicator } from "react-native";
+import { View, Modal, Pressable, ActivityIndicator } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { api, errorMessage } from "../api/client";
 import { useToast } from "../components/Toast";
 import Tap from "../components/Tap";

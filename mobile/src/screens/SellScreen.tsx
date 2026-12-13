@@ -1,6 +1,7 @@
 import QuantityStepper from "../components/QuantityStepper";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, TextInput, Image, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, BackHandler } from "react-native";
+import { View, Image, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, BackHandler } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";

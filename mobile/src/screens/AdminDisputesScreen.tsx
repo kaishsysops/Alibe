@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, ScrollView, RefreshControl, Linking } from "react-native";
+import { View, ScrollView, RefreshControl, Linking } from "react-native";
+import { Text } from "../i18n/Text";
 import { Scale, ChevronDown, ChevronUp, Ship } from "lucide-react-native";
 import { api, AdminDispute, errorMessage, mediaUrl } from "../api/client";
 import { useToast } from "../components/Toast";

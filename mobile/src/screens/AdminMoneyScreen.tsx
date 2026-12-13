@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Platform, ScrollView, Switch, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Platform, ScrollView, Switch, View, useWindowDimensions } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { useFocusEffect } from "@react-navigation/native";
 import { CheckCircle2, AlertTriangle, Landmark, Tag, Inbox, Clock, Play, ExternalLink, Receipt, Save, CreditCard } from "lucide-react-native";
 import CardSalesPanel from "../components/CardSalesPanel";

@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, StyleSheet, useWindowDimensions } from "react-native";
+import { View, StyleSheet, useWindowDimensions } from "react-native";
+import { Text } from "../i18n/Text";
 import { LinearGradient } from "expo-linear-gradient";
 import { useNavigation } from "@react-navigation/native";
 import { ShieldCheck, Lock, PackageCheck, CreditCard, Banknote, ArrowRight } from "lucide-react-native";

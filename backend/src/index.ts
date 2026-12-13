@@ -24,6 +24,7 @@ import { startReminders } from "./reminders.js";
 import { startPayoutSender } from "./payouts.js";
 import { authenticate } from "./auth.js";
 import { alibePayPublic } from "./alibePay.js";
+import { features } from "./features.js";
 import { shareRouter } from "./routes/share.js";
 import { sellersRouter, storesRouter } from "./routes/sellers.js";
 import { bmlWebhook } from "./routes/purchases.js";
@@ -113,7 +114,8 @@ app.get("/site/now", async (_req, res, next) => {
   if (!now) return;
   res.set("Cache-Control", "public, max-age=60");
   const alibePay = await alibePayPublic().catch(() => ({ launched: false, promo: false, verifiedSellers: false }));
-  res.json({ banners: now.banners, events: now.events, discounts: now.discounts.map(({ label, percent, appliesTo, endsOn }) => ({ label, percent, appliesTo, endsOn })), season: now.season, alibePay });
+  const feats = await features().catch(() => ({ dhivehi: false }));
+  res.json({ banners: now.banners, events: now.events, discounts: now.discounts.map(({ label, percent, appliesTo, endsOn }) => ({ label, percent, appliesTo, endsOn })), season: now.season, alibePay, features: feats });
 });
 
 app.post("/payments/bml/webhook", (req, res) => {

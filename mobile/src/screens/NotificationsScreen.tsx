@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { View, Text, SectionList, RefreshControl } from "react-native";
+import { View, SectionList, RefreshControl } from "react-native";
+import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { BellOff, MessageCircle, Tag, BellRing, Package, TrendingDown, Wallet, BadgeCheck, Store, CheckCircle2, XCircle, LucideIcon } from "lucide-react-native";
 import { api, NotificationItem } from "../api/client";

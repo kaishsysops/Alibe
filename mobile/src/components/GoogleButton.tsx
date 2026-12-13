@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, LayoutChangeEvent } from "react-native";
+import { View, LayoutChangeEvent } from "react-native";
+import { Text } from "../i18n/Text";
 import { makeStyles } from "../theme/ThemeContext";
 import { radius, fontSize, fontWeight, controlHeight } from "../theme/theme";
 import { GoogleIcon } from "./BrandIcons";

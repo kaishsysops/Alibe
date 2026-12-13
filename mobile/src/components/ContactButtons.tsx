@@ -1,5 +1,6 @@
 import React from "react";
-import { Linking, Text, View } from "react-native";
+import { Linking, View } from "react-native";
+import { Text } from "../i18n/Text";
 import { Phone } from "lucide-react-native";
 import { PublicSeller } from "../api/client";
 import { makeStyles, useTheme } from "../theme/ThemeContext";

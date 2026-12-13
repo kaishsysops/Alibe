@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, ScrollView, TextInput, ActivityIndicator } from "react-native";
+import { View, ScrollView, ActivityIndicator } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { Megaphone, CalendarDays, BadgePercent, Sparkles, MessageSquareWarning, Plus, Trash2, Save } from "lucide-react-native";
 import { api, Banner, Discount, errorMessage, Promotions, PromoKind, Season, SeasonTheme, SiteEvent, StaffNotice } from "../api/client";
 import { useToast } from "../components/Toast";

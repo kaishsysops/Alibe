@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, ScrollView, RefreshControl, TextInput, ActivityIndicator } from "react-native";
+import { View, ScrollView, RefreshControl, ActivityIndicator } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { ChevronRight, ChevronUp, ChevronDown, Plus, Eye, EyeOff, Pencil, Trash2, FolderTree, Search, X, Layers, Package } from "lucide-react-native";
 import { api, AdminCategory, errorMessage } from "../api/client";

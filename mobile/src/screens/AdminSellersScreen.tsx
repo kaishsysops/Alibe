@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View, Text, FlatList, TextInput, ActivityIndicator } from "react-native";
+import { View, FlatList, ActivityIndicator } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { useNavigation } from "@react-navigation/native";
 import { Search, Users, Star, Flag, ChevronRight } from "lucide-react-native";
 import { api, AdminSeller, errorMessage } from "../api/client";

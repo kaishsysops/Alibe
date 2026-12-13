@@ -1,6 +1,7 @@
 import AwayNotice from "./AwayNotice";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, TextInput, FlatList, Platform, AppState, Image, ActivityIndicator } from "react-native";
+import { View, FlatList, Platform, AppState, Image, ActivityIndicator } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import { Send, Clock, AlertCircle, ChevronRight, MessageCircle, ImagePlus, Play, Tag, Star, Ban, CheckCheck, Package, ShieldAlert, X } from "lucide-react-native";

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, Text, TextInput } from "react-native";
+import { View } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { Palmtree } from "lucide-react-native";
 import { api, errorMessage } from "../api/client";
 import { useAuth } from "../api/AuthContext";

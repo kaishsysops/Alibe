@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Linking, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Linking, ScrollView, View, useWindowDimensions } from "react-native";
+import { Text } from "../i18n/Text";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { ExternalLink, PackageX, ShieldAlert, Store } from "lucide-react-native";
 import { api, Category, errorMessage, IbayItemDetail } from "../api/client";

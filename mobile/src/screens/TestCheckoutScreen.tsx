@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, TextInput, ActivityIndicator, ScrollView } from "react-native";
+import { View, ActivityIndicator, ScrollView } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { useLinkTo, useRoute } from "@react-navigation/native";
 import { CreditCard, Lock, FlaskConical, XCircle } from "lucide-react-native";
 import { api, errorMessage } from "../api/client";

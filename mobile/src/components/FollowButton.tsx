@@ -1,6 +1,6 @@
 import { openSignIn } from "../hooks/useSignInGate";
 import React, { useEffect, useState } from "react";
-import { Text } from "react-native";
+import { Text } from "../i18n/Text";
 import { Check, Plus } from "lucide-react-native";
 import { api, errorMessage } from "../api/client";
 import { useAuth } from "../api/AuthContext";

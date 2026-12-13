@@ -1,6 +1,7 @@
 import { openSignIn } from "../hooks/useSignInGate";
 import React, { useState } from "react";
-import { View, Text, TextInput } from "react-native";
+import { View } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Search, Heart, MessageCircle, Plus, Bell, ChevronLeft } from "lucide-react-native";
 import { useNotifications } from "../api/NotificationsContext";

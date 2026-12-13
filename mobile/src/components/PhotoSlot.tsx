@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, Text, ActivityIndicator, Platform } from "react-native";
+import { View, ActivityIndicator, Platform } from "react-native";
+import { Text } from "../i18n/Text";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { Camera, Check, LucideIcon, ImagePlus } from "lucide-react-native";

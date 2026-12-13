@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -262,7 +263,7 @@ const useStyles = makeStyles((colors) => ({
   staffNote: { fontSize: fontSize.caption, color: PAY_MINT, fontWeight: fontWeight.semibold },
   codePanel: { padding: spacing.lg, borderRadius: radius.md, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", gap: spacing.md },
   codeLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: "rgba(255,255,255,0.7)" },
-  codeRow: { flexDirection: "row", gap: spacing.sm },
+  codeRow: { flexDirection: "row", gap: spacing.sm, direction: "ltr" } as any,
   codeBox: { flex: 1, maxWidth: 72, aspectRatio: 0.85, borderRadius: radius.sm + 2, backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "rgba(70,224,160,0.35)", alignItems: "center", justifyContent: "center" },
   codeDigit: { fontSize: 34, fontWeight: fontWeight.extrabold, color: PAY_MINT, fontVariant: ["tabular-nums"] },
   codeText: { fontSize: fontSize.sm, color: "rgba(255,255,255,0.72)", lineHeight: fontSize.sm * 1.5 },

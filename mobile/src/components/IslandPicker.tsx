@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, TextInput, ScrollView, LayoutChangeEvent, Animated } from "react-native";
+import { View, ScrollView, LayoutChangeEvent, Animated } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import * as Haptics from "expo-haptics";
 import { Search, X, Check, ChevronUp, ChevronDown, ChevronRight, MapPin, Globe2, Maximize2 } from "lucide-react-native";
 import { Atoll, Island } from "../api/client";

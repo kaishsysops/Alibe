@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, TextInput, ActivityIndicator, useWindowDimensions } from "react-native";
+import { View, ActivityIndicator, useWindowDimensions } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { ChevronLeft, ChevronRight, Sparkles, Check, Pencil } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import { api, AttributeDef, Category, CategorySuggestion, ListingAttributes } from "../api/client";

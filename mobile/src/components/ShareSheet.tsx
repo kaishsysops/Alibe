@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../i18n/Text";
 import { ImagePlus, Link2, Share2 } from "lucide-react-native";
 import { Sheet } from "./Sheet";
 import Tap from "./Tap";

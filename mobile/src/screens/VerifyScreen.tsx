@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { View, Text, ScrollView, ActivityIndicator } from "react-native";
+import { View, ScrollView, ActivityIndicator } from "react-native";
+import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Zap, Infinity as InfinityIcon, Rocket, Clock, XCircle } from "lucide-react-native";
 import { api, errorMessage, SellerMe } from "../api/client";

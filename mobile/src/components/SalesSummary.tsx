@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
+import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { TrendingUp, TrendingDown, PackageCheck } from "lucide-react-native";
 import { api } from "../api/client";

@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { View, Text, ScrollView, RefreshControl } from "react-native";
+import { View, ScrollView, RefreshControl } from "react-native";
+import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Heart, TrendingDown, ArrowDownUp } from "lucide-react-native";
 import { api, Listing } from "../api/client";

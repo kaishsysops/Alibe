@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { View, Text, FlatList, RefreshControl } from "react-native";
+import { View, FlatList, RefreshControl } from "react-native";
+import { Text } from "../i18n/Text";
 import { useFocusEffect } from "@react-navigation/native";
 import { CheckCircle2, EyeOff } from "lucide-react-native";
 import { api, errorMessage, ReportAction, ReportGroup, ReportReason } from "../api/client";

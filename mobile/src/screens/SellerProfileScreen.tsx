@@ -1,7 +1,8 @@
 import FollowButton from "../components/FollowButton";
 import AwayNotice from "../components/AwayNotice";
 import React, { useEffect, useState } from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
+import { Text } from "../i18n/Text";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { PackageOpen, UserX, Star } from "lucide-react-native";
 import { api, Listing, PublicUser, Review } from "../api/client";

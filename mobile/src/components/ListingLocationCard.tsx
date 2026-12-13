@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, Text, LayoutChangeEvent } from "react-native";
+import { View, LayoutChangeEvent } from "react-native";
+import { Text } from "../i18n/Text";
 import { Ship, Truck, Hand } from "lucide-react-native";
 import { DeliveryOption, Island, Atoll } from "../api/client";
 import { ATOLL_GEO, ISLAND_GEO } from "../data/maldives";

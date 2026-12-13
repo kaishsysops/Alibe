@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Image, Modal, Platform, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Image, Modal, Platform, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Text } from "../i18n/Text";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, ScrollView, TextInput } from "react-native";
+import { View, ScrollView } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Search, ChevronDown, ChevronLeft, X, LifeBuoy } from "lucide-react-native";
 import ScreenHeader from "../components/ScreenHeader";

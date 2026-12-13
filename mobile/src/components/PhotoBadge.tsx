@@ -1,5 +1,6 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../i18n/Text";
 import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
 
 // The small label over a photo: "From iBay", "Featured", "Ad", "2 of 5".

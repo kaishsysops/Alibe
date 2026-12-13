@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, Text, ScrollView, Linking, useWindowDimensions } from "react-native";
+import { View, ScrollView, Linking, useWindowDimensions } from "react-native";
+import { Text } from "../i18n/Text";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Menu, X, LogOut, ExternalLink, RefreshCw, KeyRound } from "lucide-react-native";

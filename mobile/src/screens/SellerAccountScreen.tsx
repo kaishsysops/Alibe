@@ -1,6 +1,7 @@
 import AwayModeCard from "../components/AwayModeCard";
 import React, { useCallback, useRef, useState } from "react";
-import { View, Text, ScrollView, ActivityIndicator, RefreshControl } from "react-native";
+import { View, ScrollView, ActivityIndicator, RefreshControl } from "react-native";
+import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { User, Store, Crown, Check, ChevronRight, Clock, Rocket, LayoutGrid, Sparkles, AlertTriangle, ExternalLink } from "lucide-react-native";
 import { api, errorMessage, newClientId, SellerMe } from "../api/client";

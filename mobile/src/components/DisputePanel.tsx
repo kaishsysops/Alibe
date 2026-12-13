@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, TextInput, ActivityIndicator, Linking } from "react-native";
+import { View, ActivityIndicator, Linking } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { Scale, ImagePlus, X, CheckCircle2, XCircle } from "lucide-react-native";

@@ -1,5 +1,6 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../i18n/Text";
 import { BadgeCheck, Star, Crown, Store } from "lucide-react-native";
 import { SellerBadge, SellerRating } from "../api/client";
 import { useTheme } from "../theme/ThemeContext";

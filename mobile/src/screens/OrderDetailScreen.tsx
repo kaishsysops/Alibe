@@ -1,6 +1,7 @@
 import OrderReceipt from "../components/OrderReceipt";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Animated, Linking, Platform, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Animated, Linking, Platform, RefreshControl, ScrollView, View } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {

@@ -1,6 +1,7 @@
 import React, { useId, useState } from "react";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { Image, Text, View } from "react-native";
+import { Image, View } from "react-native";
+import { Text } from "../i18n/Text";
 import { LucideIcon } from "lucide-react-native";
 import { mediaUrl } from "../api/client";
 import { makeStyles } from "../theme/ThemeContext";

@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { View, Text, SectionList, RefreshControl } from "react-native";
+import { View, SectionList, RefreshControl } from "react-native";
+import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { ChevronRight, Package } from "lucide-react-native";
 import { api, Order, OrderStatus } from "../api/client";

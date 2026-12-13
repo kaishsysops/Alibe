@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, FlatList, ScrollView, View, useWindowDimensions } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { useRoute } from "@react-navigation/native";
 import { Search, Store } from "lucide-react-native";
 import { api, Category, errorMessage, IbayItemSummary } from "../api/client";

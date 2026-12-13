@@ -1,6 +1,8 @@
 import { useNavigation } from "@react-navigation/native";
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { View, Text, TextInput, ActivityIndicator, KeyboardAvoidingView, Keyboard, Platform, Animated, Easing, StyleSheet, useWindowDimensions, ScrollView } from "react-native";
+import { View, ActivityIndicator, KeyboardAvoidingView, Keyboard, Platform, Animated, Easing, StyleSheet, useWindowDimensions, ScrollView } from "react-native";
+import LanguageSwitch from "../components/LanguageSwitch";
+import { Text, TextInput } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
@@ -666,6 +668,12 @@ export default function OnboardingScreen() {
           <Text style={styles.wordmark}>Alibe</Text>
         </FadeIn>
       </View>
+      {/* First thing on screen, for people who read Dhivehi better than English. */}
+      {!cardUp && (
+        <View style={{ position: "absolute", top: insets.top + spacing.md, right: spacing.md, zIndex: 2 }}>
+          <LanguageSwitch onBrand />
+        </View>
+      )}
 
       <Animated.View pointerEvents={cardUp ? "none" : "auto"} style={{ flex: 1, opacity: welcomeFade }}>
         <FadeIn delay={200} style={{ flex: 1 }}>

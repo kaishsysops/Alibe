@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, TextInput, ActivityIndicator, KeyboardAvoidingView, ScrollView, Platform } from "react-native";
+import { View, ActivityIndicator, KeyboardAvoidingView, ScrollView, Platform } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { useNavigation } from "@react-navigation/native";
 import { api, errorMessage } from "../api/client";
 import { useAuth } from "../api/AuthContext";

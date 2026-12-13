@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, Text, View } from "react-native";
+import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, View } from "react-native";
+import { Text } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LucideIcon } from "lucide-react-native";
 import { makeStyles, useTheme } from "../theme/ThemeContext";

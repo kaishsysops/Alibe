@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
-import { View, Text, TextInput, ActivityIndicator } from "react-native";
+import { View, ActivityIndicator } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { Eye, EyeOff, Lock, User as UserIcon } from "lucide-react-native";
 import { api, errorMessage } from "../api/client";
 import { useAuth } from "../api/AuthContext";

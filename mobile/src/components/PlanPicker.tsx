@@ -1,5 +1,6 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../i18n/Text";
 import { PlanPrices } from "../api/client";
 import Tap from "./Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";

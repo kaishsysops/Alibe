@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
+import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Crown, Rocket, Sparkles, ChevronRight, Check, Infinity as InfinityIcon, ArrowUpCircle, BarChart3, Images } from "lucide-react-native";
 import { api, SellerMe } from "../api/client";

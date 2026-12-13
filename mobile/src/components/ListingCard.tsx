@@ -1,6 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, Image, Animated, Platform } from "react-native";
+import { View, Image, Animated, Platform } from "react-native";
+import { Text } from "../i18n/Text";
 import { Heart, CheckCircle2, RotateCcw, ImageOff, MapPin, Pencil } from "lucide-react-native";
 import { Listing, mediaUrl } from "../api/client";
 import { makeStyles, useTheme } from "../theme/ThemeContext";

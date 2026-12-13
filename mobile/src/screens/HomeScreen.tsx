@@ -1,6 +1,7 @@
 import { openSignIn } from "../hooks/useSignInGate";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, ScrollView, RefreshControl, Image } from "react-native";
+import { View, ScrollView, RefreshControl, Image } from "react-native";
+import { Text } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { WifiOff, X, PackageOpen, Bell } from "lucide-react-native";

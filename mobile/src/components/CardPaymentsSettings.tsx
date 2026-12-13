@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, TextInput, Switch, ActivityIndicator } from "react-native";
+import { View, Switch, ActivityIndicator } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { CreditCard, ShieldCheck, Landmark, AlertTriangle } from "lucide-react-native";
 import { api, errorMessage, SellerCardSettings } from "../api/client";
 import { useToast } from "./Toast";

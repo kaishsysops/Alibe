@@ -1,6 +1,7 @@
 import SalesSummary from "../components/SalesSummary";
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, RefreshControl, ScrollView } from "react-native";
+import { View, RefreshControl, ScrollView } from "react-native";
+import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { PackagePlus, BadgeCheck, Clock, AlertCircle, Eye, Heart, ArrowUpCircle } from "lucide-react-native";
 import { api, errorMessage, Listing } from "../api/client";

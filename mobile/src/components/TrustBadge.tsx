@@ -1,6 +1,7 @@
 import { useAuth } from "../api/AuthContext";
 import React, { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../i18n/Text";
 import { ShieldAlert, ShieldCheck, Shield, Sparkles } from "lucide-react-native";
 import { api, TrustLevel, TrustSummary } from "../api/client";
 import { makeStyles, useTheme } from "../theme/ThemeContext";

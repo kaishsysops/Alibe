@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
-import { View, Text, ScrollView } from "react-native";
+import { View, ScrollView } from "react-native";
+import { Text } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Sun, Moon, SunMoon } from "lucide-react-native";
 import { api } from "../api/client";
@@ -9,6 +10,8 @@ import ScreenHeader from "../components/ScreenHeader";
 import WebNavBar from "../components/WebNavBar";
 import Tap from "../components/Tap";
 import { AccentPicker } from "./OnboardingScreen";
+import LanguageSwitch from "../components/LanguageSwitch";
+import { useLanguage } from "../i18n/LanguageContext";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, cardShadow, fontSize, fontWeight, contentWidth } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
@@ -23,6 +26,7 @@ export default function AppearanceScreen() {
   const toast = useToast();
   const insets = useSafeAreaInsets();
   const { isDesktopWeb } = useResponsive();
+  const { available } = useLanguage();
 
   // The colour is saved to the account in the background so it follows the
   // person to other devices; a failure only costs that sync.
@@ -42,6 +46,16 @@ export default function AppearanceScreen() {
       {isDesktopWeb ? <WebNavBar active="profile" /> : <ScreenHeader title="Appearance" />}
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + spacing.xl }]}>
         {isDesktopWeb && <Text style={styles.pageTitle}>Appearance</Text>}
+
+        {available && (
+          <>
+            <Text style={styles.sectionTitle}>Language</Text>
+            <View style={[styles.card, { padding: spacing.md }]}>
+              <LanguageSwitch />
+            </View>
+            <View style={{ height: spacing.lg }} />
+          </>
+        )}
 
         <Text style={styles.sectionTitle}>App colour</Text>
         <View style={[styles.card, { padding: spacing.md }]}>

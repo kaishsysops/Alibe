@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, Platform, Share } from "react-native";
+import { View, Platform, Share } from "react-native";
+import { Text } from "../i18n/Text";
 import { Receipt, Printer, Share2 } from "lucide-react-native";
 import { Order } from "../api/client";
 import { makeStyles, useTheme } from "../theme/ThemeContext";

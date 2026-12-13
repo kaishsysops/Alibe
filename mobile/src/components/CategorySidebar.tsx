@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
+import { Text } from "../i18n/Text";
 import { Category } from "../api/client";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, cardShadow, fontSize, fontWeight } from "../theme/theme";

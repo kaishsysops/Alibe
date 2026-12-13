@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, ScrollView } from "react-native";
+import { View, ScrollView } from "react-native";
+import { Text } from "../i18n/Text";
 import { useNavigation } from "@react-navigation/native";
 import { ArrowRight, CheckCircle2, Megaphone, Sparkles, BadgePercent, CalendarDays } from "lucide-react-native";
 import { SEASON_LOOK } from "../components/Seasonal";

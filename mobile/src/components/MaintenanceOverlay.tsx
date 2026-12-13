@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Platform, StyleSheet, Text, View } from "react-native";
+import { Animated, Easing, Platform, StyleSheet, View } from "react-native";
+import { Text } from "../i18n/Text";
 import { apiIsUp, onMaintenance } from "../api/client";
 import { DEFAULT_ACCENT } from "../theme/theme";
 import AlibeMark from "./AlibeMark";

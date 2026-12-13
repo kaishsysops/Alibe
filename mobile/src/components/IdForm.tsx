@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, TextInput } from "react-native";
+import { View } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { Lock, IdCard } from "lucide-react-native";
 import type { IdPhotos } from "../api/client";
 import PhotoSlot from "./PhotoSlot";

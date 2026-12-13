@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { View, Text, FlatList } from "react-native";
+import { View, FlatList } from "react-native";
+import { Text } from "../i18n/Text";
 import { useFocusEffect } from "@react-navigation/native";
 import { ShieldCheck } from "lucide-react-native";
 import { api, BlockedUser, errorMessage } from "../api/client";

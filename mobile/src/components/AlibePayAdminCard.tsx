@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, Switch, ActivityIndicator } from "react-native";
+import { View, Switch, ActivityIndicator } from "react-native";
+import { Text } from "../i18n/Text";
 import { Rocket, BadgeCheck } from "lucide-react-native";
 import { api, AlibePaySettings, errorMessage } from "../api/client";
 import { useToast } from "./Toast";

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, ScrollView, RefreshControl, useWindowDimensions } from "react-native";
+import { View, ScrollView, RefreshControl, useWindowDimensions } from "react-native";
+import { Text } from "../i18n/Text";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { useIsFocused } from "@react-navigation/native";

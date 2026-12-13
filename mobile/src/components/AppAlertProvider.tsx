@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useState } from "react";
-import { View, Text, Modal } from "react-native";
+import { View, Modal } from "react-native";
+import { Text } from "../i18n/Text";
 import { CheckCircle2, XCircle, AlertTriangle, Info } from "lucide-react-native";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/theme";

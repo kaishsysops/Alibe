@@ -1,6 +1,7 @@
 import FollowButton from "../components/FollowButton";
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, ActivityIndicator, RefreshControl } from "react-native";
+import { View, ActivityIndicator, RefreshControl } from "react-native";
+import { Text } from "../i18n/Text";
 import { Image } from "expo-image";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Store as StoreIcon, MessageCircle, Share2, Calendar } from "lucide-react-native";

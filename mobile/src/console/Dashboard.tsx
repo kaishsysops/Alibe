@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { View, Text, ActivityIndicator } from "react-native";
+import { View, ActivityIndicator } from "react-native";
+import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Users, UserPlus, Activity, BadgeCheck, Store, Crown, Package, ShoppingBag, AlertTriangle, Search, TrendingUp, TrendingDown, Wallet, Flag, Clock } from "lucide-react-native";
 import { api, AdminDashboard } from "../api/client";

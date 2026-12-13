@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, ScrollView, RefreshControl, TextInput, ActivityIndicator, Platform } from "react-native";
+import { View, ScrollView, RefreshControl, ActivityIndicator, Platform } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { UserCog, UserPlus, Crown, Check, AtSign, Copy, CheckCircle2, Link2 } from "lucide-react-native";
 import { api, errorMessage, StaffMember, StaffRole } from "../api/client";
 import { useAuth } from "../api/AuthContext";

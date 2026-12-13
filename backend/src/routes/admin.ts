@@ -6,6 +6,7 @@ import { safeRouter, normalizeEmail } from "../http.js";
 import { createStaffInvite } from "../staffInvites.js";
 import { notifyUser } from "../push.js";
 import { SHOWCASE_KEY, isShowcaseOn } from "./ibay.js";
+import { features, featuresSchema, saveFeatures } from "../features.js";
 import { MONEY_KEY, moneySettings } from "../money.js";
 import { alibePaySchema, alibePaySettings, saveAlibePay } from "../alibePay.js";
 import { ratingsFor } from "../serializers.js";
@@ -142,6 +143,17 @@ adminRouter.get("/ibay", async (req, res) => {
     prisma.ibayItem.count({ where }),
   ]);
   res.json({ items, total, hasMore: (page + 1) * IBAY_PAGE_SIZE < total, showcaseOn: await isShowcaseOn() });
+});
+
+// Feature switches (src/features.ts).
+adminRouter.get("/features", async (_req, res) => {
+  res.json(await features());
+});
+
+adminRouter.put("/features", async (req, res) => {
+  const parsed = featuresSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Please try that again." });
+  res.json(await saveFeatures(parsed.data));
 });
 
 const showcaseSchema = z.object({ on: z.boolean() });

@@ -1,5 +1,6 @@
 import React from "react";
-import { Animated, StyleProp, Text, TextInput, View, ViewStyle } from "react-native";
+import { Animated, StyleProp, View, ViewStyle } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import * as Clipboard from "expo-clipboard";
 import { ClipboardPaste } from "lucide-react-native";
 import Tap from "./Tap";
@@ -84,7 +85,8 @@ export default function CodeBoxes({ value, onChange, inputRef, animatedStyle }: 
 }
 
 const useStyles = makeStyles((colors) => ({
-  row: { flexDirection: "row", gap: spacing.sm, justifyContent: "center" },
+  // Codes read left to right even when the app is in Dhivehi.
+  row: { flexDirection: "row", gap: spacing.sm, justifyContent: "center", direction: "ltr" } as any,
   box: { flex: 1, maxWidth: 56, height: 62, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   boxActive: { borderColor: colors.primary },
   boxFilled: { backgroundColor: colors.primaryTint, borderColor: colors.primaryLight },

@@ -142,6 +142,9 @@ export function mediaUrl(uri: string | null | undefined) {
 // A listing drawn as a 1080x1920 picture for WhatsApp Status / Instagram Stories.
 export const storyImageUrl = (listingId: string) => `${BASE_URL}/share/listing/${encodeURIComponent(listingId)}/story.png`;
 
+// Admin feature switches (backend/src/features.ts).
+export type Features = { dhivehi: boolean };
+
 export type UploadedMedia = { url: string; type: "IMAGE" | "VIDEO"; size: number };
 
 // Uploads one local photo/video (picker URI) and returns its server path.
@@ -514,6 +517,8 @@ export type SiteNow = {
   season: Season | null;
   // Alibe Pay: launched by admins; `promo` while the launch campaign runs.
   alibePay?: { launched: boolean; promo: boolean; verifiedSellers?: boolean; feeTiers?: Array<{ upTo: number | null; percent: number }>; feeMinimum?: number };
+  // Admin feature switches (Admin > Features).
+  features?: Features;
 };
 export type AlibePaySettings = { launched: boolean; verifiedSellers: boolean; launchedAt: string | null };
 export type SellerApplicationItem = {
@@ -832,6 +837,8 @@ export const api = {
   unbanUser: (id: string) => request<void>(`/admin/users/${id}/unban`, { method: "POST" }),
   adminIbay: (q: string, page: number) =>
     request<{ items: IbayItem[]; total: number; hasMore: boolean; showcaseOn: boolean }>(`/admin/ibay?q=${encodeURIComponent(q)}&page=${page}`),
+  adminFeatures: () => request<Features>("/admin/features"),
+  saveAdminFeatures: (f: Features) => request<Features>("/admin/features", { method: "PUT", body: JSON.stringify(f) }),
   setIbayShowcase: (on: boolean) => request<{ showcaseOn: boolean }>("/admin/ibay/showcase", { method: "POST", body: JSON.stringify({ on }) }),
   hideIbayItem: (id: string, hidden: boolean) => request<void>(`/admin/ibay/${id}/hide`, { method: "POST", body: JSON.stringify({ hidden }) }),
   ibayItems: (filters: IbayFilters, page: number, limit?: number) => {

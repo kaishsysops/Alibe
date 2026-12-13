@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, TextInput } from "react-native";
+import { View } from "react-native";
+import { TextInput } from "../i18n/Text";
 import { Search, ArrowRight } from "lucide-react-native";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize } from "../theme/theme";

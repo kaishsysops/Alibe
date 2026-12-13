@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, ScrollView } from "react-native";
+import { View, ScrollView } from "react-native";
+import { Text } from "../i18n/Text";
 import { useRoute } from "@react-navigation/native";
 import ScreenHeader, { useGoBack } from "../components/ScreenHeader";
 import Tap from "../components/Tap";

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, ScrollView, TextInput, ActivityIndicator, RefreshControl } from "react-native";
+import { View, ScrollView, ActivityIndicator, RefreshControl } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { Image } from "expo-image";
 import { ClipboardCheck, MapPin, User, AlertTriangle } from "lucide-react-native";
 import { api, errorMessage, mediaUrl, PendingPost } from "../api/client";

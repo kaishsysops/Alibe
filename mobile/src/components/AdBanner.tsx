@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Image, Linking, Text, View } from "react-native";
+import { Image, Linking, View } from "react-native";
+import { Text } from "../i18n/Text";
 import { useNavigation } from "@react-navigation/native";
 import { api, mediaUrl, RunningAd } from "../api/client";
 import Tap from "./Tap";

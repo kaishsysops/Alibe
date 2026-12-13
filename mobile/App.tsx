@@ -7,6 +7,7 @@ import { ThemeProvider, useTheme } from "./src/theme/ThemeContext";
 import { ToastProvider } from "./src/components/Toast";
 import { AuthProvider } from "./src/api/AuthContext";
 import { SiteProvider } from "./src/api/SiteContext";
+import { LanguageProvider } from "./src/i18n/LanguageContext";
 import { FavoritesProvider } from "./src/api/FavoritesContext";
 import { AppAlertProvider } from "./src/components/AppAlertProvider";
 import { NotificationsProvider } from "./src/api/NotificationsContext";
@@ -59,6 +60,7 @@ export default function App() {
         <ToastProvider>
           <AuthProvider>
             <SiteProvider>
+            <LanguageProvider>
             <NotificationsProvider>
               <FavoritesProvider>
                 <AppAlertProvider>
@@ -69,6 +71,7 @@ export default function App() {
                 </AppAlertProvider>
               </FavoritesProvider>
             </NotificationsProvider>
+            </LanguageProvider>
             </SiteProvider>
           </AuthProvider>
         </ToastProvider>

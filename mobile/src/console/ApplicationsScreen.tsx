@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, ScrollView, TextInput, ActivityIndicator, Modal, Pressable, RefreshControl } from "react-native";
+import { View, ScrollView, ActivityIndicator, Modal, Pressable, RefreshControl } from "react-native";
+import { Text, TextInput } from "../i18n/Text";
 import { Image } from "expo-image";
 import { BadgeCheck, Store, Lock, CheckCircle2, XCircle, ImageOff } from "lucide-react-native";
 import { api, errorMessage, mediaUrl, SellerApplicationItem } from "../api/client";

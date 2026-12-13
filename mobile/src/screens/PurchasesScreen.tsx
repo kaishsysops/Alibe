@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Linking, Platform, RefreshControl, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Linking, Platform, RefreshControl, View } from "react-native";
+import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import { Megaphone, Wallet, Copy, Check, ImageUp, CreditCard } from "lucide-react-native";
