@@ -20,7 +20,7 @@ function Fade({ strength }: { strength: number }) {
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor="#000" stopOpacity={0} />
-          <Stop offset="0.5" stopColor="#000" stopOpacity={strength * 0.35} />
+          <Stop offset="0.5" stopColor="#000" stopOpacity={strength * 0.5} />
           <Stop offset="1" stopColor="#000" stopOpacity={strength} />
         </LinearGradient>
       </Defs>
@@ -67,7 +67,7 @@ export default function CategoryTile({
       {hasPhoto && <Image source={source} style={styles.photo} resizeMode="cover" onError={() => setFailed(true)} />}
       {/* Bottom fade so white text is readable on any photo. */}
       <View style={styles.fade} pointerEvents="none">
-        <Fade strength={hasPhoto ? 0.7 : 0.3} />
+        <Fade strength={hasPhoto ? 0.88 : 0.3} />
       </View>
       <Text style={[styles.label, !!subtitle && styles.labelLarge]} numberOfLines={2}>
         {name}
@@ -82,8 +82,8 @@ const useStyles = makeStyles(() => ({
   photo: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, width: "100%", height: "100%" },
   iconWrap: { position: "absolute", top: 0, left: 0, right: 0, bottom: "28%", alignItems: "center", justifyContent: "center" },
   iconCorner: { position: "absolute", top: spacing.sm + 2, right: spacing.sm + 2, opacity: 0.9 },
-  fade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "60%" },
+  fade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "75%" },
   labelLarge: { fontSize: fontSize.md, lineHeight: fontSize.md * 1.25, paddingHorizontal: spacing.sm + 2, paddingBottom: 0 },
-  subtitle: { color: "rgba(255,255,255,0.85)", fontSize: fontSize.caption, fontWeight: fontWeight.semibold, paddingHorizontal: spacing.sm + 2, paddingBottom: spacing.sm, marginTop: 1 },
-  label: { color: "#fff", fontSize: fontSize.caption, fontWeight: fontWeight.bold, paddingHorizontal: spacing.xs + 2, paddingBottom: spacing.xs + 2, lineHeight: fontSize.caption * 1.2 },
+  subtitle: { color: "rgba(255,255,255,0.92)", textShadowColor: "rgba(0,0,0,0.55)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6, fontSize: fontSize.caption, fontWeight: fontWeight.semibold, paddingHorizontal: spacing.sm + 2, paddingBottom: spacing.sm, marginTop: 1 },
+  label: { color: "#fff", textShadowColor: "rgba(0,0,0,0.55)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6, fontSize: fontSize.caption, fontWeight: fontWeight.bold, paddingHorizontal: spacing.xs + 2, paddingBottom: spacing.xs + 2, lineHeight: fontSize.caption * 1.2 },
 }));
