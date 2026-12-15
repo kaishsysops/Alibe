@@ -40,6 +40,7 @@ import MascotPeek from "../components/MascotPeek";
 import Mascot from "../components/Mascot";
 import { FadeIn } from "../components/Motion";
 import HomeSignoff from "../components/HomeSignoff";
+import Doodles from "../components/Doodles";
 import { EventCards, SeasonalGreeting, SeasonalMark, SiteBanners } from "../components/Seasonal";
 import { AlibePayLaunchPromo } from "../components/AlibePay";
 
@@ -226,6 +227,7 @@ export default function HomeScreen() {
         <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}>
           <View style={[styles.desktopColumn, { paddingHorizontal: gutter }]}>
             <View style={styles.banner}>
+              <Doodles color={colors.primaryText} opacity={colors.scheme === "dark" ? 0.08 : 0.06} cell={84} seed={11} />
               <View style={styles.bannerText}>
                 <SeasonalGreeting style={{ marginBottom: spacing.sm }} />
                 <Text style={styles.bannerTitle}>{firstName ? `Welcome back, ${firstName}.` : "Buy and sell across every atoll."}</Text>
@@ -255,6 +257,12 @@ export default function HomeScreen() {
                       ))}
                     </View>
                   ))}
+                </View>
+              )}
+              {heroItems.length < 3 && (
+                // Not enough photos for the mosaic yet: the mascot says hi instead.
+                <View style={styles.bannerMascot}>
+                  <Mascot pose={new Date().getHours() < 5 ? "sleep" : "wave"} size={170} />
                 </View>
               )}
             </View>
@@ -509,6 +517,7 @@ const useStyles = makeStyles((colors) => ({
     marginBottom: spacing.lg,
     minHeight: 260,
   },
+  bannerMascot: { width: "34%", alignItems: "center", justifyContent: "flex-end", paddingBottom: spacing.lg },
   bannerText: { flex: 1, padding: spacing.xl, justifyContent: "center" },
   bannerTitle: { fontFamily: fonts.display, fontSize: 36, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.8, lineHeight: 42, maxWidth: 480 },
   bannerSubtitle: { fontSize: fontSize.md, color: colors.textMuted, marginTop: spacing.sm, maxWidth: 420, lineHeight: fontSize.md * 1.45 },

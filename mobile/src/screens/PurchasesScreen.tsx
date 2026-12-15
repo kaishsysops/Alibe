@@ -332,7 +332,7 @@ const useStyles = makeStyles((colors) => ({
   stepNumText: { color: "#fff", fontWeight: fontWeight.extrabold, fontSize: fontSize.base },
   stepTitle: { fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text, lineHeight: 22, marginTop: 2 },
   bankCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md },
-  bankLabel: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.textMuted, textTransform: "uppercase", letterSpacing: 0.5 },
+  bankLabel: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.textMuted },
   bankValue: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text, marginTop: 2 },
   copyRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   mono: { letterSpacing: 1 },

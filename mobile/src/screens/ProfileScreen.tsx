@@ -13,6 +13,8 @@ import { useToast } from "../components/Toast";
 import { Skeleton } from "../components/Skeleton";
 import WebNavBar from "../components/WebNavBar";
 import Tap from "../components/Tap";
+import Doodles from "../components/Doodles";
+import { FadeIn } from "../components/Motion";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, tabBarClearance, cardShadow, fontSize, fontWeight, controlHeight, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
@@ -136,6 +138,7 @@ export default function ProfileScreen() {
   const content = (
     <View style={{ width: "100%", maxWidth: contentWidth.form, alignSelf: "center" }}>
       <View style={styles.headerCard}>
+        <Doodles color={colors.primaryText} opacity={colors.scheme === "dark" ? 0.1 : 0.08} cell={62} seed={4} />
         <View style={[styles.avatar, { backgroundColor: user?.avatarColor ?? colors.primary }]}>
           <Text style={styles.avatarText}>{(user?.name ?? "?").charAt(0).toUpperCase()}</Text>
           <AvatarPhoto uri={user?.avatarUrl} />
@@ -171,8 +174,8 @@ export default function ProfileScreen() {
       {/* The Premium pitch is for sellers; buyers aren't sold to here. */}
       {!!counts && counts.active + counts.sold > 0 && <PremiumPromo style={{ marginTop: spacing.md }} />}
 
-      {groups.map(({ title, items }) => (
-        <View key={title}>
+      {groups.map(({ title, items }, gi) => (
+        <FadeIn key={title} delay={80 + gi * 70}>
         <Text style={styles.groupTitle}>{title}</Text>
         <View style={styles.menuCard}>
           {items.map((item, i) => (
@@ -190,7 +193,7 @@ export default function ProfileScreen() {
             </React.Fragment>
           ))}
         </View>
-        </View>
+        </FadeIn>
       ))}
 
       <Tap style={styles.signOutButton} onPress={confirmSignOut}>
@@ -222,12 +225,12 @@ export default function ProfileScreen() {
 
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
-  headerCard: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...cardShadow },
-  avatar: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center" },
+  headerCard: { flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.scheme === "dark" ? colors.card : colors.primaryTint, borderRadius: radius.lg, padding: spacing.md, ...cardShadow , overflow: "hidden"},
+  avatar: { width: 64, height: 64, borderRadius: 32, borderWidth: 3, borderColor: colors.card, alignItems: "center", justifyContent: "center" },
   avatarText: { color: "#fff", fontWeight: fontWeight.extrabold, fontSize: fontSize.xxl },
-  name: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text },
+  name: { fontFamily: fonts.display, fontSize: fontSize.xl + 2, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.3 },
   subline: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 },
-  editButton: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: spacing.sm + 4, height: 36, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
+  editButton: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: spacing.sm + 4, height: 36, borderRadius: radius.pill, backgroundColor: colors.scheme === "dark" ? colors.primaryTint : colors.card },
   editText: { color: colors.primaryText, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
   statsRow: { flexDirection: "row", backgroundColor: colors.card, borderRadius: radius.lg, ...cardShadow, marginTop: spacing.md, paddingVertical: spacing.md },
   statTile: { flex: 1, alignItems: "center", gap: 4 },

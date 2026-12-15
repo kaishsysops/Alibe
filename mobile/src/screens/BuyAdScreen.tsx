@@ -207,7 +207,7 @@ const useStyles = makeStyles((colors) => ({
   heroIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   heroTitle: { fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text },
   heroText: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 3, lineHeight: 19 },
-  label: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.textMuted, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: -spacing.sm },
+  label: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.textMuted, marginBottom: -spacing.sm },
   preview: { width: "100%", aspectRatio: 2.4, borderRadius: radius.lg, overflow: "hidden", backgroundColor: colors.card, justifyContent: "flex-end", padding: spacing.md, ...cardShadow },
   previewEmpty: { alignItems: "center", justifyContent: "center", backgroundColor: colors.skeleton },
   previewShade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "60%", backgroundColor: "rgba(0,0,0,0.35)" },

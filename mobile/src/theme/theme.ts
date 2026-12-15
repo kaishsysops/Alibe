@@ -63,7 +63,7 @@ export function buildColors(accent: string, scheme: Scheme = "light") {
   const dark = scheme === "dark";
   const background = dark ? "#121214" : "#F7F7F5";
   const card = dark ? "#1C1C1F" : "#FFFFFF";
-  const primaryTint = dark ? mix(accent, card, 0.82) : mix(accent, "#FFFFFF", 0.92);
+  const primaryTint = dark ? mix(accent, card, 0.87) : mix(accent, "#FFFFFF", 0.92);
   return {
     scheme,
     primary: accent,

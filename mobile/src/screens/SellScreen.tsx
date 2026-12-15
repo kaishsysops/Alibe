@@ -12,6 +12,7 @@ import { haptics } from "../utils/haptics";
 import { useToast } from "../components/Toast";
 import WebNavBar from "../components/WebNavBar";
 import Tap from "../components/Tap";
+import Mascot from "../components/Mascot";
 import EmptyState from "../components/EmptyState";
 import { Skeleton, SkeletonGroup } from "../components/Skeleton";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
@@ -372,6 +373,21 @@ function SellForm() {
             </Tap>
           )}
         </View>
+        {images.length === 0 && (
+          // While the grid is empty: three quick tips, from the mascot.
+          <View style={styles.photoTips}>
+            <Mascot pose="phone" size={84} />
+            <View style={{ flex: 1, gap: 6 }}>
+              <Text style={styles.photoTipsTitle}>Photos that sell</Text>
+              {["Daylight, by a window", "A plain background", "Show any marks or wear"].map((t) => (
+                <View key={t} style={styles.photoTip}>
+                  <View style={styles.photoTipDot} />
+                  <Text style={styles.photoTipText}>{t}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
       </View>
     );
   } else if (step === 1) {
@@ -733,6 +749,11 @@ const useStyles = makeStyles((colors) => ({
   subheader: { fontSize: fontSize.base, color: colors.textMuted, marginTop: 4, marginBottom: spacing.lg, lineHeight: fontSize.base * 1.4 },
   photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   photoTile: { width: 104, height: 104, borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.skeleton },
+  photoTips: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginTop: spacing.xl, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.primaryTint },
+  photoTipsTitle: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  photoTip: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  photoTipDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primaryText },
+  photoTipText: { fontSize: fontSize.sm, color: colors.text },
   photoTileCover: { borderWidth: 2.5, borderColor: colors.primary },
   photoTileAdd: {
     width: 104,

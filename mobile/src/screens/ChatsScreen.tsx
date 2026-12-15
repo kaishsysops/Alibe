@@ -15,6 +15,7 @@ import { ListingImage } from "../components/ListingCard";
 import { RowSkeleton } from "../components/Skeleton";
 import { useToast } from "../components/Toast";
 import Tap from "../components/Tap";
+import { FadeIn } from "../components/Motion";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, tabBarClearance, cardShadow, fontSize, fontWeight, fonts } from "../theme/theme";
 import { useResponsive, MAX_CONTENT_WIDTH } from "../hooks/useResponsive";
@@ -215,7 +216,11 @@ export default function ChatsScreen() {
         <FlatList showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
           data={visible}
           keyExtractor={(c) => c.id}
-          renderItem={({ item }) => <ConversationRow item={item} onPress={() => navigation.navigate("ChatThread", { id: item.id })} />}
+          renderItem={({ item, index }) => (
+            <FadeIn delay={Math.min(index, 8) * 40} distance={10}>
+              <ConversationRow item={item} onPress={() => navigation.navigate("ChatThread", { id: item.id })} />
+            </FadeIn>
+          )}
           contentContainerStyle={{ paddingHorizontal: gutter - spacing.sm, paddingBottom: tabBarClearance, gap: 2, flexGrow: 1 }}
           ListEmptyComponent={empty}
           refreshControl={
