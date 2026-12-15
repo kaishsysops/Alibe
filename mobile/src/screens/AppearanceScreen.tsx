@@ -13,7 +13,7 @@ import { AccentPicker } from "./OnboardingScreen";
 import LanguageSwitch from "../components/LanguageSwitch";
 import { useLanguage } from "../i18n/LanguageContext";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, cardShadow, fontSize, fontWeight, contentWidth } from "../theme/theme";
+import { spacing, radius, cardShadow, fontSize, fontWeight, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 
 // App colour and light/dark: how Alibe looks on this device. Separate from
@@ -87,7 +87,7 @@ export default function AppearanceScreen() {
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   scroll: { padding: spacing.md, width: "100%", maxWidth: contentWidth.form, alignSelf: "center" },
-  pageTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.lg, marginTop: spacing.sm },
+  pageTitle: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.lg, marginTop: spacing.sm },
   sectionTitle: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text, marginBottom: spacing.sm, marginLeft: 2 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, ...cardShadow, overflow: "hidden" },
   modeRow: { flexDirection: "row", gap: spacing.sm, padding: spacing.md },

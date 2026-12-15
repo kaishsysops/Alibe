@@ -1,13 +1,16 @@
 import React from "react";
-import { View, StyleSheet, useWindowDimensions } from "react-native";
+import { Animated, Easing, Platform, View, StyleSheet, useWindowDimensions } from "react-native";
+import Svg, { Circle, Defs, Path, TextPath, Text as SvgText } from "react-native-svg";
 import { Text } from "../i18n/Text";
 import { LinearGradient } from "expo-linear-gradient";
 import { useNavigation } from "@react-navigation/native";
-import { ShieldCheck, Lock, PackageCheck, CreditCard, Banknote, ArrowRight } from "lucide-react-native";
+import { ShieldCheck, Lock, PackageCheck, CreditCard, Banknote, ArrowRight, KeyRound, Coins } from "lucide-react-native";
+import Doodles from "./Doodles";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import Tap from "./Tap";
 import { useSite } from "../api/SiteContext";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, fonts } from "../theme/theme";
 import { rtlFlip } from "../utils/rtl";
 
 // Alibe Pay's look, in one place: the mark, the small badge on listing cards
@@ -16,15 +19,27 @@ export function useAlibePayColor() {
   return useTheme().colors.success;
 }
 
-// Shield tile + "Alibe Pay". `inverse` for use on the green itself.
+// Alibe Pay's own glyph: a coin with a tick, held in a cupped hand. That is
+// the whole idea in one drawing: Alibe holds the money until it's safe.
+export function PayGlyph({ size = 18, color }: { size?: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx={12} cy={9} r={5.2} stroke={color} strokeWidth={2.2} />
+      <Path d="M9.7 9.1l1.6 1.6 3-3.2" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M3.5 13.2c.4 4.3 3.9 7.3 8.5 7.3s8.1-3 8.5-7.3" stroke={color} strokeWidth={2.2} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+// Glyph tile + "Alibe Pay". `inverse` for use on Alibe Pay's dark surface.
 export function AlibePayMark({ size = 18, inverse = false }: { size?: number; inverse?: boolean }) {
   const styles = useStyles();
   const green = useAlibePayColor();
-  const tile = Math.round(size * 1.35);
+  const tile = Math.round(size * 1.4);
   return (
     <View style={styles.mark} accessibilityLabel="Alibe Pay">
-      <View style={{ width: tile, height: tile, borderRadius: tile * 0.32, backgroundColor: inverse ? PAY_MINT : green, alignItems: "center", justifyContent: "center" }}>
-        <ShieldCheck size={size * 0.82} color={inverse ? "#0A1A13" : "#fff"} strokeWidth={2.4} />
+      <View style={{ width: tile, height: tile, borderRadius: tile * 0.34, backgroundColor: inverse ? PAY_MINT : green, alignItems: "center", justifyContent: "center", transform: [{ rotate: "-6deg" }] }}>
+        <PayGlyph size={size * 0.95} color={inverse ? "#0A1A13" : "#fff"} />
       </View>
       <Text style={[styles.markText, { fontSize: size, color: inverse ? "#fff" : undefined }]}>
         Alibe <Text style={{ color: inverse ? PAY_MINT : green }}>Pay</Text>
@@ -39,7 +54,7 @@ export function AlibePayBadge() {
   const green = useAlibePayColor();
   return (
     <View style={styles.badge} accessibilityLabel="Alibe Pay: your money is held until you have the item">
-      <ShieldCheck size={11} color={green} strokeWidth={2.6} />
+      <PayGlyph size={12} color={green} />
       <Text style={styles.badgeText}>Alibe Pay</Text>
     </View>
   );
@@ -49,6 +64,49 @@ export function AlibePayBadge() {
 // as "money, handled safely" and doesn't shout over the rest of the page.
 export const PAY_INK = ["#0A1A13", "#0E2D1F"] as const;
 export const PAY_MINT = "#46E0A0";
+
+// The Alibe Pay seal: its promise set in a slowly turning ring around the
+// glyph, like a stamp on a receipt. Stands still with Reduce Motion on.
+export function PaySeal({ size = 116, words = "GET THE ITEM \u2022 OR YOUR MONEY BACK \u2022 " }: { size?: number; words?: string }) {
+  const reduceMotion = useReducedMotion();
+  const spin = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    if (reduceMotion) return;
+    const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 24000, easing: Easing.linear, useNativeDriver: Platform.OS !== "web" }));
+    loop.start();
+    return () => loop.stop();
+  }, [reduceMotion, spin]);
+  const r = size / 2 - 13;
+  const c = size / 2;
+  const ring = `M ${c - r} ${c} a ${r} ${r} 0 1 1 ${2 * r} 0 a ${r} ${r} 0 1 1 ${-2 * r} 0`;
+  const fontPx = Math.max(9, size * 0.092);
+  return (
+    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }} accessibilityLabel="Get the item, or your money back">
+      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] }) }] }]}>
+        <Svg width={size} height={size}>
+          <Defs>
+            <Path id="paySealRing" d={ring} />
+          </Defs>
+          <Circle cx={c} cy={c} r={c - 1.5} stroke="rgba(70,224,160,0.45)" strokeWidth={1.2} fill="rgba(70,224,160,0.06)" />
+          <SvgText fill={PAY_MINT} fontSize={fontPx} fontWeight="800" letterSpacing={fontPx * 0.2} fontFamily={fonts.display}>
+            <TextPath href="#paySealRing" startOffset="0%">
+              {words}
+            </TextPath>
+          </SvgText>
+        </Svg>
+      </Animated.View>
+      <View style={{ width: size * 0.42, height: size * 0.42, borderRadius: size * 0.15, backgroundColor: PAY_MINT, alignItems: "center", justifyContent: "center", transform: [{ rotate: "-6deg" }] }}>
+        <PayGlyph size={size * 0.26} color="#0A1A13" />
+      </View>
+    </View>
+  );
+}
+
+// Alibe Pay's texture: the money's journey drawn as doodles, in mint.
+export const PAY_DOODLES = [CreditCard, Lock, PackageCheck, Banknote, ShieldCheck, KeyRound, Coins];
+export function PayDoodles({ opacity = 0.07 }: { opacity?: number }) {
+  return <Doodles color={PAY_MINT} opacity={opacity} icons={PAY_DOODLES} cell={66} seed={21} />;
+}
 
 // The flow in one glance: You pay -> Alibe holds -> Seller paid.
 export function AlibePayFlow({ compact = false }: { compact?: boolean }) {
@@ -91,6 +149,7 @@ export function AlibePayLaunchPromo({ style }: { style?: object }) {
   return (
     <Tap style={[styles.promo, style]} onPress={() => navigation.navigate("AlibePay")} scaleTo={0.99} accessibilityLabel="New: Alibe Pay. Get the item, or your money back. See how it works">
       <LinearGradient colors={[...PAY_INK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <PayDoodles />
       <View style={styles.promoGlow} />
       <View style={[styles.promoBody, wide && { flexDirection: "row", alignItems: "center" }]}>
         <View style={{ flex: wide ? 1 : undefined, gap: 6 }}>
@@ -116,7 +175,7 @@ export function AlibePayLaunchPromo({ style }: { style?: object }) {
 
 const useStyles = makeStyles((colors) => ({
   mark: { flexDirection: "row", alignItems: "center", gap: 7 },
-  markText: { fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.2 },
+  markText: { fontFamily: fonts.display, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.2 },
   badge: { flexDirection: "row", alignItems: "center", gap: 3, alignSelf: "flex-start", marginTop: 4, paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: `${colors.success}16` },
   badgeText: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, color: colors.success },
   promo: { borderRadius: radius.lg, overflow: "hidden", ...cardShadow },
@@ -125,7 +184,7 @@ const useStyles = makeStyles((colors) => ({
   promoTop: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   newPill: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: PAY_MINT },
   newPillText: { fontSize: 10, fontWeight: fontWeight.extrabold, color: "#0A1A13", letterSpacing: 0.8 },
-  promoTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: "#fff", letterSpacing: -0.4, marginTop: 2 },
+  promoTitle: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: "#fff", letterSpacing: -0.4, marginTop: 2 },
   promoCta: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start" },
   promoCtaText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: PAY_MINT },
   flow: { flexDirection: "row", alignItems: "flex-start" },

@@ -14,7 +14,7 @@ import Tap from "../components/Tap";
 import CodeBoxes, { CODE_LENGTH } from "../components/CodeBoxes";
 import { EntranceGate, FadeIn, Float, Pop, SuccessBurst, animateLayout, useShake } from "../components/Motion";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { ACCENTS, spacing, radius, fontSize, fontWeight, controlHeight } from "../theme/theme";
+import { ACCENTS, spacing, radius, fontSize, fontWeight, controlHeight, fonts } from "../theme/theme";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { formatPhone } from "../utils/phone";
@@ -1135,7 +1135,7 @@ const useStyles = makeStyles((colors) => ({
   art: { width: 250, height: 200, alignItems: "center", justifyContent: "center", marginBottom: spacing.xl },
   artMain: { width: 124, height: 124, borderRadius: 38, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 22, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
   artSmall: { position: "absolute", width: 58, height: 58, borderRadius: 19, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
-  slideTitle: { fontSize: fontSize.display, lineHeight: 34, fontWeight: fontWeight.extrabold, color: "#fff", textAlign: "center", maxWidth: 340 },
+  slideTitle: { fontFamily: fonts.display, fontSize: fontSize.display, lineHeight: 34, fontWeight: fontWeight.extrabold, color: "#fff", textAlign: "center", maxWidth: 340 },
   slideText: { fontSize: fontSize.lg, lineHeight: fontSize.lg * 1.35, color: "rgba(255,255,255,0.92)", marginTop: spacing.sm, textAlign: "center", fontWeight: fontWeight.medium, maxWidth: 320 },
   dots: { flexDirection: "row", justifyContent: "center", gap: spacing.lg, paddingVertical: spacing.lg },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#fff" },
@@ -1156,7 +1156,7 @@ const useStyles = makeStyles((colors) => ({
   trustText: { color: "rgba(255,255,255,0.78)", fontSize: fontSize.caption, fontWeight: fontWeight.semibold },
   trustDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.6)" },
   back: { width: 40, height: 40, borderRadius: 20, marginLeft: -spacing.sm, marginBottom: spacing.xs, alignItems: "center", justifyContent: "center" },
-  cardTitle: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.xs },
+  cardTitle: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.xs },
   noBackTop: { marginTop: spacing.md },
   cardText: { fontSize: fontSize.md, color: colors.textMuted, marginTop: spacing.xs, marginBottom: spacing.lg },
 
@@ -1201,7 +1201,7 @@ const useStyles = makeStyles((colors) => ({
   linkText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   photoStage: { alignItems: "center", gap: spacing.sm + 2, paddingVertical: spacing.sm },
   bigAvatar: { width: 116, height: 116, borderRadius: 58, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  bigAvatarText: { color: "#fff", fontSize: 48, fontWeight: fontWeight.extrabold },
+  bigAvatarText: { fontFamily: fonts.display, color: "#fff", fontSize: 48, fontWeight: fontWeight.extrabold },
   avatarBusy: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.4)", alignItems: "center", justifyContent: "center" },
   cameraBadge: { position: "absolute", right: 0, bottom: 2, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.text, borderWidth: 3, borderColor: colors.card, alignItems: "center", justifyContent: "center" },
   photoName: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
@@ -1221,7 +1221,7 @@ const useStyles = makeStyles((colors) => ({
   notifyText: { flex: 1, fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.text },
   ready: { alignItems: "center", paddingTop: spacing.lg, paddingBottom: spacing.sm },
   readyAvatar: { width: 92, height: 92, borderRadius: 46, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  readyAvatarText: { color: "#fff", fontSize: 38, fontWeight: fontWeight.extrabold },
+  readyAvatarText: { fontFamily: fonts.display, color: "#fff", fontSize: 38, fontWeight: fontWeight.extrabold },
   summary: { marginTop: spacing.lg, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background, paddingHorizontal: spacing.md },
   summaryRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, paddingVertical: spacing.sm + 4 },
   summaryDivider: { borderTopWidth: 1, borderTopColor: colors.border },
@@ -1230,6 +1230,6 @@ const useStyles = makeStyles((colors) => ({
   summaryMeta: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 },
   exploreButton: { flexDirection: "row", gap: spacing.sm },
   done: { alignItems: "center", paddingTop: spacing.xl + spacing.md, paddingBottom: spacing.lg },
-  doneTitle: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.xl, textAlign: "center" },
+  doneTitle: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.xl, textAlign: "center" },
   doneText: { fontSize: fontSize.md, color: colors.textMuted, marginTop: spacing.xs, textAlign: "center" },
 }));

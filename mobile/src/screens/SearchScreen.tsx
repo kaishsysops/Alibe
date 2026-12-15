@@ -19,8 +19,9 @@ import WebNavBar from "../components/WebNavBar";
 import EmptyState from "../components/EmptyState";
 import Tap from "../components/Tap";
 import { useToast } from "../components/Toast";
+import { useConfetti } from "../components/Confetti";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, conditionColors, cardShadow, fontSize, fontWeight, controlHeight } from "../theme/theme";
+import { spacing, radius, conditionColors, cardShadow, fontSize, fontWeight, controlHeight, fonts } from "../theme/theme";
 import { AllCategoriesIcon, categoryLook } from "../theme/categoryIcons";
 import { useResponsive, MAX_CONTENT_WIDTH } from "../hooks/useResponsive";
 import AvatarPhoto from "../components/AvatarPhoto";
@@ -28,11 +29,33 @@ import { AtollFilter } from "../components/IslandPicker";
 import { rtlFlip } from "../utils/rtl";
 
 // Searches that get a small reply on top of their results.
-const SEARCH_EGGS: Record<string, string> = {
+// Secret searches. Some answer back, a few do something.
+type Egg = string | { say: string; act: "dark" | "light" | "party" };
+const SEARCH_EGGS: Record<string, Egg> = {
   kihineh: "Rangalhu! Now, what are you looking for?",
   alibe: "That's us. Hello!",
   mascot: "Hi, it's me. Tap me five times on any empty screen.",
   "every island": "From Haa Alifu to Addu. That's the idea.",
+  hello: "Hello from every island!",
+  hi: "Hi! Try a sofa. Or a bike. Or anything, really.",
+  "mas huni": "Breakfast of champions. Nobody sells it here. Yet.",
+  mashuni: "Breakfast of champions. Nobody sells it here. Yet.",
+  "bodu beru": "Drums? Try Music and hobbies. Play loud.",
+  dhoni: "Boats and marine is where the dhonis are. Sail safe.",
+  coconut: "Mind your head.",
+  tuna: "Skipjack or yellowfin? Fishing and diving has the gear.",
+  free: "Nothing's free here, but sort by lowest price and you'll get close.",
+  cheap: "Sort by lowest price. You're welcome.",
+  love: "We love you too. Tap the heart on things you like.",
+  rain: "Monsoon? Someone's probably selling an umbrella.",
+  sunset: "Our favourite colour. Pick yours in Appearance.",
+  "lights off": { say: "Lights off.", act: "dark" },
+  "dark mode": { say: "Lights off.", act: "dark" },
+  "lights on": { say: "Good morning!", act: "light" },
+  "light mode": { say: "Good morning!", act: "light" },
+  party: { say: "Party!", act: "party" },
+  celebrate: { say: "Yay!", act: "party" },
+  confetti: { say: "You asked for it.", act: "party" },
 };
 
 const CONDITIONS: Array<Listing["condition"]> = ["NEW", "LIKE_NEW", "GOOD", "FAIR"];
@@ -70,7 +93,8 @@ function Chip({ label, active, onPress, activeColor, icon }: { label: string; ac
 
 export default function SearchScreen() {
   const styles = useStyles();
-  const { colors } = useTheme();
+  const { colors, setMode } = useTheme();
+  const confetti = useConfetti();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const insets = useSafeAreaInsets();
@@ -113,7 +137,12 @@ export default function SearchScreen() {
   const remember = (q: string) => {
     // A few searches get a reply as well as results (easter eggs).
     const egg = SEARCH_EGGS[q.trim().toLowerCase().replace(/[?!.]+$/, "")];
-    if (egg) toast.info(egg);
+    if (typeof egg === "string") toast.info(egg);
+    else if (egg) {
+      toast.info(egg.say);
+      if (egg.act === "party") confetti();
+      else setMode(egg.act);
+    }
     if (user && q.trim()) addRecentSearch(user.id, q).then(setRecent);
     // Only searches that found something count towards "Popular right now".
     if (q.trim() && resultsRef.current > 0) api.logSearch(q.trim()).catch(() => {});
@@ -1050,7 +1079,7 @@ const useStyles = makeStyles((colors) => ({
   filterCatMoreText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   detailsBox: { gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.primaryTint },
   detailsTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
-  pageTitle: { fontSize: fontSize.display, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.5, marginBottom: spacing.sm + 4 },
+  pageTitle: { fontFamily: fonts.display, fontSize: fontSize.display, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.5, marginBottom: spacing.sm + 4 },
   mobileTop: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.md },
   searchBar: {
     flexDirection: "row",
@@ -1085,7 +1114,7 @@ const useStyles = makeStyles((colors) => ({
   chipActive: { backgroundColor: colors.text, borderColor: colors.text },
   chipText: { color: colors.text, fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
   chipTextActive: { color: colors.inverseText },
-  sectionTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.sm + 2 },
+  sectionTitle: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.sm + 2 },
   moreTile: { borderRadius: radius.lg, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center", gap: 2 },
   moreTileText: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: colors.primaryText },
   moreTileMeta: { fontSize: fontSize.caption, color: colors.primaryText },

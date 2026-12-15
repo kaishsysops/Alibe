@@ -5,7 +5,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ChevronLeft } from "lucide-react-native";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, fontSize, fontWeight } from "../theme/theme";
+import { spacing, fontSize, fontWeight, fonts } from "../theme/theme";
 import Tap from "./Tap";
 import { useConsole } from "./ConsoleContext";
 import { rtlFlip } from "../utils/rtl";
@@ -116,7 +116,7 @@ const useStyles = makeStyles((colors) => ({
     elevation: 3,
   },
   titleWrap: { flex: 1, minWidth: 0 },
-  title: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
+  title: { fontFamily: fonts.displayBold, fontSize: fontSize.lg + 1, fontWeight: fontWeight.bold, color: colors.text },
   subtitle: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 1 },
   right: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
 }));

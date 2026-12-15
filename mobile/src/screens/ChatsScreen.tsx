@@ -16,7 +16,7 @@ import { RowSkeleton } from "../components/Skeleton";
 import { useToast } from "../components/Toast";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, tabBarClearance, cardShadow, fontSize, fontWeight } from "../theme/theme";
+import { spacing, radius, tabBarClearance, cardShadow, fontSize, fontWeight, fonts } from "../theme/theme";
 import { useResponsive, MAX_CONTENT_WIDTH } from "../hooks/useResponsive";
 import { timeAgo } from "../utils/time";
 import AvatarPhoto from "../components/AvatarPhoto";
@@ -193,7 +193,7 @@ export default function ChatsScreen() {
               {selectedId ? (
                 <ChatThreadView key={selectedId} conversationId={selectedId} onLoaded={() => load()} />
               ) : (
-                <EmptyState icon={MessagesSquare} title="Pick a conversation" message="Choose a chat on the left to read and reply." />
+                <EmptyState mascot="phone" icon={MessagesSquare} title="Pick a conversation" message="Choose a chat on the left to read and reply." />
               )}
             </View>
           </View>
@@ -240,9 +240,9 @@ const useStyles = makeStyles((colors) => ({
   desktopColumn: { maxWidth: MAX_CONTENT_WIDTH, width: "100%", alignSelf: "center", flex: 1, paddingVertical: spacing.lg },
   split: { flex: 1, flexDirection: "row", backgroundColor: colors.card, borderRadius: radius.lg, overflow: "hidden", ...cardShadow },
   listPane: { width: LIST_PANE_WIDTH, borderRightWidth: 1, borderRightColor: colors.border },
-  paneTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text, paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.sm },
+  paneTitle: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text, paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.sm },
   threadPane: { flex: 1, backgroundColor: colors.background },
-  header: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.sm, letterSpacing: -0.3 },
+  header: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.sm, letterSpacing: -0.3 },
   row: { flexDirection: "row", gap: spacing.sm + 4, padding: spacing.sm, alignItems: "center", borderRadius: radius.md },
   rowSelected: { backgroundColor: colors.primaryTint },
   rowUnread: { backgroundColor: colors.primaryTint },

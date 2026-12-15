@@ -10,12 +10,14 @@ import WebNavBar from "../components/WebNavBar";
 import { FadeIn } from "../components/Motion";
 import Tap from "../components/Tap";
 import PaymentLogos from "../components/PaymentLogos";
-import { AlibePayMark, PAY_INK, PAY_MINT } from "../components/AlibePay";
+import { AlibePayMark, PAY_INK, PAY_MINT, PaySeal, PayDoodles } from "../components/AlibePay";
+import Ribbon from "../components/Ribbon";
+import { useToast } from "../components/Toast";
 import { useAuth } from "../api/AuthContext";
 import { useAlibePayVisible, useSite } from "../api/SiteContext";
 import { useResponsive } from "../hooks/useResponsive";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, fonts } from "../theme/theme";
 import { feeFor } from "../utils/fees";
 import { rtlFlip } from "../utils/rtl";
 
@@ -61,6 +63,14 @@ export default function AlibePayScreen() {
   const [open, setOpen] = useState<number | null>(null);
   const who = alibePay?.verifiedSellers ? "Verified sellers, Premium sellers and stores" : "Premium sellers and stores";
   const shop = () => navigation.navigate("Tabs", { screen: "SearchTab" });
+  // A little secret: poke the sample code and it answers back.
+  const toast = useToast();
+  const pokes = React.useRef(0);
+  const pokeCode = () => {
+    pokes.current += 1;
+    const lines = ["That's only a sample code.", "Still a sample. Your real one is on each order.", "4827 won't pay anyone. Promise."];
+    if (pokes.current === 1 || pokes.current % 3 === 0) toast.info(lines[Math.min(Math.floor(pokes.current / 3), lines.length - 1)]);
+  };
 
   const header = isDesktopWeb ? <WebNavBar /> : <ScreenHeader title="Alibe Pay" />;
   const pad = { paddingHorizontal: gutter, paddingBottom: insets.bottom + spacing.xl * 2 };
@@ -72,6 +82,7 @@ export default function AlibePayScreen() {
         <ScrollView contentContainerStyle={[styles.content, pad]}>
           <View style={styles.hero}>
             <LinearGradient colors={[...PAY_INK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+            <PayDoodles />
             <View style={{ padding: spacing.xl, gap: spacing.md }}>
               <AlibePayMark size={18} inverse />
               <Text style={styles.h1}>Coming soon</Text>
@@ -98,9 +109,13 @@ export default function AlibePayScreen() {
         <FadeIn>
           <View style={styles.hero}>
             <LinearGradient colors={[...PAY_INK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+            <PayDoodles />
             <View style={[styles.heroInner, wide && styles.heroInnerWide]}>
               <View style={[{ gap: spacing.md }, wide && { flex: 1.2 }]}>
-                <AlibePayMark size={18} inverse />
+                <View style={styles.heroTop}>
+                  <AlibePayMark size={18} inverse />
+                  {!wide && <PaySeal size={92} />}
+                </View>
                 <Text style={[styles.h1, wide && { fontSize: 48, lineHeight: 52 }]}>{wide ? "Get the item,\nor your money back." : "Get the item, or your money back."}</Text>
                 <Text style={styles.heroText}>Pay by card at no extra cost. Alibe keeps the money until the item is in your hands.</Text>
                 <Tap style={[styles.mintBtn, { marginTop: spacing.xs }]} onPress={shop} scaleTo={0.97}>
@@ -109,7 +124,10 @@ export default function AlibePayScreen() {
                 </Tap>
                 {!alibePay?.launched && <Text style={styles.staffNote}>Preview: Alibe Pay isn't launched yet, so only staff see this page.</Text>}
               </View>
-              <View style={[styles.codePanel, wide && { flex: 1, maxWidth: 380 }]}>
+              <Tap style={[styles.codePanel, wide && { flex: 1, maxWidth: 380 }]} onPress={pokeCode} scaleTo={0.99} accessibilityLabel="Sample handover code 4 8 2 7">
+                {wide && <View style={styles.sealOnTicket}><PaySeal size={104} /></View>}
+                <View style={[styles.notch, styles.notchLeft]} />
+                <View style={[styles.notch, styles.notchRight]} />
                 <Text style={styles.codeLabel}>Your handover code</Text>
                 <View style={styles.codeRow}>
                   {["4", "8", "2", "7"].map((d, i) => (
@@ -118,11 +136,13 @@ export default function AlibePayScreen() {
                     </View>
                   ))}
                 </View>
+                <View style={styles.perforation} />
                 <Text style={styles.codeText}>Every order has one. Give it to the seller once you have the item. That's what pays them.</Text>
-              </View>
+              </Tap>
             </View>
           </View>
         </FadeIn>
+        <Ribbon words={["Get the item", "Or your money back", "Not a laari before", "Every island"]} bg={PAY_MINT} color={INK} tilt={-2} size={15} style={{ marginHorizontal: -gutter - 8, marginTop: spacing.lg, marginBottom: spacing.sm }} />
 
         {/* Where the money is at each moment. */}
         <FadeIn delay={60}>
@@ -251,18 +271,24 @@ const useStyles = makeStyles((colors) => ({
   hero: { borderRadius: radius.lg, overflow: "hidden" },
   heroInner: { padding: spacing.lg, gap: spacing.xl },
   heroInnerWide: { flexDirection: "row", alignItems: "center", padding: spacing.xl + 16, gap: spacing.xl + 16 },
-  h1: { fontSize: 32, lineHeight: 37, fontWeight: fontWeight.extrabold, color: "#fff", letterSpacing: -1.2 },
+  h1: { fontFamily: fonts.display, fontSize: 32, lineHeight: 37, fontWeight: fontWeight.extrabold, color: "#fff", letterSpacing: -1.2 },
   heroText: { fontSize: fontSize.md, color: "rgba(255,255,255,0.78)", lineHeight: fontSize.md * 1.5, maxWidth: 440 },
   mintBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 48, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: PAY_MINT, alignSelf: "flex-start" },
   mintBtnText: { fontSize: fontSize.base, fontWeight: fontWeight.extrabold, color: INK },
   staffNote: { fontSize: fontSize.caption, color: PAY_MINT, fontWeight: fontWeight.semibold },
+  heroTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  sealOnTicket: { position: "absolute", right: -18, top: -30, zIndex: 2 },
+  notch: { position: "absolute", top: "50%", width: 22, height: 22, borderRadius: 11, backgroundColor: "#0C2419", marginTop: -11 },
+  notchLeft: { left: -12 },
+  notchRight: { right: -12 },
+  perforation: { borderTopWidth: 1.5, borderStyle: "dashed", borderColor: "rgba(70,224,160,0.35)", marginHorizontal: -spacing.lg + 14 },
   codePanel: { padding: spacing.lg, borderRadius: radius.md, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", gap: spacing.md },
   codeLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: "rgba(255,255,255,0.7)" },
   codeRow: { flexDirection: "row", gap: spacing.sm, direction: "ltr" } as any,
   codeBox: { flex: 1, maxWidth: 72, aspectRatio: 0.85, borderRadius: radius.sm + 2, backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "rgba(70,224,160,0.35)", alignItems: "center", justifyContent: "center" },
-  codeDigit: { fontSize: 34, fontWeight: fontWeight.extrabold, color: PAY_MINT, fontVariant: ["tabular-nums"] },
+  codeDigit: { fontFamily: fonts.display, fontSize: 34, fontWeight: fontWeight.extrabold, color: PAY_MINT, fontVariant: ["tabular-nums"] },
   codeText: { fontSize: fontSize.sm, color: "rgba(255,255,255,0.72)", lineHeight: fontSize.sm * 1.5 },
-  h2: { fontSize: 24, lineHeight: 30, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.6, marginBottom: spacing.md },
+  h2: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.6, marginBottom: spacing.md },
   body: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: fontSize.sm * 1.55 },
   path: { padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow },
   stop: {},

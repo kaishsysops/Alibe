@@ -15,7 +15,7 @@ import { RowSkeleton } from "../components/Skeleton";
 import { animateLayout, FadeIn } from "../components/Motion";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 
@@ -337,7 +337,7 @@ const useStyles = makeStyles((colors) => ({
   copyRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   mono: { letterSpacing: 1 },
   codeBox: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 2, borderStyle: "dashed", borderColor: colors.primary },
-  code: { flexShrink: 1, fontSize: 22, whiteSpace: "nowrap" as any, fontWeight: fontWeight.extrabold, color: colors.text },
+  code: { fontFamily: fonts.display, flexShrink: 1, fontSize: 22, whiteSpace: "nowrap" as any, fontWeight: fontWeight.extrabold, color: colors.text },
   hint: { fontSize: fontSize.sm, color: colors.textMuted },
   copy: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 12, height: 36, borderRadius: 18, backgroundColor: colors.primaryTint },
   copyBig: { height: 44, paddingHorizontal: 16, borderRadius: 22 },

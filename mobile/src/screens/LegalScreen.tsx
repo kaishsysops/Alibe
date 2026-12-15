@@ -7,7 +7,7 @@ import Tap from "../components/Tap";
 import { ChevronLeft } from "lucide-react-native";
 import WebNavBar from "../components/WebNavBar";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, fontSize, fontWeight, lineHeight, contentWidth, radius } from "../theme/theme";
+import { spacing, fontSize, fontWeight, lineHeight, contentWidth, radius, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { useSite } from "../api/SiteContext";
 import { feeBandsText } from "../utils/fees";
@@ -159,7 +159,7 @@ const useStyles = makeStyles((colors) => ({
   body: { paddingVertical: spacing.lg, width: "100%", maxWidth: contentWidth.list, alignSelf: "center", paddingBottom: spacing.xl * 2 },
   back: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", height: 38, paddingLeft: 10, paddingRight: 16, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, marginBottom: spacing.md },
   backText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
-  pageTitle: { fontSize: fontSize.display, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.xs },
+  pageTitle: { fontFamily: fonts.display, fontSize: fontSize.display, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.xs },
   updated: { fontSize: fontSize.sm, color: colors.textMuted, marginBottom: spacing.md },
   section: { marginBottom: spacing.lg, gap: spacing.sm },
   heading: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },

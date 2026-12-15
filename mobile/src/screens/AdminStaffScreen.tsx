@@ -14,7 +14,7 @@ import AvatarPhoto from "../components/AvatarPhoto";
 import { FadeIn } from "../components/Motion";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, contentWidth, controlHeight } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, contentWidth, controlHeight, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import StaffOnly from "../components/StaffOnly";
 import { ROLE_HELP, ROLE_LABEL } from "../console/sections";
@@ -32,7 +32,7 @@ function AccessPicker({ admin, roles, onChange }: { admin: boolean; roles: Staff
     <View style={{ gap: 6 }}>
       <Tap style={[styles.option, admin && styles.optionOn]} onPress={() => onChange(!admin, admin ? roles : [])} scaleTo={0.98} accessibilityRole="checkbox" accessibilityState={{ checked: admin }}>
         <View style={[styles.check, admin && styles.checkOn]}>{admin && <Check size={13} color="#fff" strokeWidth={3} />}</View>
-        <Crown size={16} color={admin ? colors.primary : colors.textMuted} />
+        <Crown size={16} color={admin ? colors.primaryText : colors.textMuted} />
         <View style={{ flex: 1 }}>
           <Text style={styles.optionTitle}>Admin</Text>
           <Text style={styles.optionHelp}>Everything, including money, bans, categories and staff</Text>
@@ -379,7 +379,7 @@ const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   list: { paddingVertical: spacing.md, gap: spacing.sm, width: "100%", maxWidth: contentWidth.list, alignSelf: "center", flexGrow: 1 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md + 4, gap: spacing.sm, ...cardShadow },
-  cardTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  cardTitle: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   cardText: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: 19 },
   label: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text, marginTop: spacing.xs },
   inputRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, height: controlHeight.input, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: spacing.md, backgroundColor: colors.background },

@@ -14,7 +14,7 @@ import { useToast } from "../components/Toast";
 import Tap from "../components/Tap";
 import { FadeIn } from "../components/Motion";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { Colors, spacing, radius, fontSize, fontWeight, cardShadow, contentWidth } from "../theme/theme";
+import { Colors, spacing, radius, fontSize, fontWeight, cardShadow, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { timeAgo } from "../utils/time";
 import FirstTimeTip from "../components/FirstTimeTip";
@@ -23,7 +23,7 @@ import { rtlFlip } from "../utils/rtl";
 export function orderStatusMeta(status: OrderStatus, role: "BUYER" | "SELLER", colors: Colors) {
   switch (status) {
     case "AWAITING_DISPATCH":
-      return { label: role === "SELLER" ? "Send it now" : "Being prepared", color: role === "SELLER" ? colors.primary : colors.goldText, needsAction: role === "SELLER" };
+      return { label: role === "SELLER" ? "Send it now" : "Being prepared", color: role === "SELLER" ? colors.primaryText : colors.goldText, needsAction: role === "SELLER" };
     case "DISPATCHED":
       return { label: role === "SELLER" ? "Enter buyer's code" : "On its way", color: colors.primaryText, needsAction: role === "SELLER" };
     case "DELIVERED":
@@ -210,7 +210,7 @@ export default function OrdersScreen() {
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   desktopColumn: { maxWidth: contentWidth.list, width: "100%", alignSelf: "center", flex: 1, paddingTop: spacing.lg, paddingHorizontal: spacing.lg },
-  header: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.md },
+  header: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.md },
   tabWrap: { flexDirection: "row", padding: 4, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, marginBottom: spacing.sm },
   tab: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 38, borderRadius: radius.pill },
   tabActive: { backgroundColor: colors.text },

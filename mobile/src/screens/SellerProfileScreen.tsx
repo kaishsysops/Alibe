@@ -17,7 +17,7 @@ import EmptyState from "../components/EmptyState";
 import { ContactIconButtons, hasContactOptions } from "../components/ContactButtons";
 import { Skeleton, SkeletonGroup } from "../components/Skeleton";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, cardShadow, fontSize, fontWeight } from "../theme/theme";
+import { spacing, radius, cardShadow, fontSize, fontWeight, fonts } from "../theme/theme";
 import { useResponsive, MAX_CONTENT_WIDTH } from "../hooks/useResponsive";
 import TrustBadge from "../components/TrustBadge";
 import AvatarPhoto from "../components/AvatarPhoto";
@@ -183,7 +183,7 @@ export default function SellerProfileScreen() {
       horizontalPadding={pad}
       bottomPadding={spacing.xl}
       ListHeaderComponent={header}
-      ListEmptyComponent={<EmptyState icon={PackageOpen} compact title="Nothing for sale right now" message="Check back later for new items from this seller." />}
+      ListEmptyComponent={<EmptyState mascot="bag" icon={PackageOpen} compact title="Nothing for sale right now" message="Check back later for new items from this seller." />}
     />
   );
 
@@ -224,5 +224,5 @@ const useStyles = makeStyles((colors) => ({
   reviewItem: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: spacing.sm },
   moreReviews: { alignSelf: "center", paddingVertical: spacing.sm, paddingHorizontal: spacing.md, marginTop: spacing.xs },
   moreReviewsText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
-  sectionTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.lg, marginBottom: spacing.sm },
+  sectionTitle: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.lg, marginBottom: spacing.sm },
 }));

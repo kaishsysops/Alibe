@@ -5,7 +5,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Text } from "../i18n/Text";
 import { COLLECTIONS, Collection } from "../content/photos";
 import { makeStyles } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, fonts } from "../theme/theme";
 import Tap from "./Tap";
 
 // "Shop by moment": photo cards for the things people here look for at
@@ -48,7 +48,7 @@ export default function Collections({ onOpen, horizontalPadding, cardWidth = 150
 
 const useStyles = makeStyles((colors) => ({
   wrap: { marginTop: spacing.md, marginBottom: spacing.md },
-  title: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.sm + 2 },
+  title: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.sm + 2 },
   card: { borderRadius: radius.md, overflow: "hidden", justifyContent: "flex-end", padding: spacing.sm + 4, backgroundColor: colors.border },
   photo: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   fade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "72%" },

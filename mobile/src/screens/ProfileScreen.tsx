@@ -14,7 +14,7 @@ import { Skeleton } from "../components/Skeleton";
 import WebNavBar from "../components/WebNavBar";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, tabBarClearance, cardShadow, fontSize, fontWeight, controlHeight, contentWidth } from "../theme/theme";
+import { spacing, radius, tabBarClearance, cardShadow, fontSize, fontWeight, controlHeight, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { formatPhone } from "../utils/phone";
@@ -232,7 +232,7 @@ const useStyles = makeStyles((colors) => ({
   statsRow: { flexDirection: "row", backgroundColor: colors.card, borderRadius: radius.lg, ...cardShadow, marginTop: spacing.md, paddingVertical: spacing.md },
   statTile: { flex: 1, alignItems: "center", gap: 4 },
   statTileBorder: { borderLeftWidth: 1, borderLeftColor: colors.border },
-  statValue: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
+  statValue: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
   statLabel: { fontSize: fontSize.caption, color: colors.textMuted },
   menuCard: { backgroundColor: colors.card, borderRadius: radius.lg, ...cardShadow, overflow: "hidden" },
   groupTitle: { fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.lg, marginBottom: spacing.sm, marginLeft: spacing.xs },

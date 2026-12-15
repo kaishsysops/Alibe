@@ -15,7 +15,7 @@ import { RowSkeleton } from "../components/Skeleton";
 import { FadeIn } from "../components/Motion";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { timeAgo } from "../utils/time";
 
@@ -80,13 +80,13 @@ export default function NotificationsScreen() {
       case "price_drop":
         return { Icon: TrendingDown, tint: colors.success, title: `Price drop: MVR ${item.price.toLocaleString("en-US")}`, body: `Was MVR ${item.previousPrice.toLocaleString("en-US")}. You saved this item.`, sub: item.listingTitle };
       case "message":
-        return { Icon: MessageCircle, tint: colors.primary, title: item.count > 1 ? `${item.count} new messages from ${item.fromName}` : `${item.fromName} sent a message`, body: item.preview, sub: item.listingTitle };
+        return { Icon: MessageCircle, tint: colors.primaryText, title: item.count > 1 ? `${item.count} new messages from ${item.fromName}` : `${item.fromName} sent a message`, body: item.preview, sub: item.listingTitle };
       case "offer":
         return { Icon: Tag, tint: colors.gold, title: `${item.fromName} offered MVR ${item.amount.toLocaleString("en-US")}`, body: "Accept, counter or decline.", sub: item.listingTitle, action: "Reply" };
       case "order":
         return item.role === "SELLER"
-          ? { Icon: Package, tint: colors.primary, title: `Send ${item.listingTitle} to ${item.fromName}`, body: "You're responsible for delivery. Open the order to send it.", sub: item.listingTitle, action: "Send" }
-          : { Icon: Package, tint: colors.primary, title: `${item.listingTitle} is on its way`, body: "Confirm once you have it.", sub: item.fromName };
+          ? { Icon: Package, tint: colors.primaryText, title: `Send ${item.listingTitle} to ${item.fromName}`, body: "You're responsible for delivery. Open the order to send it.", sub: item.listingTitle, action: "Send" }
+          : { Icon: Package, tint: colors.primaryText, title: `${item.listingTitle} is on its way`, body: "Confirm once you have it.", sub: item.fromName };
       case "seller":
         return item.approved
           ? { Icon: item.kind === "STORE" ? Store : BadgeCheck, tint: colors.success, title: item.kind === "STORE" ? "Your store is approved" : "You're verified", body: item.kind === "STORE" ? "Tap to choose your Store plan and open your store page." : "Your posts now go live straight away.", sub: null, action: item.kind === "STORE" ? "Choose plan" : undefined }
@@ -96,7 +96,7 @@ export default function NotificationsScreen() {
           ? { Icon: CheckCircle2, tint: colors.success, title: "Your post is live", body: `"${item.listingTitle}" passed review.`, sub: null }
           : { Icon: XCircle, tint: colors.danger, title: "Your post wasn't approved", body: item.note ?? "Open it to see why.", sub: item.listingTitle, action: "Fix" };
       default:
-        return { Icon: BellRing, tint: colors.primary, title: `${item.newCount} new match${item.newCount === 1 ? "" : "es"} for "${item.label}"`, body: "From your saved search.", sub: null };
+        return { Icon: BellRing, tint: colors.primaryText, title: `${item.newCount} new match${item.newCount === 1 ? "" : "es"} for "${item.label}"`, body: "From your saved search.", sub: null };
     }
   };
 
@@ -221,7 +221,7 @@ export default function NotificationsScreen() {
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   desktopColumn: { maxWidth: contentWidth.list, width: "100%", alignSelf: "center", flex: 1, paddingTop: spacing.lg, paddingHorizontal: spacing.lg },
-  header: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.xs },
+  header: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.xs },
   summary: { fontSize: fontSize.sm, color: colors.textMuted, marginBottom: spacing.xs },
   section: { fontSize: fontSize.base, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.md, marginBottom: spacing.sm },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, padding: spacing.sm + 4, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow },

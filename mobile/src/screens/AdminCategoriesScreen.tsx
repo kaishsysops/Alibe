@@ -15,7 +15,7 @@ import WebNavBar from "../components/WebNavBar";
 import { RowSkeleton } from "../components/Skeleton";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, contentWidth, controlHeight } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, contentWidth, controlHeight, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import StaffOnly from "../components/StaffOnly";
 import { useConsoleColumn, useConsolePage } from "../console/layout";
@@ -325,12 +325,12 @@ const useStyles = makeStyles((colors) => ({
   trail: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 4 },
   crumb: { fontSize: fontSize.sm, color: colors.primaryText, fontWeight: fontWeight.semibold },
   crumbOn: { color: colors.textMuted },
-  title: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.5 },
+  title: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.5 },
   add: { flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", height: controlHeight.secondary, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.primaryFill, ...cardShadow },
   addText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.base },
   stats: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   stat: { flexGrow: 1, flexBasis: 150, flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow },
-  statNum: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  statNum: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   statLabel: { fontSize: fontSize.caption, color: colors.textMuted },
   searchBox: { flexDirection: "row", alignItems: "center", gap: spacing.sm, height: controlHeight.input, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.border },
   searchInput: { flex: 1, fontSize: fontSize.base, color: colors.text, height: "100%" },

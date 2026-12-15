@@ -5,7 +5,7 @@ import { Text } from "../i18n/Text";
 import { Heart, CheckCircle2, RotateCcw, Camera, MapPin, Pencil } from "lucide-react-native";
 import { Listing, mediaUrl } from "../api/client";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, fonts } from "../theme/theme";
 import { useFavorites } from "../api/FavoritesContext";
 import { useAuth } from "../api/AuthContext";
 import Tap from "./Tap";
@@ -149,7 +149,7 @@ const useStyles = makeStyles((colors) => ({
   imageWrap: { position: "relative", borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.skeleton },
   image: { width: "100%", aspectRatio: 1, backgroundColor: colors.skeleton },
   // No photo: a warm tint with a camera, not a grey "broken image" box.
-  imageFallback: { alignItems: "center", justifyContent: "center", backgroundColor: colors.primaryTint },
+  imageFallback: { alignItems: "center", justifyContent: "center", backgroundColor: colors.photoWell },
   soldOverlay: {
     position: "absolute",
     top: 0,
@@ -185,7 +185,7 @@ const useStyles = makeStyles((colors) => ({
   },
   body: { paddingTop: spacing.sm, gap: 2 },
   priceRow: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", gap: 6 },
-  price: { fontWeight: fontWeight.extrabold, color: colors.text, fontSize: fontSize.md },
+  price: { fontFamily: fonts.display, fontWeight: fontWeight.extrabold, color: colors.text, fontSize: fontSize.md },
   wasPrice: { color: colors.textMuted, fontSize: fontSize.caption, textDecorationLine: "line-through" },
   title: { color: colors.text, fontSize: fontSize.sm, lineHeight: fontSize.sm * 1.35 },
   locationRow: { flexDirection: "row", alignItems: "center", gap: 3, marginTop: 2 },

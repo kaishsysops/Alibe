@@ -18,7 +18,7 @@ import { Skeleton, SkeletonGroup } from "../components/Skeleton";
 import Tap from "../components/Tap";
 import PhotoBadge from "../components/PhotoBadge";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { useAuthMethods } from "../hooks/useAuthMethods";
@@ -225,7 +225,7 @@ export default function IbayItemScreen() {
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   scroll: { width: "100%", maxWidth: MAX_WIDTH, alignSelf: "center", paddingBottom: spacing.xl },
-  price: { fontSize: fontSize.display, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.5 },
+  price: { fontFamily: fonts.display, fontSize: fontSize.display, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.5 },
   priceNote: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
   title: { fontSize: fontSize.lg, fontWeight: fontWeight.semibold, color: colors.text, marginTop: spacing.xs },
   meta: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing.xs },

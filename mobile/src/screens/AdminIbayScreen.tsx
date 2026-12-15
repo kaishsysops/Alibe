@@ -11,7 +11,7 @@ import { ListingImage } from "../components/ListingCard";
 import { RowSkeleton } from "../components/Skeleton";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import StaffOnly from "../components/StaffOnly";
 import { useConsoleColumn, useConsolePage } from "../console/layout";
@@ -169,7 +169,7 @@ const useStyles = makeStyles((colors) => ({
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.sm + 2, ...cardShadow },
   thumb: { width: 76, height: 76, borderRadius: radius.md },
   title: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
-  price: { fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: 2 },
+  price: { fontFamily: fonts.display, fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: 2 },
   meta: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
 }));
 

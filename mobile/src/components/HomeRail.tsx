@@ -6,7 +6,7 @@ import { Listing } from "../api/client";
 import ListingCard from "./ListingCard";
 import Tap from "./Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, fontSize, fontWeight } from "../theme/theme";
+import { spacing, fontSize, fontWeight, fonts } from "../theme/theme";
 import { FadeIn } from "./Motion";
 import { rtlFlip } from "../utils/rtl";
 
@@ -61,7 +61,7 @@ const useStyles = makeStyles((colors) => ({
   // More room above a rail title than below it, so each rail reads as its own group.
   wrap: { marginTop: spacing.md, marginBottom: spacing.sm },
   headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: spacing.sm + 2 },
-  title: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  title: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   seeAll: { flexDirection: "row", alignItems: "center", gap: 2, paddingVertical: 4 },
   seeAllText: { fontSize: fontSize.sm, color: colors.primaryText, fontWeight: fontWeight.bold },
 }));

@@ -12,7 +12,7 @@ import { Skeleton, SkeletonGroup } from "../components/Skeleton";
 import { FadeIn } from "../components/Motion";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, controlHeight, contentWidth, cardShadow } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, controlHeight, contentWidth, cardShadow, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { discounted, useDiscount } from "../api/SiteContext";
@@ -213,10 +213,10 @@ const useStyles = makeStyles((colors) => ({
   featured: { position: "absolute", top: 8, left: 8, flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 7, height: 20, borderRadius: 10, backgroundColor: colors.gold },
   featuredText: { color: colors.onGold, fontSize: fontSize.micro, fontWeight: fontWeight.extrabold },
   previewBody: { padding: 8 },
-  previewPrice: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: colors.text },
+  previewPrice: { fontFamily: fonts.display, fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: colors.text },
   previewTitle: { fontSize: fontSize.caption, color: colors.textMuted },
   rocket: { position: "absolute", right: "26%", top: 26, width: 44, height: 44, borderRadius: 22, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center", transform: [{ rotate: "12deg" }], ...cardShadow },
-  title: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.xs },
+  title: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.xs },
   text: { fontSize: fontSize.md, color: colors.textMuted, marginTop: -spacing.sm, lineHeight: fontSize.md * 1.4 },
   where: { gap: spacing.sm },
   whereRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
@@ -226,12 +226,12 @@ const useStyles = makeStyles((colors) => ({
   optionOn: { borderColor: colors.primary, backgroundColor: colors.primaryTint },
   optionFree: { borderColor: colors.gold, backgroundColor: `${colors.gold}12` },
   optionIcon: { width: 42, height: 42, borderRadius: 13, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
-  optionDays: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  optionDays: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   optionTitleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   optionTitle: { fontSize: fontSize.base, fontWeight: fontWeight.extrabold, color: colors.text },
   optionNote: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
   wasPrice: { fontSize: fontSize.caption, color: colors.textMuted, textDecorationLine: "line-through" },
-  optionPrice: { fontSize: fontSize.base, fontWeight: fontWeight.extrabold, color: colors.text },
+  optionPrice: { fontFamily: fonts.display, fontSize: fontSize.base, fontWeight: fontWeight.extrabold, color: colors.text },
   popular: { paddingHorizontal: 7, height: 18, borderRadius: 9, backgroundColor: colors.primaryFill, justifyContent: "center" },
   popularText: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, color: "#fff" },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
@@ -242,6 +242,6 @@ const useStyles = makeStyles((colors) => ({
   upsellText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
   locked: { alignItems: "center", gap: spacing.sm, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow },
   lockedIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: `${colors.verified}1A`, alignItems: "center", justifyContent: "center" },
-  lockedTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, textAlign: "center" },
+  lockedTitle: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, textAlign: "center" },
   lockedText: { fontSize: fontSize.sm, color: colors.textMuted, textAlign: "center", lineHeight: 19, marginBottom: spacing.sm },
 }));

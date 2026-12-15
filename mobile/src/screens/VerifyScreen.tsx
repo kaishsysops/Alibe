@@ -14,7 +14,7 @@ import { Skeleton, SkeletonGroup } from "../components/Skeleton";
 import Tap from "../components/Tap";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { timeAgo } from "../utils/time";
 
@@ -136,7 +136,7 @@ const useStyles = makeStyles((colors) => ({
   scroll: { paddingVertical: spacing.lg, gap: spacing.md, width: "100%", maxWidth: contentWidth.form, alignSelf: "center", flexGrow: 1, justifyContent: "center" },
   hero: { alignItems: "center", gap: spacing.xs, paddingHorizontal: spacing.md },
   heroIcon: { width: 76, height: 76, borderRadius: 38, backgroundColor: `${colors.verified}1A`, alignItems: "center", justifyContent: "center", marginBottom: spacing.sm },
-  title: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, textAlign: "center" },
+  title: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, textAlign: "center" },
   lead: { fontSize: fontSize.base, color: colors.textMuted, textAlign: "center", lineHeight: 21, maxWidth: 400 },
   perks: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: spacing.md, ...cardShadow },
   perk: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4 },

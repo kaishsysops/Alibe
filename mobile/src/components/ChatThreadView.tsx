@@ -9,7 +9,7 @@ import { api, Conversation, Message, Offer, Thread, newClientId, errorMessage, m
 import { useAuth, DRAFT_PREFIX } from "../api/AuthContext";
 import { useNotifications } from "../api/NotificationsContext";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, fonts } from "../theme/theme";
 import { usePersistentState } from "../hooks/usePersistentState";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { clockTime, dayLabel } from "../utils/time";
@@ -734,7 +734,7 @@ const useStyles = makeStyles((colors) => ({
   offerTheirs: { backgroundColor: colors.card, borderColor: colors.border },
   offerHead: { flexDirection: "row", alignItems: "center", gap: 6 },
   offerLabel: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.primaryText },
-  offerAmount: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: 2 },
+  offerAmount: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: 2 },
   offerStatus: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
   offerActions: { flexDirection: "row", gap: spacing.xs + 2, marginTop: spacing.sm + 2 },
   offerButton: { paddingHorizontal: spacing.sm + 4, height: 34, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, justifyContent: "center", backgroundColor: colors.card },

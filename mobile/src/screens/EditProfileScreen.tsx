@@ -15,7 +15,7 @@ import Tap from "../components/Tap";
 import { Skeleton, SkeletonGroup } from "../components/Skeleton";
 import { WhatsAppIcon, ViberIcon } from "../components/BrandIcons";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, cardShadow, fontSize, fontWeight, controlHeight, contentWidth, AVATAR_COLORS } from "../theme/theme";
+import { spacing, radius, cardShadow, fontSize, fontWeight, controlHeight, contentWidth, AVATAR_COLORS, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { formatPhone } from "../utils/phone";
@@ -376,7 +376,7 @@ const useStyles = makeStyles((colors) => ({
   textArea: { height: 88, paddingTop: spacing.sm + 2, textAlignVertical: "top" },
   avatarRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: spacing.md, paddingTop: spacing.md },
   avatarPreview: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
-  avatarPreviewText: { color: "#fff", fontWeight: fontWeight.extrabold, fontSize: fontSize.xl },
+  avatarPreviewText: { fontFamily: fonts.display, color: "#fff", fontWeight: fontWeight.extrabold, fontSize: fontSize.xl },
   colorRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   avatarBusy: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 999, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center" },
   cameraBadge: { position: "absolute", right: -2, bottom: -2, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.text, borderWidth: 2, borderColor: colors.card, alignItems: "center", justifyContent: "center" },

@@ -7,7 +7,7 @@ import { api, SellerMe } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import Tap from "./Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, fonts } from "../theme/theme";
 import { rtlFlip } from "../utils/rtl";
 
 // One fetch of the seller's standing shared by every promo on screen, kept
@@ -102,14 +102,14 @@ const useStyles = makeStyles((colors) => ({
   card: { borderRadius: radius.lg, padding: spacing.md + 4, gap: spacing.md, backgroundColor: colors.card, borderWidth: 1.5, borderColor: `${colors.gold}66`, overflow: "hidden", ...cardShadow },
   head: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4 },
   crown: { width: 46, height: 46, borderRadius: 15, backgroundColor: colors.gold, alignItems: "center", justifyContent: "center" },
-  title: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  title: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   subtitle: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 },
   perks: { gap: 8 },
   perk: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   perkIcon: { width: 24, height: 24, borderRadius: 8, backgroundColor: `${colors.gold}1F`, alignItems: "center", justifyContent: "center" },
   perkText: { flex: 1, fontSize: fontSize.sm, color: colors.text, fontWeight: fontWeight.medium },
   foot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, flexWrap: "wrap" },
-  price: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  price: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   per: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted },
   cta: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: spacing.md, height: 40, borderRadius: 20, backgroundColor: colors.gold },
   ctaText: { color: colors.onGold, fontSize: fontSize.sm, fontWeight: fontWeight.extrabold },

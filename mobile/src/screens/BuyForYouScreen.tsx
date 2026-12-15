@@ -10,7 +10,7 @@ import WebNavBar from "../components/WebNavBar";
 import { Skeleton, SkeletonGroup } from "../components/Skeleton";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { usePersistentState } from "../hooks/usePersistentState";
@@ -108,7 +108,7 @@ const useStyles = makeStyles((colors) => ({
   line: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 5 },
   lineLabel: { fontSize: fontSize.sm, color: colors.textMuted },
   lineValue: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
-  heading: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.lg, marginBottom: spacing.xs },
+  heading: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.lg, marginBottom: spacing.xs },
   step: { fontSize: fontSize.md, color: colors.textMuted, marginTop: spacing.xs, lineHeight: fontSize.md * 1.35 },
   label: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text, marginTop: spacing.lg, marginBottom: spacing.sm },
   input: { minHeight: controlHeight.input, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: spacing.md, fontSize: fontSize.md, color: colors.text, outlineStyle: "none" as any },

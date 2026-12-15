@@ -12,7 +12,7 @@ import { RowSkeleton } from "../components/Skeleton";
 import { useToast } from "../components/Toast";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import AvatarPhoto from "../components/AvatarPhoto";
 
@@ -57,7 +57,7 @@ export default function BlockedUsersScreen() {
       data={items}
       keyExtractor={(b) => b.id}
       contentContainerStyle={{ paddingHorizontal: isDesktopWeb ? 0 : gutter, paddingBottom: spacing.xl, gap: spacing.sm, flexGrow: 1 }}
-      ListEmptyComponent={<EmptyState icon={ShieldCheck} title="No one is blocked" message="People you block can't message you, and you won't see each other's listings." />}
+      ListEmptyComponent={<EmptyState mascot="wave" icon={ShieldCheck} title="No one is blocked" message="People you block can't message you, and you won't see each other's listings." />}
       renderItem={({ item }) => (
         <View style={styles.row}>
           <View style={[styles.avatar, { backgroundColor: item.user.avatarColor ?? colors.primary }]}>
@@ -89,7 +89,7 @@ export default function BlockedUsersScreen() {
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   desktopColumn: { maxWidth: contentWidth.list, width: "100%", alignSelf: "center", flex: 1, paddingTop: spacing.lg, paddingHorizontal: spacing.lg },
-  header: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.md },
+  header: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.md },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow },
   avatar: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   avatarText: { color: "#fff", fontWeight: fontWeight.extrabold },

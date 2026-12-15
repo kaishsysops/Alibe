@@ -14,7 +14,7 @@ import { RowSkeleton } from "../components/Skeleton";
 import { animateLayout, FadeIn } from "../components/Motion";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { timeAgo } from "../utils/time";
 import StaffOnly from "../components/StaffOnly";
@@ -165,7 +165,7 @@ const useStyles = makeStyles((colors) => ({
   hiddenTag: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 6 },
   hiddenText: { fontSize: fontSize.caption, fontWeight: fontWeight.bold },
   count: { alignItems: "center", minWidth: 48 },
-  countNumber: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
+  countNumber: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
   countLabel: { fontSize: fontSize.caption, color: colors.textMuted },
   reason: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing.sm },
   reasonName: { fontWeight: fontWeight.bold, color: colors.text },

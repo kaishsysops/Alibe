@@ -47,18 +47,29 @@ export function readableOn(hex: string, bg: string, target = 4.5) {
   return out;
 }
 
+// The same, but readable on every one of `bgs` (the page, cards and tinted
+// chips all carry accent text, and dark cards are lighter than the page).
+export function readableOnAll(hex: string, bgs: string[], target = 4.5) {
+  const toward = luminance(bgs[0]) > 0.5 ? "#000000" : "#FFFFFF";
+  const worst = (c: string) => Math.min(...bgs.map((b) => contrast(c, b)));
+  let out = hex;
+  for (let amount = 0.04; worst(out) < target && amount <= 1; amount += 0.04) out = mix(hex, toward, amount);
+  return out;
+}
+
 export type Scheme = "light" | "dark";
 
 export function buildColors(accent: string, scheme: Scheme = "light") {
   const dark = scheme === "dark";
   const background = dark ? "#121214" : "#F7F7F5";
   const card = dark ? "#1C1C1F" : "#FFFFFF";
+  const primaryTint = dark ? mix(accent, card, 0.82) : mix(accent, "#FFFFFF", 0.92);
   return {
     scheme,
     primary: accent,
     // The accent as text or a small icon: links, "See all", "Edit", tinted
     // labels. Raw Sunset orange is only 2.9:1 on the page; this reaches 4.5:1.
-    primaryText: readableOn(accent, background),
+    primaryText: readableOnAll(accent, [background, card, primaryTint]),
     // The accent as a fill under white text or icons (buttons, chips, the send
     // button, my chat bubbles): darkened just enough for white to reach 4.5:1.
     // Raw `primary` stays for the brand moments: wordmark, tab bar, big type.
@@ -67,7 +78,10 @@ export function buildColors(accent: string, scheme: Scheme = "light") {
     primaryLight: dark ? mix(accent, background, 0.55) : mix(accent, "#FFFFFF", 0.7),
     // Soft accent wash for selected rows/chips; mixed into the surface colour
     // so it reads correctly in both themes.
-    primaryTint: dark ? mix(accent, card, 0.82) : mix(accent, "#FFFFFF", 0.92),
+    primaryTint,
+    // Behind an item with no photo. Softer than the tint in dark mode, where a
+    // big accent-washed block read as a brown slab.
+    photoWell: dark ? mix(accent, card, 0.965) : mix(accent, "#FFFFFF", 0.93),
     accent: "#FF3D55",
     gold: "#F2A93B",
     // Ink drawn on a gold fill (Premium buttons and badges): white on gold
@@ -87,7 +101,7 @@ export function buildColors(accent: string, scheme: Scheme = "light") {
     // Light mode needs a firmer line: #E7E5E0 vanished on the off-white page.
     border: dark ? "#2E2E33" : "#DAD7CF",
     skeleton: dark ? "#26262A" : "#ECEBE7",
-    danger: dark ? "#E5484D" : "#D63A3F",
+    danger: dark ? "#EF5A5F" : "#D63A3F",
     // Deeper green in light mode so small green text stays readable on white.
     success: dark ? "#22A45D" : "#157F44",
     verified: "#1D9BF0",
@@ -128,6 +142,16 @@ export const fontSize = {
   xxl: 24, // screen/page headers ("Sell an item", "Browse listings")
   display: 28, // hero headline (onboarding, home hero banner)
 } as const;
+
+// Alibe's own face for headings and prices: Bricolage Grotesque. Body text
+// stays the system font. On the web the stack falls back to Noto Sans Thaana,
+// so Dhivehi headings still get a proper Thaana face.
+const webStack = (f: string) => `${f}, "Noto Sans Thaana", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+const onWeb = typeof document !== "undefined";
+export const fonts = {
+  display: onWeb ? webStack("BricolageGrotesque_800ExtraBold") : "BricolageGrotesque_800ExtraBold",
+  displayBold: onWeb ? webStack("BricolageGrotesque_700Bold") : "BricolageGrotesque_700Bold",
+};
 
 export const fontWeight = {
   regular: "400" as const,

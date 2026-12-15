@@ -14,7 +14,7 @@ import { Skeleton, SkeletonGroup } from "../components/Skeleton";
 import Tap from "../components/Tap";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { rtlFlip } from "../utils/rtl";
 
@@ -185,12 +185,12 @@ const useStyles = makeStyles((colors) => ({
   scroll: { paddingVertical: spacing.lg, gap: spacing.md, width: "100%", maxWidth: contentWidth.form, alignSelf: "center", flexGrow: 1, justifyContent: "center" },
   hero: { alignItems: "center", gap: spacing.xs, paddingHorizontal: spacing.md },
   heroIcon: { width: 72, height: 72, borderRadius: 24, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center", marginBottom: spacing.sm },
-  title: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, textAlign: "center" },
+  title: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, textAlign: "center" },
   lead: { fontSize: fontSize.base, color: colors.textMuted, textAlign: "center", lineHeight: 21, maxWidth: 420 },
   warning: { flexDirection: "row", gap: spacing.sm, alignItems: "center", padding: spacing.sm + 4, borderRadius: radius.md, backgroundColor: `${colors.gold}1A` },
   warningText: { flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text, lineHeight: 19 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md + 4, gap: spacing.md, ...cardShadow },
-  cardTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  cardTitle: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   cardText: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: -8, lineHeight: 19 },
   logoRow: { flexDirection: "row", gap: spacing.md, flexWrap: "wrap", alignItems: "flex-start" },
   logoSlot: { flexGrow: 0, flexBasis: "auto", width: 128, minWidth: 0 },
@@ -205,7 +205,7 @@ const useStyles = makeStyles((colors) => ({
   inputBare: { flex: 1, height: "100%", fontSize: fontSize.md, color: colors.text, outlineStyle: "none" as any },
   doneCard: { alignItems: "center", gap: spacing.sm, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1.5, borderColor: `${colors.success}55`, ...cardShadow },
   doneIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: `${colors.success}1A`, alignItems: "center", justifyContent: "center" },
-  doneTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text, textAlign: "center" },
+  doneTitle: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text, textAlign: "center" },
   doneText: { fontSize: fontSize.base, color: colors.textMuted, textAlign: "center", lineHeight: 21, maxWidth: 400 },
   bigButton: { flexDirection: "row", gap: spacing.sm, alignSelf: "stretch", height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", marginTop: spacing.sm },
   bigButtonText: { color: "#fff", fontWeight: fontWeight.extrabold, fontSize: fontSize.md },

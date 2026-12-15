@@ -13,7 +13,7 @@ import EmptyState from "../components/EmptyState";
 import { useToast } from "../components/Toast";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, fontSize, fontWeight, radius } from "../theme/theme";
+import { spacing, fontSize, fontWeight, radius, fonts } from "../theme/theme";
 import { useResponsive, MAX_CONTENT_WIDTH } from "../hooks/useResponsive";
 
 export default function FavoritesScreen() {
@@ -111,7 +111,7 @@ export default function FavoritesScreen() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => (setRefreshing(true), load())} tintColor={colors.primary} colors={[colors.primary]} />}
       ListEmptyComponent={
         saved.length ? (
-          <EmptyState icon={Heart} title="Nothing in this filter" message="Try another one above." actionLabel="Show all" onAction={() => setFilter("ALL")} />
+          <EmptyState mascot="wave" icon={Heart} title="Nothing in this filter" message="Try another one above." actionLabel="Show all" onAction={() => setFilter("ALL")} />
         ) : (
           <EmptyState icon={Heart} mascot="wave" title="No saved items yet" message="Tap the heart on anything you like. We'll tell you if the price drops." actionLabel="Start browsing" onAction={() => navigation.navigate("Tabs", { screen: "SearchTab" })} />
         )
@@ -142,7 +142,7 @@ export default function FavoritesScreen() {
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   desktopColumn: { maxWidth: MAX_CONTENT_WIDTH, width: "100%", alignSelf: "center", paddingTop: spacing.lg, flex: 1 },
-  header: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.md },
+  header: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.md },
   dropBanner: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, padding: spacing.sm + 4, borderRadius: radius.lg, backgroundColor: `${colors.success}14` },
   dropIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.success, alignItems: "center", justifyContent: "center" },
   dropTitle: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text },

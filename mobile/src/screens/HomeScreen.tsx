@@ -30,13 +30,14 @@ import PullRefreshBadge, { usePullRefresh, invisibleRefreshProps } from "../comp
 import { useAuth } from "../api/AuthContext";
 import { useToast } from "../components/Toast";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, tabBarClearance, fontSize, fontWeight } from "../theme/theme";
+import { spacing, radius, tabBarClearance, fontSize, fontWeight, fonts } from "../theme/theme";
 import { categoryIcons, AllCategoriesIcon } from "../theme/categoryIcons";
 import { useResponsive, MAX_CONTENT_WIDTH } from "../hooks/useResponsive";
 import AvatarPhoto from "../components/AvatarPhoto";
 import PremiumPromo from "../components/PremiumPromo";
 import FirstTimeTip from "../components/FirstTimeTip";
 import MascotPeek from "../components/MascotPeek";
+import HomeSignoff from "../components/HomeSignoff";
 import { EventCards, SeasonalGreeting, SeasonalMark, SiteBanners } from "../components/Seasonal";
 import { AlibePayLaunchPromo } from "../components/AlibePay";
 
@@ -314,6 +315,7 @@ export default function HomeScreen() {
                     ))}
                     <Text style={[styles.sectionTitle, { marginTop: spacing.md }]}>Fresh listings</Text>
                     <StaticProductGrid data={latest.slice(0, 24)} onPressItem={goToProduct} containerWidth={gridWidth} horizontalPadding={0} />
+                    <HomeSignoff onSell={() => navigation.navigate("SellTab")} />
                   </>
                 )}
               </View>
@@ -462,6 +464,7 @@ export default function HomeScreen() {
             <Tap style={[styles.moreButton, { marginHorizontal: gutter }]} onPress={() => goToSearch({})}>
               <Text style={styles.moreButtonText}>{totalListings > 0 ? `See all ${totalListings.toLocaleString("en-US")} listings` : "See all listings"}</Text>
             </Tap>
+            <HomeSignoff onSell={() => navigation.navigate("SellTab")} horizontalPadding={gutter} />
           </>
         )}
       </ScrollView>
@@ -484,7 +487,7 @@ const useStyles = makeStyles((colors) => ({
     minHeight: 260,
   },
   bannerText: { flex: 1, padding: spacing.xl, justifyContent: "center" },
-  bannerTitle: { fontSize: 36, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.8, lineHeight: 42, maxWidth: 480 },
+  bannerTitle: { fontFamily: fonts.display, fontSize: 36, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.8, lineHeight: 42, maxWidth: 480 },
   bannerSubtitle: { fontSize: fontSize.md, color: colors.textMuted, marginTop: spacing.sm, maxWidth: 420, lineHeight: fontSize.md * 1.45 },
   bannerActions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.lg },
   bannerPrimary: { backgroundColor: colors.primaryFill, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm + 4 },
@@ -496,7 +499,7 @@ const useStyles = makeStyles((colors) => ({
   mosaicTile: { flex: 1, borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.background },
   mosaicPhoto: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, width: "100%", height: "100%" },
   mosaicPrice: { position: "absolute", left: spacing.sm, bottom: spacing.sm, paddingHorizontal: spacing.sm + 2, height: 28, borderRadius: radius.pill, backgroundColor: "rgba(255,255,255,0.94)", justifyContent: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.12)" } as any,
-  mosaicPriceText: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: "#1A1A1A", fontVariant: ["tabular-nums"] },
+  mosaicPriceText: { fontFamily: fonts.display, fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: "#1A1A1A", fontVariant: ["tabular-nums"] },
   hero: { paddingBottom: spacing.md },
   heroActions: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   bell: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
@@ -507,7 +510,7 @@ const useStyles = makeStyles((colors) => ({
   avatarText: { color: "#fff", fontWeight: fontWeight.extrabold, fontSize: fontSize.base },
   greeting: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text, marginBottom: spacing.md, letterSpacing: -0.3 },
   categoryGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, paddingBottom: spacing.sm },
-  sectionTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.sm + 2 },
+  sectionTitle: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.sm + 2 },
   filterRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   clearFilter: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 6, paddingHorizontal: spacing.sm + 2, borderRadius: radius.pill, backgroundColor: colors.card },
   clearFilterText: { color: colors.textMuted, fontSize: fontSize.sm, fontWeight: fontWeight.semibold },

@@ -11,7 +11,7 @@ import { useAppAlert } from "./AppAlertProvider";
 import Tap from "./Tap";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, fonts } from "../theme/theme";
 import { timeAgo } from "../utils/time";
 import MediaViewer from "./MediaViewer";
 
@@ -166,7 +166,7 @@ export default function DisputePanel({ orderId, staff, viewOnly, onSettled }: { 
 const useStyles = makeStyles((colors) => ({
   card: { borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, padding: spacing.md, gap: spacing.sm },
   head: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  title: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  title: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   lead: { fontSize: fontSize.sm, color: colors.textMuted, marginBottom: spacing.xs },
   entry: { borderRadius: radius.md, backgroundColor: colors.background, padding: spacing.sm + 4, gap: 4 },
   entryMine: { backgroundColor: colors.primaryTint },

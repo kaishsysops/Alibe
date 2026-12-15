@@ -9,7 +9,7 @@ import { Banner, mediaUrl, SeasonTheme } from "../api/client";
 import { useSite } from "../api/SiteContext";
 import Tap from "./Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, fonts } from "../theme/theme";
 import { rtlFlip } from "../utils/rtl";
 
 // Seasonal looks admins switch on by date (Admin > Promotions > Season).
@@ -147,7 +147,7 @@ const useStyles = makeStyles((colors) => ({
   eventImage: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   eventShade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.28)" },
   eventKicker: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: "rgba(255,255,255,0.92)" },
-  eventTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: "#fff" },
+  eventTitle: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: "#fff" },
   eventSub: { fontSize: fontSize.sm, color: "rgba(255,255,255,0.92)", lineHeight: 19 },
   eventCta: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 14, height: 40, borderRadius: 20, backgroundColor: "#fff" },
   eventCtaText: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold },

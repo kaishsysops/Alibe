@@ -5,7 +5,7 @@ import { Flag, Ban, ShieldAlert, PackageX, Tags, MessageCircleWarning, HelpCircl
 import { api, errorMessage, PublicSeller, ReportReason } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, controlHeight } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, controlHeight, fonts } from "../theme/theme";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { useAppAlert } from "./AppAlertProvider";
 import { useActionSheet, Sheet } from "./Sheet";
@@ -185,7 +185,7 @@ const useStyles = makeStyles((colors) => ({
   label: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text, marginTop: spacing.sm },
   amountField: { flexDirection: "row", alignItems: "center", height: 60, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background, paddingHorizontal: spacing.md },
   currency: { fontSize: fontSize.lg, color: colors.textMuted, fontWeight: fontWeight.semibold, marginRight: spacing.sm },
-  amountInput: { flex: 1, height: "100%", fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, outlineStyle: "none" as any },
+  amountInput: { fontFamily: fonts.display, flex: 1, height: "100%", fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, outlineStyle: "none" as any },
   helper: { fontSize: fontSize.caption, color: colors.textMuted },
   quickRow: { flexDirection: "row", gap: spacing.sm },
   quick: { flex: 1, height: 40, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.border },

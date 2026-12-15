@@ -6,7 +6,7 @@ import { TrendingUp, TrendingDown, PackageCheck } from "lucide-react-native";
 import { api } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, fonts } from "../theme/theme";
 import Tap from "./Tap";
 
 type Summary = Awaited<ReturnType<typeof api.salesSummary>>;
@@ -65,7 +65,7 @@ export default function SalesSummary() {
 const useStyles = makeStyles((colors) => ({
   card: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md + 2, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow },
   label: { fontSize: fontSize.sm, color: colors.textMuted, fontWeight: fontWeight.semibold },
-  amount: { fontSize: 26, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.5, marginTop: 2 },
+  amount: { fontFamily: fonts.display, fontSize: 26, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.5, marginTop: 2 },
   sub: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
   subText: { fontSize: fontSize.sm, color: colors.textMuted },
   toSend: { flexDirection: "row", alignItems: "center", gap: 6, height: 40, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.primaryFill },

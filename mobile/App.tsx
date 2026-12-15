@@ -16,17 +16,23 @@ import RootNavigator from "./src/navigation/RootNavigator";
 import ConsoleApp from "./src/console/ConsoleApp";
 import { SITE } from "./src/site";
 import AnimatedSplash from "./src/components/AnimatedSplash";
+import { ConfettiProvider } from "./src/components/Confetti";
 import MaintenanceOverlay from "./src/components/MaintenanceOverlay";
 import { useAuth } from "./src/api/AuthContext";
 import { EntranceGate } from "./src/components/Motion";
+import { useFonts } from "expo-font";
+import { BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold } from "@expo-google-fonts/bricolage-grotesque";
 
 function Screens() {
   const { isLoading } = useAuth();
+  // Alibe's heading face. The splash waits for it (or for it to fail), so
+  // headings never flash in the system font first.
+  const [fontsLoaded, fontError] = useFonts({ BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold });
   const [splashLifting, setSplashLifting] = useState(false);
   return (
     <EntranceGate.Provider value={splashLifting}>
       {SITE === "main" ? <RootNavigator /> : <ConsoleApp />}
-      <AnimatedSplash ready={!isLoading} onExit={() => setSplashLifting(true)} />
+      <AnimatedSplash ready={!isLoading && (fontsLoaded || !!fontError)} onExit={() => setSplashLifting(true)} />
       <MaintenanceOverlay />
     </EntranceGate.Provider>
   );
@@ -36,6 +42,15 @@ function Screens() {
 // On touch screens, text boxes are at least 16px: iPhone Safari zooms the whole
 // page into any smaller input when the keyboard opens (the chat box did this).
 // This keeps pinch-zoom working, unlike a maximum-scale viewport.
+// A hello for anyone who opens the browser console.
+if (Platform.OS === "web" && typeof console !== "undefined" && !(globalThis as any).__alibeHello) {
+  (globalThis as any).__alibeHello = true;
+  console.log(
+    "%c\n   ___\n  (o o)   Kihineh! Alibe here.\n  /|_|\\   Peeking under the hood? We like you already.\n   d b    Buy and sell across every island.\n",
+    "font: 600 13px ui-monospace, Menlo, monospace; color: #FF6A00;"
+  );
+}
+
 if (Platform.OS === "web" && typeof document !== "undefined") {
   const style = document.createElement("style");
   style.textContent =
@@ -57,6 +72,7 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
     <SafeAreaProvider>
       <ThemeProvider>
+        <ConfettiProvider>
         <ToastProvider>
           <AuthProvider>
             <SiteProvider>
@@ -75,6 +91,7 @@ export default function App() {
             </SiteProvider>
           </AuthProvider>
         </ToastProvider>
+        </ConfettiProvider>
       </ThemeProvider>
     </SafeAreaProvider>
     </GestureHandlerRootView>

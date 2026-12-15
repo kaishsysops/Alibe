@@ -15,7 +15,7 @@ import Tap from "../components/Tap";
 import { useToast } from "../components/Toast";
 import { reviewReason, REVIEW_TIME } from "../utils/review";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, fonts } from "../theme/theme";
 import { useResponsive, MAX_CONTENT_WIDTH } from "../hooks/useResponsive";
 import PremiumPromo from "../components/PremiumPromo";
 import FirstTimeTip from "../components/FirstTimeTip";
@@ -157,11 +157,11 @@ export default function MyListingsScreen() {
     tab === "ACTIVE" ? (
       <EmptyState icon={PackagePlus} mascot="phone" title="Nothing for sale yet" message="List something in under a minute. Buyers can message you straight away." actionLabel="List an item" onAction={() => navigation.navigate("Tabs", { screen: "SellTab" })} />
     ) : tab === "REVIEW" ? (
-      <EmptyState icon={Clock} title="Nothing waiting" message="Most posts go live straight away. A few get a quick check first, and they wait here until our team has looked. Verified sellers are never held." actionLabel="Get verified" onAction={() => navigation.navigate("Verify")} />
+      <EmptyState mascot="bag" icon={Clock} title="Nothing waiting" message="Most posts go live straight away. A few get a quick check first, and they wait here until our team has looked. Verified sellers are never held." actionLabel="Get verified" onAction={() => navigation.navigate("Verify")} />
     ) : tab === "RESERVED" ? (
-      <EmptyState icon={BadgeCheck} title="Nothing reserved" message="When you accept an offer, the item is reserved for that buyer and shows here." />
+      <EmptyState mascot="bag" icon={BadgeCheck} title="Nothing reserved" message="When you accept an offer, the item is reserved for that buyer and shows here." />
     ) : (
-      <EmptyState icon={BadgeCheck} title="No sold items yet" message="Tap the tick on a listing once it's sold so buyers stop asking about it." />
+      <EmptyState mascot="celebrate" icon={BadgeCheck} title="No sold items yet" message="Tap the tick on a listing once it's sold so buyers stop asking about it." />
     );
 
   const grid = (
@@ -249,11 +249,11 @@ export default function MyListingsScreen() {
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   desktopColumn: { maxWidth: MAX_CONTENT_WIDTH, width: "100%", alignSelf: "center", paddingTop: spacing.lg, flex: 1 },
-  header: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.md },
+  header: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.md },
   tabRow: { flexDirection: "row", gap: spacing.sm },
   stats: { flexDirection: "row", alignItems: "center", backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: spacing.md, ...cardShadow },
   stat: { flex: 1, alignItems: "center", gap: 2 },
-  statValue: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
+  statValue: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
   statLabel: { fontSize: fontSize.caption, fontWeight: fontWeight.semibold, color: colors.textMuted },
   statDivider: { width: 1, height: 30, backgroundColor: colors.border },
   alert: { flexDirection: "row", alignItems: "center", gap: spacing.sm, padding: spacing.sm + 4, borderRadius: radius.md, backgroundColor: `${colors.danger}12` },

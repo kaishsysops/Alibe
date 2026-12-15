@@ -7,7 +7,7 @@ import { api, errorMessage } from "../api/client";
 import { useToast } from "../components/Toast";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, controlHeight, cardShadow } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, controlHeight, cardShadow, fonts } from "../theme/theme";
 
 // Test mode only: stands in for Bank of Maldives' card payment page, so the
 // whole card flow can be tried without BML (backend/src/bml.ts). No card is
@@ -138,9 +138,9 @@ const useStyles = makeStyles((colors) => ({
   merchant: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, paddingBottom: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   merchantIcon: { width: 42, height: 42, borderRadius: 12, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   merchantName: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
-  amount: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
+  amount: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
   what: { fontSize: fontSize.sm, color: colors.textMuted, marginBottom: spacing.sm },
-  title: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  title: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   muted: { fontSize: fontSize.caption, color: colors.textMuted },
   label: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text, marginTop: spacing.xs },
   input: { height: controlHeight.input, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: spacing.md, fontSize: fontSize.md, color: colors.text, backgroundColor: colors.background, letterSpacing: 1, outlineStyle: "none" as any },

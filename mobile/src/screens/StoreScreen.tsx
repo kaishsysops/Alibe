@@ -15,7 +15,7 @@ import Tap from "../components/Tap";
 import ShareSheet from "../components/ShareSheet";
 import { storePayload } from "../utils/share";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 
 // alibe.online/store/:slug: an approved store with a live Store plan.
@@ -48,7 +48,7 @@ export default function StoreScreen() {
   const share = () => setShareOpen(true);
 
   const header = page ? (
-    <View style={styles.header}>
+    <View style={[styles.header, { paddingHorizontal: gutter }]}>
       <View style={styles.cover} />
       <View style={styles.headCard}>
         <View style={styles.logoWrap}>
@@ -94,7 +94,7 @@ export default function StoreScreen() {
           onPressItem={(l) => navigation.push("ProductDetail", { id: l.id })}
           ListHeaderComponent={header}
           horizontalPadding={gutter}
-          ListEmptyComponent={<EmptyState icon={StoreIcon} title="Nothing for sale right now" message="Check back soon." />}
+          ListEmptyComponent={<EmptyState mascot="bag" icon={StoreIcon} title="Nothing for sale right now" message="Check back soon." />}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => (setRefreshing(true), load())} tintColor={colors.primary} />}
         />
       )}
@@ -116,7 +116,7 @@ const useStyles = makeStyles((colors) => ({
   logoWrap: { width: 92, height: 92, borderRadius: 26, marginTop: -46, backgroundColor: colors.card, borderWidth: 4, borderColor: colors.card, alignItems: "center", justifyContent: "center", overflow: "hidden", ...cardShadow },
   logo: { width: "100%", height: "100%" },
   nameRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap", justifyContent: "center", marginTop: spacing.xs },
-  name: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, textAlign: "center" },
+  name: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, textAlign: "center" },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap", justifyContent: "center" },
   meta: { fontSize: fontSize.sm, color: colors.textMuted },
   dot: { color: colors.textMuted },
@@ -124,5 +124,5 @@ const useStyles = makeStyles((colors) => ({
   primary: { flex: 1, flexDirection: "row", gap: spacing.sm, height: 46, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   primaryText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.base },
   secondary: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
-  section: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.lg, marginBottom: spacing.xs },
+  section: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.lg, marginBottom: spacing.xs },
 }));

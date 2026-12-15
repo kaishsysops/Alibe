@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { Text } from "../i18n/Text";
 import { ArrowRight } from "lucide-react-native";
 import { makeStyles } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, fonts } from "../theme/theme";
 import { ListingImage } from "./ListingCard";
 import Tap from "./Tap";
 import { rtlFlip } from "../utils/rtl";
@@ -62,7 +62,7 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: "rgba(10,10,10,0.42)",
   },
   content: { position: "absolute", left: spacing.lg, right: spacing.lg, bottom: spacing.lg },
-  title: { color: "#fff", fontSize: fontSize.xl, fontWeight: fontWeight.extrabold },
+  title: { fontFamily: fonts.display, color: "#fff", fontSize: fontSize.xl, fontWeight: fontWeight.extrabold },
   subtitle: { color: "rgba(255,255,255,0.88)", fontSize: fontSize.sm, marginTop: 2 },
   cta: {
     flexDirection: "row",

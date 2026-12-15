@@ -75,17 +75,24 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
     [user, toast]
   );
 
+  const saves = useRef(0);
   const toggleFavorite = useCallback(
     (listingId: string) => {
       if (!user) return openSignIn();
       haptics.select();
       const next = new Set(localIds.current);
       if (next.has(listingId)) next.delete(listingId);
-      else next.add(listingId);
+      else {
+        next.add(listingId);
+        // A small secret for keen hearts.
+        saves.current += 1;
+        const line = SAVE_STREAK[saves.current];
+        if (line) toast.info(line);
+      }
       commit(next);
       sync(listingId);
     },
-    [user, sync]
+    [user, sync, toast]
   );
 
   return (
@@ -94,6 +101,12 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
     </FavoritesContext.Provider>
   );
 }
+
+const SAVE_STREAK: Record<number, string> = {
+  10: "Ten saves. Someone's redecorating.",
+  25: "25 saves. We admire the commitment.",
+  50: "50 saves! You might need a bigger flat.",
+};
 
 export function useFavorites() {
   const ctx = useContext(FavoritesContext);

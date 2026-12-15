@@ -15,7 +15,7 @@ import { listingPayload } from "../utils/share";
 import ShareSheet from "../components/ShareSheet";
 import { addRecentlyViewed } from "../utils/recentlyViewed";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, conditionColors, conditionInk, cardShadow, fontSize, fontWeight } from "../theme/theme";
+import { spacing, radius, conditionColors, conditionInk, cardShadow, fontSize, fontWeight, fonts } from "../theme/theme";
 import { useAuth } from "../api/AuthContext";
 import { useFavorites } from "../api/FavoritesContext";
 import { useToast } from "../components/Toast";
@@ -27,6 +27,7 @@ import { ContactIconButtons } from "../components/ContactButtons";
 import { ListingImage } from "../components/ListingCard";
 import { Skeleton, SkeletonGroup } from "../components/Skeleton";
 import Tap from "../components/Tap";
+import { useConfetti } from "../components/Confetti";
 import PhotoViewer from "../components/PhotoViewer";
 import { useResponsive, MAX_CONTENT_WIDTH } from "../hooks/useResponsive";
 import { useSingleFlight } from "../hooks/useSingleFlight";
@@ -137,6 +138,7 @@ export default function ProductDetailScreen() {
   const goBack = useGoBack();
   const { isDesktopWeb, gutter } = useResponsive();
   const { id, justPosted } = route.params;
+  const confetti = useConfetti();
   const [listing, setListing] = useState<Listing | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [similar, setSimilar] = useState<Listing[]>([]);
@@ -231,6 +233,7 @@ export default function ProductDetailScreen() {
   // groups, where most buying and selling in the Maldives already happens.
   useEffect(() => {
     if (!justPosted || !listing || listing.id !== id) return;
+    confetti();
     setShareOpen("posted");
     navigation.setParams({ justPosted: undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -716,7 +719,7 @@ const useStyles = makeStyles((colors) => ({
   boostTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
   boostText: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 1 },
   wasPrice: { fontSize: fontSize.md, color: colors.textMuted, textDecorationLine: "line-through" },
-  price: { fontSize: fontSize.display, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.5 },
+  price: { fontFamily: fonts.display, fontSize: fontSize.display, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.5 },
   soldBadge: { paddingHorizontal: spacing.sm + 2, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.danger },
   soldBadgeText: { color: "#fff", fontSize: fontSize.caption, fontWeight: fontWeight.bold },
   title: { fontSize: fontSize.xl, color: colors.text, marginTop: spacing.xs, fontWeight: fontWeight.semibold, lineHeight: fontSize.xl * 1.3 },

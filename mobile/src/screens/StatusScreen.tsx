@@ -11,7 +11,7 @@ import AlibeMark from "../components/AlibeMark";
 import Tap from "../components/Tap";
 import { FadeIn } from "../components/Motion";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, contentWidth, fonts } from "../theme/theme";
 import { rtlFlip } from "../utils/rtl";
 
 // alibe.online/status: is Alibe working right now? Open to everyone, signed in
@@ -185,7 +185,7 @@ const useStyles = makeStyles((colors) => ({
   brandText: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   openApp: { flexDirection: "row", alignItems: "center", gap: 2, paddingHorizontal: spacing.sm + 4, height: 36, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
   banner: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md + 2, borderRadius: radius.lg, borderWidth: 1 },
-  headline: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
+  headline: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
   subline: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...cardShadow },
   cardTitle: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text, marginBottom: spacing.sm },

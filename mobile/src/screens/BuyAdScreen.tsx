@@ -13,7 +13,7 @@ import PlanPicker from "../components/PlanPicker";
 import { Skeleton, SkeletonGroup } from "../components/Skeleton";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { usePersistentState } from "../hooks/usePersistentState";
@@ -213,7 +213,7 @@ const useStyles = makeStyles((colors) => ({
   previewShade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "60%", backgroundColor: "rgba(0,0,0,0.35)" },
   adTag: { position: "absolute", top: 10, left: 10, paddingHorizontal: 8, height: 20, borderRadius: 6, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "center" },
   adTagText: { color: "#fff", fontSize: fontSize.micro, fontWeight: fontWeight.extrabold },
-  previewTitle: { color: "#fff", fontSize: fontSize.lg, fontWeight: fontWeight.extrabold },
+  previewTitle: { fontFamily: fonts.display, color: "#fff", fontSize: fontSize.lg, fontWeight: fontWeight.extrabold },
   section: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm + 4, ...cardShadow },
   sectionHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   num: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
@@ -232,7 +232,7 @@ const useStyles = makeStyles((colors) => ({
   total: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xs, marginTop: spacing.xs },
   totalLabel: { fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text },
   totalSub: { fontSize: fontSize.caption, color: colors.textMuted },
-  totalPrice: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.primaryText },
+  totalPrice: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.primaryText },
   button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.lg },
 }));

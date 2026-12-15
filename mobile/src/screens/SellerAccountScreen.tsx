@@ -15,7 +15,7 @@ import { SellerBadgePill, VerifiedBadge } from "../components/Badges";
 import { Skeleton, SkeletonGroup } from "../components/Skeleton";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import FirstTimeTip from "../components/FirstTimeTip";
 import { SiteBanners } from "../components/Seasonal";
@@ -458,7 +458,7 @@ const useStyles = makeStyles((colors) => ({
   hero: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md + 4, gap: spacing.md, ...cardShadow },
   heroTop: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   heroLabel: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.textMuted, textTransform: "uppercase", letterSpacing: 0.6 },
-  heroTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: 2 },
+  heroTitle: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: 2 },
   unverified: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.textMuted, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.background },
   limitRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   limitText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
@@ -479,7 +479,7 @@ const useStyles = makeStyles((colors) => ({
   startHere: { position: "absolute", top: -12, right: spacing.md, paddingHorizontal: 10, height: 24, borderRadius: 12, justifyContent: "center" },
   startHereText: { color: "#fff", fontSize: fontSize.caption, fontWeight: fontWeight.extrabold },
   plansHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: spacing.sm },
-  section: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
+  section: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
   toggle: { flexDirection: "row", padding: 3, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   toggleOption: { paddingHorizontal: 14, height: 32, borderRadius: radius.pill, justifyContent: "center" },
   toggleOn: { backgroundColor: colors.text },
@@ -488,14 +488,14 @@ const useStyles = makeStyles((colors) => ({
   plan: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md + 4, gap: spacing.md, borderWidth: 2, borderColor: "transparent", ...cardShadow },
   planHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4 },
   planIcon: { width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  planName: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  planName: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   grace: { flexDirection: "row", gap: spacing.sm + 4, alignItems: "flex-start", padding: spacing.md, borderRadius: radius.lg, backgroundColor: `${colors.danger}12`, borderWidth: 1.5, borderColor: `${colors.danger}44` },
   graceTitle: { fontSize: fontSize.base, fontWeight: fontWeight.extrabold, color: colors.text },
   graceText: { fontSize: fontSize.sm, color: colors.text, marginTop: 2, lineHeight: 19 },
   planWas: { fontSize: fontSize.caption, color: colors.textMuted, textDecorationLine: "line-through" },
   planOffer: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, textTransform: "uppercase", letterSpacing: 0.4 },
   planActive: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, marginTop: 2 },
-  planPrice: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  planPrice: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   planPer: { fontSize: fontSize.caption, color: colors.textMuted },
   perkRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   perkDot: { width: 20, height: 20, borderRadius: 10, alignItems: "center", justifyContent: "center" },

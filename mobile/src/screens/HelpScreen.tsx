@@ -8,7 +8,7 @@ import WebNavBar from "../components/WebNavBar";
 import Tap from "../components/Tap";
 import { FadeIn } from "../components/Motion";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { FAQ, HelpTopicKey, visibleHelpTopics } from "../help/topics";
 import { useAuth } from "../api/AuthContext";
@@ -155,14 +155,14 @@ const useStyles = makeStyles((colors) => ({
   scroll: { paddingVertical: spacing.lg, gap: spacing.md, width: "100%", maxWidth: contentWidth.list, alignSelf: "center", flexGrow: 1 },
   hero: { alignItems: "center", gap: 4, marginBottom: spacing.xs },
   heroIcon: { width: 60, height: 60, borderRadius: 20, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center", marginBottom: spacing.sm },
-  title: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, textAlign: "center" },
+  title: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, textAlign: "center" },
   lead: { fontSize: fontSize.base, color: colors.textMuted, textAlign: "center" },
   search: { flexDirection: "row", alignItems: "center", gap: spacing.sm, height: controlHeight.input, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: spacing.md },
   searchInput: { flex: 1, height: "100%", fontSize: fontSize.md, color: colors.text, outlineStyle: "none" as any },
   section: { fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text },
   resultTopic: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.primaryText, marginTop: spacing.xs },
   faqHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  sectionTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  sectionTitle: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm + 4 },
   cell: { flexGrow: 1, flexBasis: 150, alignSelf: "stretch" },
   tile: { flexGrow: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: 4, minHeight: 116, ...cardShadow },
@@ -173,7 +173,7 @@ const useStyles = makeStyles((colors) => ({
   backText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   topicHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, marginBottom: spacing.xs },
   topicIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center" },
-  topicTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
+  topicTitle: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
   qa: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...cardShadow },
   qaOpen: { borderWidth: 1.5, borderColor: colors.primaryTint },
   qaHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },

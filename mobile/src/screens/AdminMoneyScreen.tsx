@@ -15,7 +15,7 @@ import { RowSkeleton } from "../components/Skeleton";
 import { animateLayout } from "../components/Motion";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { formatPhone } from "../utils/phone";
@@ -537,7 +537,7 @@ const useStyles = makeStyles((colors) => ({
   stats: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm + 4 },
   stat: { flexGrow: 1, flexBasis: 170, flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow },
   statIcon: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  statValue: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
+  statValue: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
   statLabel: { fontSize: fontSize.caption, fontWeight: fontWeight.semibold, color: colors.textMuted },
   warning: { flexDirection: "row", alignItems: "center", gap: spacing.sm, padding: spacing.sm + 4, borderRadius: radius.md, backgroundColor: `${colors.gold}1A` },
   warningText: { flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
@@ -560,7 +560,7 @@ const useStyles = makeStyles((colors) => ({
   kindPill: { paddingHorizontal: 10, height: 24, borderRadius: 12, backgroundColor: colors.primaryTint, justifyContent: "center" },
   kindText: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.primaryText },
   reference: { flex: 1, minWidth: 0, fontSize: fontSize.caption, fontWeight: fontWeight.semibold, color: colors.textMuted, letterSpacing: 0.5 },
-  amount: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  amount: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   title: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
   meta: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: 19 },
   small: { fontSize: fontSize.caption, color: colors.textMuted },
@@ -577,7 +577,7 @@ const useStyles = makeStyles((colors) => ({
   actionText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.sm },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md + 4, gap: spacing.sm, ...cardShadow },
   formCard: { width: "100%", maxWidth: contentWidth.form + 80, alignSelf: "center" },
-  cardTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  cardTitle: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   cardHelp: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: 19, marginBottom: spacing.xs },
   fieldRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
   field: { flexGrow: 1, flexBasis: 200 },

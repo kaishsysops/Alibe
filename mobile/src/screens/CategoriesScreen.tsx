@@ -17,7 +17,7 @@ import { FadeIn } from "../components/Motion";
 import { useToast } from "../components/Toast";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import EmptyState from "../components/EmptyState";
 import { rtlFlip } from "../utils/rtl";
@@ -186,7 +186,7 @@ const useStyles = makeStyles((colors) => ({
   trail: { color: "rgba(255,255,255,0.85)", fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
   heroRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   heroIcon: { width: 56, height: 56, borderRadius: 18, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
-  heroTitle: { color: "#fff", fontSize: fontSize.display, fontWeight: fontWeight.extrabold, letterSpacing: -0.5 },
+  heroTitle: { fontFamily: fonts.display, color: "#fff", fontSize: fontSize.display, fontWeight: fontWeight.extrabold, letterSpacing: -0.5 },
   heroMeta: { color: "rgba(255,255,255,0.9)", fontSize: fontSize.sm, fontWeight: fontWeight.semibold, marginTop: 2 },
   seeAll: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, backgroundColor: "#fff", borderRadius: radius.pill, height: 48, marginTop: spacing.sm },
   seeAllText: { fontSize: fontSize.md, fontWeight: fontWeight.bold },

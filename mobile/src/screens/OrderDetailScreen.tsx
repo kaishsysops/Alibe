@@ -44,6 +44,7 @@ import { useAppAlert } from "../components/AppAlertProvider";
 import { Sheet } from "../components/Sheet";
 import { ReviewSheet } from "../components/TrustSheets";
 import Tap from "../components/Tap";
+import { useConfetti } from "../components/Confetti";
 import { AlibePayMark } from "../components/AlibePay";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { usePersistentState } from "../hooks/usePersistentState";
@@ -51,7 +52,7 @@ import { useResponsive } from "../hooks/useResponsive";
 import { animateLayout, FadeIn, FillLine, Pop, useShake } from "../components/Motion";
 import Mascot from "../components/Mascot";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth, fonts } from "../theme/theme";
 import MediaViewer from "../components/MediaViewer";
 
 const CODE_LENGTH = 4;
@@ -432,6 +433,13 @@ function AfterDelivery({ order }: { order: Order }) {
   const first = order.seller.name.split(" ")[0];
   return (
     <View style={{ gap: spacing.sm }}>
+      <View style={styles.enjoy}>
+        <Mascot pose="celebrate" size={72} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.enjoyTitle} numberOfLines={2}>Enjoy your {order.listing.title}!</Text>
+          <Text style={styles.enjoyText}>It's all done. Thanks for buying on Alibe.</Text>
+        </View>
+      </View>
       {again && (
         <Tap style={styles.againButton} onPress={() => navigation.push("ProductDetail", { id: order.listingId })} scaleTo={0.97}>
           <RotateCcw size={18} color={colors.primaryText} />
@@ -882,16 +890,18 @@ function EnterCodeCard({ order, onChange }: { order: Order; onChange: (o: Order)
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
   const locked = order.codeAttempts >= MAX_CODE_ATTEMPTS;
   const [shakeStyle, shake] = useShake();
+  const confetti = useConfetti();
 
   const [confirm, busy] = useSingleFlight(async (value: string) => {
     if (!user || value.length !== CODE_LENGTH) return;
     try {
       const r = await api.confirmDelivery(order.id, user.id, value);
       onChange(r.order);
+      confetti();
       if (r.becameVerified) {
         showAlert({ title: "You're now a verified seller", message: "Buyers will see a blue tick on your listings.", kind: "success" });
       } else {
-        toast.success("Delivery complete. Well done!");
+        toast.success("Sold and delivered. Nicely done!");
       }
     } catch (e) {
       setCode("");
@@ -1120,7 +1130,7 @@ function PaymentCard({ order, onChange }: { order: Order; onChange: (o: Order) =
       <View style={{ gap: spacing.sm }}>
         {options.map((o) => {
           const on = current === o.key;
-          const tint = o.key === "ALIBE_PAY" ? colors.success : colors.primary;
+          const tint = o.key === "ALIBE_PAY" ? colors.success : colors.primaryText;
           return (
             <Tap key={o.key} style={[styles.payOption, on && { borderColor: tint, backgroundColor: `${tint}0D` }]} onPress={() => run(() => api.orderPayWith(order.id, o.key))} disabled={paying} scaleTo={0.98} accessibilityRole="radio" accessibilityState={{ selected: on }}>
               <View style={[styles.payOptIcon, { backgroundColor: `${tint}1A` }]}>
@@ -1258,6 +1268,9 @@ function OrderSkeleton() {
 }
 
 const useStyles = makeStyles((colors) => ({
+  enjoy: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.primaryTint },
+  enjoyTitle: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  enjoyText: { fontSize: fontSize.sm, color: colors.textMuted },
   againButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, height: 50, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
   againText: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.primaryText },
   receiptLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text, marginTop: spacing.sm },
@@ -1275,7 +1288,7 @@ const useStyles = makeStyles((colors) => ({
   itemThumb: { width: 72, height: 72, borderRadius: radius.md, backgroundColor: colors.skeleton },
   itemTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
   itemQty: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted },
-  itemPrice: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: 2 },
+  itemPrice: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: 2 },
   itemMeta: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 },
 
   steps: { flexDirection: "row", alignItems: "flex-start", paddingHorizontal: spacing.xs },
@@ -1287,7 +1300,7 @@ const useStyles = makeStyles((colors) => ({
 
   card: { padding: spacing.md + 4, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow },
   celebrate: { alignItems: "center", paddingTop: spacing.lg + 4 },
-  celebrateTitle: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.md + 4, textAlign: "center" },
+  celebrateTitle: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.md + 4, textAlign: "center" },
   codeCard: { borderWidth: 1, borderColor: `${colors.gold}55` },
   cardHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4 },
   cardIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
@@ -1337,7 +1350,7 @@ const useStyles = makeStyles((colors) => ({
   codeDigits: { flexDirection: "row", justifyContent: "center", gap: spacing.sm + 4, marginTop: spacing.md + 4 },
   codeDigit: { width: 58, height: 68, borderRadius: radius.md, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   codeEntry: { borderWidth: 2, borderColor: colors.border },
-  codeDigitText: { fontSize: 32, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: 1 },
+  codeDigitText: { fontFamily: fonts.display, fontSize: 32, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: 1 },
   hiddenInput: { position: "absolute", width: 1, height: 1, opacity: 0 },
 
   payment: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.primaryTint },
@@ -1345,7 +1358,7 @@ const useStyles = makeStyles((colors) => ({
   payBody: { fontSize: fontSize.base, color: colors.text, lineHeight: fontSize.base * 1.4 },
   payTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
   payHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  payAmount: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  payAmount: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   payOption: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, padding: spacing.sm + 4, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card },
   payOptIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   payOptTitle: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text },

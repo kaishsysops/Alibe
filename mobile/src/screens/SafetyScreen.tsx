@@ -10,7 +10,7 @@ import { FadeIn } from "../components/Motion";
 import Tap from "../components/Tap";
 import { useResponsive } from "../hooks/useResponsive";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth, fonts } from "../theme/theme";
 
 // Plain-language explainer of every scam protection in the app. Linked from
 // chat warnings, listings and the profile menu.
@@ -88,7 +88,7 @@ const useStyles = makeStyles((colors) => ({
   desktop: { maxWidth: contentWidth.form, width: "100%", alignSelf: "center", paddingTop: spacing.lg },
   hero: { alignItems: "center", padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.primaryTint },
   heroIcon: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
-  heroTitle: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.md, textAlign: "center" },
+  heroTitle: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.md, textAlign: "center" },
   heroText: { fontSize: fontSize.md, color: colors.textMuted, marginTop: spacing.sm, textAlign: "center", lineHeight: fontSize.md * 1.45 },
   rules: { padding: spacing.md + 4, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow, gap: spacing.sm + 4 },
   rulesTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },

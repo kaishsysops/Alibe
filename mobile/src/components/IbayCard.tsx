@@ -7,7 +7,7 @@ import { ListingImage } from "./ListingCard";
 import Tap from "./Tap";
 import PhotoBadge from "./PhotoBadge";
 import { makeStyles } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, fonts } from "../theme/theme";
 
 export const ibayPrice = (item: Pick<IbayItemSummary, "price" | "currency">) => (item.price ? `${item.currency ?? "MVR"} ${item.price.toLocaleString("en-US")}` : "Ask the seller");
 
@@ -37,6 +37,6 @@ const useStyles = makeStyles((colors) => ({
   card: { marginBottom: spacing.md },
   imageWrap: { borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.skeleton },
   body: { paddingTop: spacing.sm, gap: 2 },
-  price: { fontWeight: fontWeight.extrabold, color: colors.text, fontSize: fontSize.md },
+  price: { fontFamily: fonts.display, fontWeight: fontWeight.extrabold, color: colors.text, fontSize: fontSize.md },
   title: { color: colors.text, fontSize: fontSize.sm, lineHeight: fontSize.sm * 1.35 },
 }));

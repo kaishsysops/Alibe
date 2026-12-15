@@ -15,7 +15,7 @@ import Tap from "../components/Tap";
 import EmptyState from "../components/EmptyState";
 import { Skeleton, SkeletonGroup } from "../components/Skeleton";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, cardShadow, tabBarClearance, fontSize, fontWeight, controlHeight, contentWidth } from "../theme/theme";
+import { spacing, radius, cardShadow, tabBarClearance, fontSize, fontWeight, controlHeight, contentWidth, fonts } from "../theme/theme";
 import CategoryPicker, { AttributeFields } from "../components/CategoryPicker";
 import { buildCategoryTree } from "../utils/categoryTree";
 import { reviewReason, REVIEW_TIME } from "../utils/review";
@@ -729,7 +729,7 @@ const useStyles = makeStyles((colors) => ({
   progressSegment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.border },
   progressSegmentDone: { backgroundColor: colors.primary },
   stepScroll: { paddingTop: spacing.lg, paddingBottom: spacing.xl, flexGrow: 1 },
-  header: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.3 },
+  header: { fontFamily: fonts.display, fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.3 },
   subheader: { fontSize: fontSize.base, color: colors.textMuted, marginTop: 4, marginBottom: spacing.lg, lineHeight: fontSize.base * 1.4 },
   photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   photoTile: { width: 104, height: 104, borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.skeleton },
@@ -793,7 +793,7 @@ const useStyles = makeStyles((colors) => ({
   reviewPhotoRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, paddingBottom: spacing.sm + 4, marginBottom: spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.border },
   reviewPhoto: { width: 64, height: 64, borderRadius: radius.sm, backgroundColor: colors.skeleton },
   reviewTitle: { fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.text },
-  reviewPrice: { fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: 2 },
+  reviewPrice: { fontFamily: fonts.display, fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: 2 },
   reviewRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 6 },
   reviewLabel: { fontSize: fontSize.sm, color: colors.textMuted },
   reviewValue: { fontSize: fontSize.sm, color: colors.text, fontWeight: fontWeight.semibold },
