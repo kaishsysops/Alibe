@@ -1,5 +1,6 @@
 import { openSignIn } from "../hooks/useSignInGate";
 import Collections from "../components/Collections";
+import { ListingImage } from "../components/ListingCard";
 import { CATEGORY_PHOTOS } from "../content/photos";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, ScrollView, RefreshControl, Image, Pressable } from "react-native";
@@ -39,7 +40,6 @@ import MascotPeek from "../components/MascotPeek";
 import { EventCards, SeasonalGreeting, SeasonalMark, SiteBanners } from "../components/Seasonal";
 import { AlibePayLaunchPromo } from "../components/AlibePay";
 
-const HERO_IMAGE = require("../../assets/photos/home-hero.jpg");
 const SELL_IMAGE = require("../../assets/photos/home-sell.jpg");
 
 export default function HomeScreen() {
@@ -185,6 +185,8 @@ export default function HomeScreen() {
   }
 
   const noListings = !loading && !latest.length && !rails.length;
+  // Desktop banner: the three newest items that have a photo.
+  const heroItems = latest.filter((l) => l.images?.[0]).slice(0, 3);
   const totalListings = categories.reduce((n, c) => n + (c.listingCount ?? 0), 0);
   // Categories loaded but listings didn't: say so in the listings area.
   const listingsError = (
@@ -234,7 +236,24 @@ export default function HomeScreen() {
                   </Tap>
                 </View>
               </View>
-              <Image source={HERO_IMAGE} style={styles.bannerImage} />
+              {/* Real things for sale right now: one large photo and two small,
+                  each with its price, each opening the item. */}
+              {heroItems.length === 3 && (
+                <View style={styles.mosaic}>
+                  {[heroItems[0], heroItems.slice(1)].map((col, ci) => (
+                    <View key={ci} style={[styles.mosaicCol, ci === 0 && { flex: 1.35 }]}>
+                      {(Array.isArray(col) ? col : [col]).map((l) => (
+                        <Tap key={l.id} style={styles.mosaicTile} onPress={() => goToProduct(l)} scaleTo={0.97} accessibilityLabel={`${l.title}, MVR ${l.price.toLocaleString("en-US")}`}>
+                          <ListingImage uri={l.images[0]} style={styles.mosaicPhoto} />
+                          <View style={styles.mosaicPrice}>
+                            <Text style={styles.mosaicPriceText}>MVR {l.price.toLocaleString("en-US")}</Text>
+                          </View>
+                        </Tap>
+                      ))}
+                    </View>
+                  ))}
+                </View>
+              )}
             </View>
             <OrderNudge style={{ marginBottom: spacing.lg }} />
 
@@ -472,7 +491,12 @@ const useStyles = makeStyles((colors) => ({
   bannerPrimaryText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.base },
   bannerSecondary: { backgroundColor: colors.primaryTint, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm + 4 },
   bannerSecondaryText: { color: colors.primaryText, fontWeight: fontWeight.bold, fontSize: fontSize.base },
-  bannerImage: { width: "42%", minHeight: 260 },
+  mosaic: { width: "44%", minHeight: 280, flexDirection: "row", gap: spacing.sm, padding: spacing.sm + 4, paddingLeft: 0 },
+  mosaicCol: { flex: 1, gap: spacing.sm },
+  mosaicTile: { flex: 1, borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.background },
+  mosaicPhoto: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, width: "100%", height: "100%" },
+  mosaicPrice: { position: "absolute", left: spacing.sm, bottom: spacing.sm, paddingHorizontal: spacing.sm + 2, height: 28, borderRadius: radius.pill, backgroundColor: "rgba(255,255,255,0.94)", justifyContent: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.12)" } as any,
+  mosaicPriceText: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: "#1A1A1A", fontVariant: ["tabular-nums"] },
   hero: { paddingBottom: spacing.md },
   heroActions: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   bell: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
