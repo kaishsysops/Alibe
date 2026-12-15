@@ -366,6 +366,8 @@ export type Offer = { id: string; conversationId: string; listingId: string; fro
 export type OrderStatus = "AWAITING_DISPATCH" | "DISPATCHED" | "DELIVERED" | "DISPUTED" | "CANCELLED";
 export type PayWith = "ALIBE_PAY" | "BANK_TRANSFER" | "CASH";
 export type Order = {
+  // Several items from one seller in one order (empty for a single item).
+  items?: { listingId: string; title: string; image: string | null; price: number; quantity: number }[];
   // Buy now: the buyer ordered themselves, with pickup or delivery picked;
   // deliveryFee is part of amount.
   viaBuyNow?: boolean;
@@ -864,6 +866,9 @@ export const api = {
   // Buy now: the buyer orders at the listed price (opens the chat too).
   buyNow: (listingId: string, buyerId: string, quantity?: number, delivery?: DeliveryOption) =>
     request<Order>(`/orders/buy-now`, { method: "POST", body: JSON.stringify({ listingId, buyerId, quantity, delivery }) }),
+  // Several items from one seller as one order (one delivery fee, one payment).
+  buyBundle: (buyerId: string, items: { listingId: string; quantity?: number }[], delivery?: DeliveryOption) =>
+    request<Order>(`/orders/bundle`, { method: "POST", body: JSON.stringify({ buyerId, items, delivery }) }),
   sellToBuyer: (conversationId: string, sellerId: string, amount?: number, quantity?: number) =>
     request<Order>(`/orders`, { method: "POST", body: JSON.stringify({ conversationId, sellerId, amount, quantity }) }),
   orderDispute: (id: string) => request<DisputeInfo>(`/orders/${id}/dispute`),

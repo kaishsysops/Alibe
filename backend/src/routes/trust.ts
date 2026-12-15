@@ -27,7 +27,7 @@ reviewsRouter.get("/seller/:sellerId", async (req, res) => {
 // account could rate itself, or a rival could leave fake bad reviews, and
 // ratings feed every seller's trust badge.
 const hasBought = async (buyerId: string, listingId: string) =>
-  !!(await prisma.order.findFirst({ where: { buyerId, listingId, status: "DELIVERED" }, select: { id: true } }));
+  !!(await prisma.order.findFirst({ where: { buyerId, status: "DELIVERED", OR: [{ listingId }, { items: { some: { listingId } } }] }, select: { id: true } }));
 
 reviewsRouter.get("/eligibility", async (req, res) => {
   const reviewerId = String(req.query.reviewerId ?? "");

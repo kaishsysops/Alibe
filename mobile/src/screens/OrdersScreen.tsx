@@ -154,6 +154,7 @@ export default function OrdersScreen() {
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.title} numberOfLines={1}>
                 {item.listing.title}
+                {(item.items?.length ?? 0) > 1 && <Text style={styles.meta}>{`  +${item.items!.length - 1} more`}</Text>}
               </Text>
               <Text style={styles.meta} numberOfLines={1}>
                 MVR {item.amount.toLocaleString("en-US")} {item.role === "SELLER" ? "to" : "from"} {other.name}

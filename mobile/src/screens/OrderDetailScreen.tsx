@@ -180,17 +180,37 @@ export default function OrderDetailScreen() {
         <ListingImage uri={order.listing.images[0]} style={styles.itemThumb} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.itemTitle} numberOfLines={2}>
-            {order.listing.title}
+            {order.items?.length ? `${order.quantity} items, one order` : order.listing.title}
           </Text>
           <Text style={styles.itemPrice}>
             {formatMvr(order.amount)}
-            {(order.quantity ?? 1) > 1 && <Text style={styles.itemQty}>{`  for ${order.quantity}`}</Text>}
+            {!order.items?.length && (order.quantity ?? 1) > 1 && <Text style={styles.itemQty}>{`  for ${order.quantity}`}</Text>}
           </Text>
           <Text style={styles.itemMeta} numberOfLines={1}>
             {isSeller ? `Sold to ${order.buyer.name}` : `From ${order.seller.name}`}
           </Text>
         </View>
       </View>
+      {!!order.items?.length && (
+        <View style={styles.lines}>
+          {order.items.map((i) => (
+            <Tap key={i.listingId} style={styles.line} onPress={() => navigation.push("ProductDetail", { id: i.listingId })} scaleTo={0.98} accessibilityLabel={`${i.title}, ${formatMvr(i.price * i.quantity)}`}>
+              <ListingImage uri={i.image ?? undefined} style={styles.lineThumb} />
+              <Text style={styles.lineTitle} numberOfLines={1}>
+                {i.title}
+                {i.quantity > 1 && <Text style={styles.itemQty}>{`  × ${i.quantity}`}</Text>}
+              </Text>
+              <Text style={styles.linePrice}>{formatMvr(i.price * i.quantity)}</Text>
+            </Tap>
+          ))}
+          {!!order.deliveryFee && (
+            <View style={styles.line}>
+              <Text style={[styles.lineTitle, { paddingStart: 2 }]}>Delivery, one parcel</Text>
+              <Text style={styles.linePrice}>{formatMvr(order.deliveryFee)}</Text>
+            </View>
+          )}
+        </View>
+      )}
 
       </FadeIn>
 
@@ -372,7 +392,7 @@ function NextStep({ order, onChange, onReport, onReview }: { order: Order; onCha
       <SendItemCard order={order} onChange={onChange} />
     ) : (
       <>
-        <Card icon={Package} title={`${order.seller.name} is getting your item ready`} text={`We'll tell you as soon as it's on the way. If ${order.seller.name} is slow, we'll remind them for you.`} />
+        <Card icon={Package} title={`${order.seller.name} is getting your ${order.items?.length ? "items" : "item"} ready`} text={`We'll tell you as soon as it's on the way. If ${order.seller.name} is slow, we'll remind them for you.`} />
         <CodeCard order={order} onChange={onChange} />
       </>
     );
@@ -1284,6 +1304,11 @@ const useStyles = makeStyles((colors) => ({
   itemCard: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow },
   itemThumb: { width: 72, height: 72, borderRadius: radius.md, backgroundColor: colors.skeleton },
   itemTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
+  lines: { marginTop: spacing.sm, padding: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.card, gap: 2, ...cardShadow },
+  line: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, minHeight: 48, paddingHorizontal: spacing.xs },
+  lineThumb: { width: 36, height: 36, borderRadius: radius.sm, backgroundColor: colors.photoWell },
+  lineTitle: { flex: 1, fontSize: fontSize.base, color: colors.text, fontWeight: fontWeight.semibold },
+  linePrice: { fontSize: fontSize.sm, color: colors.textMuted, fontVariant: ["tabular-nums"] },
   itemQty: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted },
   itemPrice: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: 2 },
   itemMeta: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 },

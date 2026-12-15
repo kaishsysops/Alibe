@@ -46,29 +46,55 @@ export async function createOrder(
   return { order, created: true, left };
 }
 
-// After a delivery: count the sale; the listing is sold out once nothing is
+// What an order took from stock: its items for a multi-item order, otherwise
+// its one listing.
+async function orderLines(tx: Tx, order: { id: string; listingId: string; quantity: number }) {
+  const items = await tx.orderItem.findMany({ where: { orderId: order.id }, select: { listingId: true, quantity: true } });
+  return items.length ? items : [{ listingId: order.listingId, quantity: order.quantity }];
+}
+
+// Orders still on their way that hold some of this listing (as their main
+// item or as one line of a multi-item order).
+const liveOrdersFor = (listingId: string): Prisma.OrderWhereInput => ({
+  status: { in: [...LIVE_ORDER] },
+  OR: [{ listingId }, { items: { some: { listingId } } }],
+});
+
+// After a delivery: count the sale; a listing is sold out once nothing is
 // left and no other order is still on its way.
-export async function afterDelivery(tx: Tx, order: { listingId: string; quantity: number }) {
-  const l = await tx.listing.update({ where: { id: order.listingId }, data: { soldCount: { increment: order.quantity } }, select: { quantity: true } });
-  const live = await tx.order.count({ where: { listingId: order.listingId, status: { in: [...LIVE_ORDER] } } });
-  if (l.quantity === 0 && live === 0) await tx.listing.update({ where: { id: order.listingId }, data: { status: "SOLD" } });
+export async function afterDelivery(tx: Tx, order: { id: string; listingId: string; quantity: number }) {
+  for (const line of await orderLines(tx, order)) {
+    const l = await tx.listing.update({ where: { id: line.listingId }, data: { soldCount: { increment: line.quantity } }, select: { quantity: true } });
+    const live = await tx.order.count({ where: liveOrdersFor(line.listingId) });
+    if (l.quantity === 0 && live === 0) await tx.listing.update({ where: { id: line.listingId }, data: { status: "SOLD" } });
+  }
 }
 
 // A cancelled order puts its stock back, and a reserved listing is for sale again.
-export async function restock(tx: Tx, order: { listingId: string; quantity: number }) {
-  const l = await tx.listing.update({ where: { id: order.listingId }, data: { quantity: { increment: order.quantity } }, select: { status: true } });
-  if (l.status === "RESERVED") await tx.listing.update({ where: { id: order.listingId }, data: { status: "ACTIVE" } });
+export async function restock(tx: Tx, order: { id: string; listingId: string; quantity: number }) {
+  for (const line of await orderLines(tx, order)) {
+    const l = await tx.listing.update({ where: { id: line.listingId }, data: { quantity: { increment: line.quantity } }, select: { status: true } });
+    if (l.status === "RESERVED") await tx.listing.update({ where: { id: line.listingId }, data: { status: "ACTIVE" } });
+  }
 }
 
-const orderInclude = { listing: { include: listingInclude }, buyer: true, seller: true, cardPayments: { orderBy: { createdAt: "desc" } } } as const;
+const orderInclude = {
+  listing: { include: listingInclude },
+  buyer: true,
+  seller: true,
+  cardPayments: { orderBy: { createdAt: "desc" } },
+  items: { include: { listing: { select: { id: true, title: true, images: true } } } },
+} as const;
 type FullOrder = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
 
 // The handover code is the buyer's proof of delivery, so only the buyer ever
 // receives it.
 async function serializeOrder(o: FullOrder, viewerId: string) {
-  const { cardPayments: _payments, ...rest } = o;
+  const { cardPayments: _payments, items, ...rest } = o;
   return {
     ...rest,
+    // Multi-item orders: every item, with what it cost each.
+    items: items.map((i) => ({ listingId: i.listingId, title: i.listing.title, image: i.listing.images[0] ?? null, price: i.price, quantity: i.quantity })),
     handoverCode: viewerId === o.buyerId ? o.handoverCode : null,
     listing: serializeListing(o.listing),
     buyer: publicUser(o.buyer),
@@ -254,6 +280,123 @@ ordersRouter.post("/buy-now", async (req, res) => {
     throw e;
   }
   notifyUser(listing.sellerId, "New order with Buy now", `${listing.title} for ${formatMvr(amount)}. ${delivery === "PICKUP" ? "They'll pick it up." : "Send it once they've paid."}`, { type: "order", orderId: order.id, conversationId: order.conversationId });
+  const full = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
+  res.status(201).json(await serializeOrder(full, buyerId));
+});
+
+// Buy several items from one seller as one order: one delivery fee (the
+// highest of the items' fees, since it's one parcel), one payment and one
+// handover code. Same guards as Buy now. The chat is the one for the first
+// item; every item's stock is taken in the same transaction, so either the
+// whole order goes through or none of it does.
+const bundleSchema = z.object({
+  buyerId: z.string(),
+  items: z
+    .array(z.object({ listingId: z.string(), quantity: z.number().int().min(1).max(999).optional() }))
+    .min(2)
+    .max(20),
+  delivery: z.enum(["PICKUP", "FERRY", "COURIER"]).optional(),
+});
+
+ordersRouter.post("/bundle", async (req, res) => {
+  const parsed = bundleSchema.safeParse(req.body);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  const { buyerId } = parsed.data;
+  const delivery = parsed.data.delivery ?? "PICKUP";
+  // The same listing twice counts once, with the quantities added up.
+  const wanted = new Map<string, number>();
+  for (const i of parsed.data.items) wanted.set(i.listingId, (wanted.get(i.listingId) ?? 0) + (i.quantity ?? 1));
+  if (wanted.size < 2) return res.status(400).json({ error: "Pick at least two different items." });
+  const ids = [...wanted.keys()];
+  const listings = await prisma.listing.findMany({ where: { id: { in: ids } }, include: { seller: true } });
+  if (listings.length !== ids.length || listings.some((l) => l.hiddenAt)) return res.status(404).json({ error: "One of these items is no longer available." });
+  // Keep the buyer's order (the first item leads the chat and the order).
+  listings.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+  const first = listings[0];
+  const sellerId = first.sellerId;
+  if (listings.some((l) => l.sellerId !== sellerId)) return res.status(400).json({ error: "Everything in one order has to come from the same seller." });
+  if (sellerId === buyerId) return res.status(400).json({ error: "You can't buy your own items." });
+  if (await isBlockedBetween(buyerId, sellerId)) return res.status(403).json({ error: "You can't buy from this seller." });
+  if (first.seller.awayUntil && first.seller.awayUntil > new Date()) {
+    const until = first.seller.awayUntil.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    return res.status(409).json({ error: `${first.seller.name} is away until ${until}. Message them, or try again then.` });
+  }
+
+  const where = { listingId_buyerId: { listingId: first.id, buyerId } };
+  const existingChat = await prisma.conversation.findUnique({ where, select: { id: true } });
+  // Pressed twice: hand back the live order for this chat.
+  if (existingChat) {
+    const live = await prisma.order.findFirst({ where: { conversationId: existingChat.id, status: { in: [...LIVE_ORDER] } }, include: orderInclude });
+    if (live) return res.status(200).json(await serializeOrder(live, buyerId));
+  }
+  const gone = listings.find((l) => l.status !== "ACTIVE");
+  if (gone) return res.status(409).json({ error: `${gone.title} is already reserved or sold.` });
+  const cant = listings.find((l) => !l.deliveryOptions.includes(delivery));
+  if (cant) {
+    return res.status(400).json({ error: delivery === "PICKUP" ? `${cant.title} is delivery only. Pick a delivery option.` : `${cant.title} can't be sent that way. Pick another.` });
+  }
+  if (!existingChat && (await chatLimitReached(buyerId))) {
+    return res.status(429).json({ error: "New accounts can start 20 chats a day. Please try again tomorrow." });
+  }
+  const unpaid = await prisma.order.count({ where: unpaidBuyNow({ buyerId }) });
+  if (unpaid >= MAX_OPEN_UNPAID) {
+    return res.status(429).json({ error: `You have ${unpaid} orders waiting for payment. Pay for or cancel one of those first.` });
+  }
+
+  // One parcel, one fee: the highest fee any of the items asks for. If none
+  // has a fee set, it's agreed in the chat (not part of the total).
+  const fees = listings.map((l) => l.deliveryFee).filter((f): f is number => f !== null);
+  const deliveryFee = delivery === "PICKUP" || !fees.length ? 0 : Math.max(...fees);
+  const itemsTotal = listings.reduce((sum, l) => sum + l.price * wanted.get(l.id)!, 0);
+  const amount = itemsTotal + deliveryFee;
+  const count = [...wanted.values()].reduce((a, b) => a + b, 0);
+  const how =
+    delivery === "PICKUP"
+      ? "Picking them up."
+      : `Delivery by ${delivery === "FERRY" ? "ferry" : "courier"}, as one parcel${deliveryFee ? ` (${formatMvr(deliveryFee)} included)` : !fees.length ? ", cost to agree here" : ", free"}.`;
+  const list = listings.map((l) => `${l.title}${wanted.get(l.id)! > 1 ? ` × ${wanted.get(l.id)}` : ""}`).join(", ");
+
+  let order: Order;
+  try {
+    order = await prisma.$transaction(async (tx) => {
+      const conversation = await tx.conversation.upsert({ where, update: {}, create: { listingId: first.id, buyerId, sellerId } });
+      // Lock every listing (in a fixed order, so two buyers can't deadlock),
+      // then check and take the stock.
+      for (const id of [...ids].sort()) await tx.$queryRaw`SELECT id FROM "Listing" WHERE id = ${id} FOR UPDATE`;
+      const fresh = await tx.listing.findMany({ where: { id: { in: ids } }, select: { id: true, title: true, quantity: true, status: true } });
+      for (const l of fresh) {
+        const q = wanted.get(l.id)!;
+        if (l.status !== "ACTIVE" || l.quantity < q) {
+          throw new StockError(l.status === "ACTIVE" && l.quantity > 0 ? `Only ${l.quantity} of ${l.title} left.` : `${l.title} is already reserved or sold.`);
+        }
+      }
+      const created = await tx.order.create({
+        data: {
+          listingId: first.id,
+          conversationId: conversation.id,
+          buyerId,
+          sellerId,
+          amount,
+          quantity: count,
+          handoverCode: newHandoverCode(),
+          viaBuyNow: true,
+          requestedDelivery: delivery,
+          deliveryFee,
+          items: { create: listings.map((l) => ({ listingId: l.id, quantity: wanted.get(l.id)!, price: l.price })) },
+        },
+      });
+      for (const l of fresh) {
+        const left = l.quantity - wanted.get(l.id)!;
+        await tx.listing.update({ where: { id: l.id }, data: { quantity: left, ...(left === 0 ? { status: "RESERVED" } : {}) } });
+      }
+      await systemMessage(tx, created, buyerId, `Bought ${count} items in one order for ${formatMvr(amount)}: ${list}. ${how}`);
+      return created;
+    });
+  } catch (e) {
+    if (e instanceof StockError) return res.status(409).json({ error: e.message });
+    throw e;
+  }
+  notifyUser(sellerId, `New order: ${count} items`, `${list} for ${formatMvr(amount)}. ${delivery === "PICKUP" ? "They'll pick them up." : "Send them together once they've paid."}`, { type: "order", orderId: order.id, conversationId: order.conversationId });
   const full = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
   res.status(201).json(await serializeOrder(full, buyerId));
 });

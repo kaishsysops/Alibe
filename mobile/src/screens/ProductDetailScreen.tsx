@@ -194,10 +194,21 @@ export default function ProductDetailScreen() {
   // is placed at the listed price. The server opens (or reuses) the chat for
   // delivery and reserves the item; the buyer lands on the order to pay.
   const [buyOpen, setBuyOpen] = useState(false);
-  const buyNow = async (quantity: number, delivery: DeliveryOption) => {
+  // The seller's other items, offered in the sheet to add to the same order.
+  const [sellerMore, setSellerMore] = useState<Listing[]>([]);
+  useEffect(() => {
+    if (!buyOpen || !listing) return;
+    api
+      .sellerListings(listing.seller.id)
+      .then((page) => setSellerMore(page.items.filter((l) => l.id !== listing.id && l.status === "ACTIVE")))
+      .catch(() => setSellerMore([]));
+  }, [buyOpen, listing?.id]);
+  const buyNow = async (quantity: number, delivery: DeliveryOption, extra: Listing[]) => {
     if (!user || !listing) return;
     try {
-      const order = await api.buyNow(listing.id, user.id, quantity, delivery);
+      const order = extra.length
+        ? await api.buyBundle(user.id, [{ listingId: listing.id, quantity }, ...extra.map((l) => ({ listingId: l.id }))], delivery)
+        : await api.buyNow(listing.id, user.id, quantity, delivery);
       haptics.success();
       setBuyOpen(false);
       navigation.navigate("OrderDetail", { id: order.id });
@@ -251,7 +262,7 @@ export default function ProductDetailScreen() {
       storyImage={listing && listing.status === "ACTIVE" ? storyImageUrl(listing.id) : undefined}
     />
   );
-  const buySheet = listing && <BuyNowSheet visible={buyOpen} onClose={() => setBuyOpen(false)} listing={listing} onBuy={buyNow} />;
+  const buySheet = listing && <BuyNowSheet visible={buyOpen} onClose={() => setBuyOpen(false)} listing={listing} more={sellerMore} onBuy={buyNow} />;
 
   const openMenu = () => {
     if (!listing) return;
