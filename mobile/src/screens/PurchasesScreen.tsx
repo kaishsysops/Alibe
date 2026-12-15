@@ -296,7 +296,7 @@ export default function PurchasesScreen() {
           renderItem={renderItem}
           contentContainerStyle={[styles.list, { paddingHorizontal: gutter }]}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load().finally(() => setRefreshing(false)); }} tintColor={colors.primary} />}
-          ListEmptyComponent={<EmptyState icon={Wallet} title="Nothing here yet" message="Ads, boosts and items you buy through Alibe appear here." actionLabel="Advertise on Alibe" onAction={() => navigation.navigate("BuyAd")} />}
+          ListEmptyComponent={<EmptyState icon={Wallet} mascot="bag" title="Nothing here yet" message="Ads, boosts and items you buy through Alibe appear here." actionLabel="Advertise on Alibe" onAction={() => navigation.navigate("BuyAd")} />}
           ListFooterComponent={
             purchases.length ? (
               <Tap style={styles.link} onPress={() => navigation.navigate("BuyAd")}>

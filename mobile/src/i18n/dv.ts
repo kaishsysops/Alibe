@@ -493,6 +493,14 @@ export const DV: Record<string, string> = {
   "No. You pay the price shown and nothing more, by card with Alibe Pay or any other way. On From iBay items, the price is Alibe's own and already includes our service.":
     "ނޫން. ދައްކާނީ ފެންނަ އަގު އެކަނި، Alibe Pay އިން ކާޑުން ވިޔަސް ނުވަތަ އެހެން ގޮތަކުން ވިޔަސް. From iBay ތަކެތީގެ އަގަކީ Alibe ގެ އަގު، އަދި އެ އަގުގައި އަހަރެމެންގެ ޚިދުމަތް ހިމެނޭ.",
 
+  // Easter eggs
+  "Hello from every island!": "ހުރިހާ ރަށަކުން ހަލޯ!",
+  "Rangalhu! Now, what are you looking for?": "ރަނގަޅު! ދެން، ހޯދަނީ ކޮންއެއްޗެއް؟",
+  "That's us. Hello!": "އެއީ އަހަރެމެން. ހަލޯ!",
+  "Hi, it's me. Tap me five times on any empty screen.": "ހަލޯ، މިއީ އަހަރެން. ހުސް ސްކްރީނެއްގައި އަހަރެންނަށް ފަސް ފަހަރު ފިތާލާ.",
+  "From Haa Alifu to Addu. That's the idea.": "ހއ އިން އައްޑޫއަށް. އެއީ ޚިޔާލު.",
+  "South of the equator. Nice pick.": "އީކުއޭޓަރުގެ ދެކުނުން. ރަނގަޅު ޚިޔާރެއް.",
+
   // Screen-reader labels (spoken by VoiceOver and TalkBack)
   "Go back": "ފަހަތަށް",
   "Clear search": "ހޯދުން ފޮހެލާ",

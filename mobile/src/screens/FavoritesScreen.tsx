@@ -113,7 +113,7 @@ export default function FavoritesScreen() {
         saved.length ? (
           <EmptyState icon={Heart} title="Nothing in this filter" message="Try another one above." actionLabel="Show all" onAction={() => setFilter("ALL")} />
         ) : (
-          <EmptyState icon={Heart} title="No saved items yet" message="Tap the heart on anything you like. We'll tell you if the price drops." actionLabel="Start browsing" onAction={() => navigation.navigate("Tabs", { screen: "SearchTab" })} />
+          <EmptyState icon={Heart} mascot="wave" title="No saved items yet" message="Tap the heart on anything you like. We'll tell you if the price drops." actionLabel="Start browsing" onAction={() => navigation.navigate("Tabs", { screen: "SearchTab" })} />
         )
       }
     />

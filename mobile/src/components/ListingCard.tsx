@@ -92,7 +92,7 @@ export default function ListingCard({
           </View>
         )}
         {(listing.status === "PENDING" || listing.status === "REJECTED") && (
-          <View style={[styles.reviewTag, { backgroundColor: listing.status === "PENDING" ? colors.primary : colors.danger }]} pointerEvents="none">
+          <View style={[styles.reviewTag, { backgroundColor: listing.status === "PENDING" ? colors.primaryFill : colors.danger }]} pointerEvents="none">
             <Text style={styles.reviewTagText}>{listing.status === "PENDING" ? "In review" : "Not approved"}</Text>
           </View>
         )}

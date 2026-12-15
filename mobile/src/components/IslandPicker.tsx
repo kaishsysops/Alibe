@@ -11,6 +11,9 @@ import Tap from "./Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, controlHeight } from "../theme/theme";
 import { rtlFlip } from "../utils/rtl";
+import { useToast } from "./Toast";
+
+let saidSouth = false;
 
 // ---- helpers shared by every screen that asks "which island?" ----------------
 
@@ -74,7 +77,16 @@ export default function IslandPicker(props: Props) {
   }, [selectedAtoll?.code]);
   const viewAtoll = atolls.find((a) => a.code === viewCode) ?? atolls[0];
 
-  const pickIsland = (id: string) => !atollMode && (props as IslandMode).onChange(id);
+  const toast = useToast();
+  const pickIsland = (id: string) => {
+    if (atollMode) return;
+    // Easter egg: Fuvahmulah and Addu sit south of the equator. Said once a session.
+    if (!saidSouth && ["GN", "ADD"].includes(findIsland(atolls, id)?.atoll.code ?? "")) {
+      saidSouth = true;
+      toast.info("South of the equator. Nice pick.");
+    }
+    (props as IslandMode).onChange(id);
+  };
   const pickAtoll = (a?: Atoll) => atollMode && (props as AtollMode).onChange(a?.id);
 
   const onMapSelect = (code: string) => {

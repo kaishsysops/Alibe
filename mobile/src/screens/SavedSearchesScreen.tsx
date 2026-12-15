@@ -77,6 +77,7 @@ export default function SavedSearchesScreen() {
       ListEmptyComponent={
         <EmptyState
           icon={Bookmark}
+          mascot="phone"
           title="No search alerts yet"
           message={'Search for something, then tap "Alert me when new matches appear". We\'ll tell you when one is listed.'}
           actionLabel="Go to search"

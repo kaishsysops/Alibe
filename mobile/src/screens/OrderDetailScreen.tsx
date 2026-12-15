@@ -47,7 +47,8 @@ import { AlibePayMark } from "../components/AlibePay";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 import { usePersistentState } from "../hooks/usePersistentState";
 import { useResponsive } from "../hooks/useResponsive";
-import { animateLayout, FadeIn, FillLine, Pop, SuccessBurst, useShake } from "../components/Motion";
+import { animateLayout, FadeIn, FillLine, Pop, useShake } from "../components/Motion";
+import Mascot from "../components/Mascot";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
 import MediaViewer from "../components/MediaViewer";
@@ -364,9 +365,8 @@ function NextStep({ order, onChange, onReport, onReview }: { order: Order; onCha
   if (order.status === "DELIVERED") {
     return (
       <View style={[styles.card, styles.celebrate]}>
-        <SuccessBurst color={colors.success} size={72}>
-          <CheckCircle2 size={38} color={colors.success} strokeWidth={2.2} />
-        </SuccessBurst>
+        {/* The seller just finished a sale; the buyer has their item in hand. */}
+        <Mascot pose={seller ? "celebrate" : "bag"} size={112} />
         <Pop delay={250} from={0.85}>
           <Text style={styles.celebrateTitle}>All done!</Text>
         </Pop>
@@ -420,7 +420,7 @@ function BigButton({ label, onPress, busy, disabled, tone }: { label: string; on
   const quiet = tone === "quiet";
   return (
     <Tap
-      style={[styles.bigButton, { backgroundColor: tone === "success" ? colors.success : quiet ? colors.primaryTint : colors.primary }, (disabled || busy) && { opacity: 0.5 }]}
+      style={[styles.bigButton, { backgroundColor: tone === "success" ? colors.success : quiet ? colors.primaryTint : colors.primaryFill }, (disabled || busy) && { opacity: 0.5 }]}
       onPress={onPress}
       disabled={disabled || busy}
       scaleTo={0.97}

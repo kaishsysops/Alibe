@@ -8,6 +8,7 @@ import { useToast } from "./Toast";
 import { FacebookIcon, InstagramIcon, ViberIcon, WhatsAppIcon, FACEBOOK_BLUE, INSTAGRAM_PINK, VIBER_PURPLE, WHATSAPP_GREEN } from "./BrandIcons";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
+import Mascot from "./Mascot";
 import {
   SharePayload,
   canShareNatively,
@@ -31,6 +32,7 @@ export default function ShareSheet({
   subtitle,
   dismissLabel = "Cancel",
   storyImage,
+  celebrate,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -41,6 +43,8 @@ export default function ShareSheet({
   dismissLabel?: string;
   // Listings: their Status/Story picture (storyImageUrl), offered first.
   storyImage?: string;
+  // Straight after posting: the mascot cheers above the options.
+  celebrate?: boolean;
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -94,6 +98,11 @@ export default function ShareSheet({
 
   return (
     <Sheet visible={visible} onClose={onClose} title={title}>
+      {celebrate && (
+        <View style={{ alignItems: "center", marginTop: -spacing.sm }}>
+          <Mascot pose="celebrate" size={96} />
+        </View>
+      )}
       {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
       {!!storyImage && (
         <Tap style={styles.story} onPress={postStory} scaleTo={0.98} accessibilityLabel="Post to your WhatsApp Status or Instagram Story">

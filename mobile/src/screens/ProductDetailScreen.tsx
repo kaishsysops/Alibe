@@ -223,6 +223,7 @@ export default function ProductDetailScreen() {
       title={shareOpen === "posted" ? "Your listing is live" : "Share listing"}
       subtitle={shareOpen === "posted" ? "Share it to your groups and chats. Items that get shared sell faster." : undefined}
       dismissLabel={shareOpen === "posted" ? "Not now" : "Cancel"}
+      celebrate={shareOpen === "posted"}
       storyImage={listing && listing.status === "ACTIVE" ? storyImageUrl(listing.id) : undefined}
     />
   );

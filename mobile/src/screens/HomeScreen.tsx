@@ -1,6 +1,6 @@
 import { openSignIn } from "../hooks/useSignInGate";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, ScrollView, RefreshControl, Image } from "react-native";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { View, ScrollView, RefreshControl, Image, Pressable } from "react-native";
 import { Text } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -33,6 +33,7 @@ import { useResponsive, MAX_CONTENT_WIDTH } from "../hooks/useResponsive";
 import AvatarPhoto from "../components/AvatarPhoto";
 import PremiumPromo from "../components/PremiumPromo";
 import FirstTimeTip from "../components/FirstTimeTip";
+import MascotPeek from "../components/MascotPeek";
 import { EventCards, SeasonalGreeting, SeasonalMark, SiteBanners } from "../components/Seasonal";
 import { AlibePayLaunchPromo } from "../components/AlibePay";
 
@@ -46,6 +47,17 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const { user } = useAuth();
+  // Easter egg: five quick taps on the wordmark and the mascot says hello.
+  const [peek, setPeek] = useState(false);
+  const wordmarkTaps = useRef<number[]>([]);
+  const tapWordmark = () => {
+    const now = Date.now();
+    wordmarkTaps.current = [...wordmarkTaps.current.filter((t) => now - t < 2000), now];
+    if (wordmarkTaps.current.length >= 5) {
+      wordmarkTaps.current = [];
+      setPeek(true);
+    }
+  };
   // New items from sellers and stores this person follows.
   const [fromFollowed, setFromFollowed] = useState<Listing[]>([]);
   useFocusEffect(
@@ -189,6 +201,7 @@ export default function HomeScreen() {
   const emptyMarket = (
     <EmptyState
       icon={PackageOpen}
+      mascot="wave"
       title="No listings yet"
       message="Be the first to sell something on Alibe."
       actionLabel="List an item"
@@ -312,7 +325,9 @@ export default function HomeScreen() {
         <View style={[styles.hero, { paddingTop: insets.top + spacing.sm, paddingHorizontal: gutter }]}>
           <View style={styles.heroTopRow}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <Text style={styles.wordmark}>Alibe</Text>
+              <Pressable onPress={tapWordmark} accessible={false}>
+                <Text style={styles.wordmark}>Alibe</Text>
+              </Pressable>
               <SeasonalMark size={14} />
             </View>
             <View style={styles.heroActions}>
@@ -425,6 +440,7 @@ export default function HomeScreen() {
           </>
         )}
       </ScrollView>
+      <MascotPeek visible={peek} onDone={() => setPeek(false)} />
     </View>
   );
 }

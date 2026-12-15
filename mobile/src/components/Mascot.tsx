@@ -1,0 +1,214 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Animated, Easing, Platform, Pressable, StyleSheet, View } from "react-native";
+import Svg, { Circle, Ellipse, G, Path, Rect } from "react-native-svg";
+import { useTheme } from "../theme/ThemeContext";
+import { useReducedMotion } from "../hooks/useReducedMotion";
+import { haptics } from "../utils/haptics";
+
+// The Alibe bag, with arms and legs. Four poses, each for a moment that means
+// something: "wave" says hello (sign-in, empty chats), "phone" is selling and
+// staying in touch (empty listings, alerts), "bag" is an order on its way, and
+// "celebrate" is a real milestone (a first post, a finished sale).
+// Source artwork: assets/brand/mascot-*.svg.
+//
+// Motion: a few gentle cycles when it appears, then it rests (no endless
+// loops). Tap it and it hops; tap it five times quickly and it celebrates.
+// Reduce Motion: it stands still and only the hop's haptic remains.
+
+export type MascotPose = "wave" | "phone" | "bag" | "celebrate";
+
+const VB = "-22 22 276 282";
+const RATIO = 282 / 276;
+// Shoulders, as a share of the drawing, for rotating the arms around them.
+const RIGHT_SHOULDER = "71.7% 42.6%";
+const LEFT_SHOULDER = "31.2% 42.6%";
+const useNativeDriver = Platform.OS !== "web";
+
+// A four-point sparkle centred on (x, y) with arm length r.
+const sparkle = (x: number, y: number, r: number) =>
+  `M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r} Z`;
+
+function Body({ color }: { color: string }) {
+  return (
+    <G fill="none" stroke={color} strokeLinecap="round" strokeLinejoin="round">
+      <G strokeWidth={10}>
+        <Path d="M104 204 V240 H88" />
+        <Path d="M136 204 V240 H152" />
+      </G>
+      <G strokeWidth={12}>
+        <Path d="M74 100 L64 162 Q62 192 92 192 H101 Q120 206 139 192 H148 Q178 192 176 162 L166 100" />
+        <Path d="M54 100 H186" />
+        <Path d="M87 100 Q87 50 120 50 Q153 50 153 100" />
+      </G>
+      <G strokeWidth={8.5}>
+        <Path d="M89 82 Q120 92 151 82" />
+        <Path d="M103 154 Q120 170 137 154" />
+      </G>
+      <Path d="M101 134 h0 M139 134 h0" strokeWidth={11} />
+    </G>
+  );
+}
+
+const Arm = ({ d, hand, color }: { d: string; hand: [number, number]; color: string }) => (
+  <>
+    <Path d={d} fill="none" stroke={color} strokeWidth={10} strokeLinecap="round" />
+    <Circle cx={hand[0]} cy={hand[1]} r={10} fill={color} />
+  </>
+);
+
+// One full-size layer, stacked over the others with the same viewBox so the
+// parts line up; only its transform moves.
+function Layer({ size, style, children }: { size: number; style?: any; children: React.ReactNode }) {
+  return (
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
+      <Svg width={size} height={size * RATIO} viewBox={VB}>
+        {children}
+      </Svg>
+    </Animated.View>
+  );
+}
+
+export default function Mascot({ pose = "wave", size = 120, color }: { pose?: MascotPose; size?: number; color?: string }) {
+  const { colors } = useTheme();
+  const ink = color ?? colors.primary;
+  const reduceMotion = useReducedMotion();
+  const [shown, setShown] = useState<MascotPose>(pose);
+  useEffect(() => setShown(pose), [pose]);
+
+  const t = useRef(new Animated.Value(0)).current; // idle cycle, 0..1..0
+  const hop = useRef(new Animated.Value(0)).current; // 0 rest, 1 top of a hop
+  const taps = useRef<number[]>([]);
+
+  const play = useCallback(
+    (cycles: number) => {
+      if (reduceMotion) return;
+      t.setValue(0);
+      const half = shown === "celebrate" ? 360 : 520;
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(t, { toValue: 1, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver }),
+          Animated.timing(t, { toValue: 0, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver }),
+        ]),
+        { iterations: cycles }
+      ).start();
+    },
+    [reduceMotion, shown, t]
+  );
+
+  useEffect(() => {
+    play(shown === "celebrate" ? 4 : 3);
+    return () => t.stopAnimation();
+  }, [play, shown, t]);
+
+  const onPress = () => {
+    haptics.select();
+    const now = Date.now();
+    taps.current = [...taps.current.filter((x) => now - x < 2000), now];
+    if (taps.current.length >= 5 && shown !== "celebrate") {
+      // Found it: a little party, then back to the pose it was asked for.
+      taps.current = [];
+      haptics.success();
+      setShown("celebrate");
+      setTimeout(() => setShown(pose), 2600);
+    }
+    if (reduceMotion) return;
+    hop.stopAnimation();
+    Animated.sequence([
+      Animated.timing(hop, { toValue: 1, duration: 160, easing: Easing.out(Easing.quad), useNativeDriver }),
+      Animated.spring(hop, { toValue: 0, speed: 14, bounciness: 10, useNativeDriver }),
+    ]).start();
+    play(2);
+  };
+
+  const height = size * RATIO;
+  const lift = shown === "celebrate" ? 0.05 : 0.018;
+  const bodyY = Animated.add(
+    t.interpolate({ inputRange: [0, 1], outputRange: [0, -size * lift] }),
+    hop.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.09] })
+  );
+  const shadowScale = Animated.add(
+    t.interpolate({ inputRange: [0, 1], outputRange: [1, shown === "celebrate" ? 0.82 : 0.94] }),
+    hop.interpolate({ inputRange: [0, 1], outputRange: [0, -0.25] })
+  );
+  const rot = (from: number, to: number) => ({ rotate: t.interpolate({ inputRange: [0, 1], outputRange: [`${from}deg`, `${to}deg`] }) });
+  const twinkle = {
+    opacity: t.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] }),
+    transform: [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.08] }) }],
+  };
+
+  return (
+    <Pressable onPress={onPress} accessible={false} style={{ width: size, height }}>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ scaleX: shadowScale }] }]}>
+        <Svg width={size} height={height} viewBox={VB}>
+          <Ellipse cx={120} cy={246} rx={56} ry={6} fill={ink} opacity={0.16} />
+        </Svg>
+      </Animated.View>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ translateY: bodyY }] }]}>
+        <View style={StyleSheet.absoluteFill}>
+          <Svg width={size} height={height} viewBox={VB}>
+            <Body color={ink} />
+            {shown === "wave" && <Arm d="M64 142 Q36 158 34 186" hand={[34, 192]} color={ink} />}
+            {shown === "phone" && <Arm d="M176 142 Q204 148 190 170" hand={[188, 172]} color={ink} />}
+            {shown === "bag" && <Arm d="M64 142 Q36 158 34 186" hand={[34, 192]} color={ink} />}
+          </Svg>
+        </View>
+
+        {shown === "wave" && (
+          <>
+            <Layer size={size} style={{ transformOrigin: RIGHT_SHOULDER, transform: [rot(-10, 12)] }}>
+              <Arm d="M176 142 Q214 134 218 92" hand={[218, 86]} color={ink} />
+            </Layer>
+            <Layer size={size} style={{ opacity: twinkle.opacity }}>
+              <Path d="M234 74 l8 -7 M238 94 l11 0 M232 112 l7 7" stroke={ink} strokeWidth={6} strokeLinecap="round" />
+            </Layer>
+          </>
+        )}
+
+        {shown === "phone" && (
+          <>
+            <Layer size={size} style={{ transformOrigin: LEFT_SHOULDER, transform: [rot(4, -5)] }}>
+              <Rect x={-12} y={58} width={46} height={82} rx={11} fill="none" stroke={ink} strokeWidth={8} />
+              <Path d="M4 70 h14" stroke={ink} strokeWidth={6} strokeLinecap="round" />
+              <Rect x={-1} y={84} width={24} height={16} rx={4} fill={ink} opacity={0.35} />
+              <Rect x={-1} y={106} width={24} height={12} rx={4} fill={ink} opacity={0.35} />
+              <Arm d="M64 142 Q40 160 22 138" hand={[18, 132]} color={ink} />
+            </Layer>
+            <Layer size={size} style={twinkle}>
+              <Path d={sparkle(36, 44, 9)} fill={ink} />
+              <Path d={sparkle(54, 28, 6)} fill={ink} />
+            </Layer>
+          </>
+        )}
+
+        {shown === "bag" && (
+          <Layer size={size} style={{ transformOrigin: RIGHT_SHOULDER, transform: [rot(-7, 6)] }}>
+            <Arm d="M176 142 Q208 160 205 192" hand={[205, 198]} color={ink} />
+            <G fill="none" stroke={ink} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="M192 212 Q205 186 218 212" />
+              <Path d="M186 212 H224 L228 256 Q228 260 223 260 H187 Q182 260 182 256 Z" />
+            </G>
+            <Path d="M198 232 Q205 240 212 232" fill="none" stroke={ink} strokeWidth={6} strokeLinecap="round" />
+          </Layer>
+        )}
+
+        {shown === "celebrate" && (
+          <>
+            <Layer size={size} style={{ transformOrigin: RIGHT_SHOULDER, transform: [rot(8, -10)] }}>
+              <Arm d="M176 142 Q214 130 216 92" hand={[216, 86]} color={ink} />
+            </Layer>
+            <Layer size={size} style={{ transformOrigin: LEFT_SHOULDER, transform: [rot(-8, 10)] }}>
+              <Arm d="M64 142 Q26 130 24 92" hand={[24, 86]} color={ink} />
+            </Layer>
+            <Layer size={size} style={twinkle}>
+              <Path d={sparkle(236, 60, 12)} fill={ink} />
+              <Path d={sparkle(4, 58, 12)} fill={ink} />
+              <Path d={sparkle(244, 112, 7)} fill={ink} />
+              <Path d={sparkle(-4, 110, 7)} fill={ink} />
+              <Path d={sparkle(120, 26, 9)} fill={ink} />
+            </Layer>
+          </>
+        )}
+      </Animated.View>
+    </Pressable>
+  );
+}

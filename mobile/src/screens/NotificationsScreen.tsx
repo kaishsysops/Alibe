@@ -178,6 +178,7 @@ export default function NotificationsScreen() {
       ListEmptyComponent={
         <EmptyState
           icon={BellOff}
+          mascot="phone"
           title="You're all caught up"
           message="Messages, offers on your items, price drops and saved-search matches show up here."
           actionLabel="Save a search"

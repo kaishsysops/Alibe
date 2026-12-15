@@ -143,7 +143,7 @@ function forMembers<P extends object>(Screen: React.ComponentType<P>, prompt: Re
 }
 const HomeTabScreen = settle(HomeScreen);
 const SearchTabScreen = settle(SearchScreen);
-const SellTabScreen = settle(forMembers(SellScreen, { icon: Camera, title: "Sell something", message: "Sign in to post an item. It takes a minute, and buyers can message you straight away." }));
+const SellTabScreen = settle(forMembers(SellScreen, { icon: Camera, mascot: "phone", title: "Sell something", message: "Sign in to post an item. It takes a minute, and buyers can message you straight away." }));
 const ChatsTabScreen = settle(forMembers(ChatsScreen, { icon: MessageCircle, title: "Your chats", message: "Sign in to message sellers, make offers and follow your orders." }));
 const ProfileTabScreen = settle(forMembers(ProfileScreen, { icon: UserRound, title: "Your profile", message: "Sign in to see your orders, saved items and listings." }));
 

@@ -6,11 +6,13 @@ import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
 import Tap from "./Tap";
 import { FadeIn, Float } from "./Motion";
+import Mascot, { MascotPose } from "./Mascot";
 
 // Every "nothing here" moment gets an illustration, a reason, and a way
 // forward — a screen is never just blank.
 export default function EmptyState({
   icon: Icon,
+  mascot,
   title,
   message,
   actionLabel,
@@ -20,7 +22,10 @@ export default function EmptyState({
   tone = "muted",
   compact,
 }: {
-  icon: LucideIcon;
+  icon?: LucideIcon;
+  // Welcoming, first-use moments get the Alibe mascot instead of an icon.
+  // Errors keep a plain icon.
+  mascot?: MascotPose;
   title: string;
   message?: string;
   actionLabel?: string;
@@ -33,25 +38,32 @@ export default function EmptyState({
   const styles = useStyles();
   const { colors } = useTheme();
   const accent = tone === "error" ? colors.danger : colors.primary;
+  // Under white text, and as small text: the readable shades (DESIGN.md Ink Rule).
+  const fill = tone === "error" ? colors.danger : colors.primaryFill;
+  const ink = tone === "error" ? colors.danger : colors.primaryText;
   return (
     <FadeIn style={[styles.container, !compact && styles.fill, compact && { paddingVertical: spacing.lg }]}>
-      <Float>
-        <View style={[styles.halo, { backgroundColor: `${accent}0D` }]}>
-          <View style={[styles.iconBadge, { backgroundColor: `${accent}1A` }]}>
-            <Icon size={30} color={accent} strokeWidth={1.75} />
+      {mascot && tone !== "error" ? (
+        <Mascot pose={mascot} size={compact ? 96 : 128} />
+      ) : Icon ? (
+        <Float>
+          <View style={[styles.halo, { backgroundColor: `${accent}0D` }]}>
+            <View style={[styles.iconBadge, { backgroundColor: `${accent}1A` }]}>
+              <Icon size={30} color={ink} strokeWidth={1.75} />
+            </View>
           </View>
-        </View>
-      </Float>
+        </Float>
+      ) : null}
       <Text style={styles.title}>{title}</Text>
       {!!message && <Text style={styles.message}>{message}</Text>}
       {!!actionLabel && !!onAction && (
-        <Tap style={[styles.button, { backgroundColor: accent }]} onPress={onAction}>
+        <Tap style={[styles.button, { backgroundColor: fill }]} onPress={onAction}>
           <Text style={styles.buttonText}>{actionLabel}</Text>
         </Tap>
       )}
       {!!secondaryLabel && !!onSecondary && (
         <Tap style={styles.secondary} onPress={onSecondary}>
-          <Text style={[styles.secondaryText, { color: accent }]}>{secondaryLabel}</Text>
+          <Text style={[styles.secondaryText, { color: ink }]}>{secondaryLabel}</Text>
         </Tap>
       )}
     </FadeIn>

@@ -155,7 +155,7 @@ export default function MyListingsScreen() {
 
   const empty =
     tab === "ACTIVE" ? (
-      <EmptyState icon={PackagePlus} title="Nothing for sale yet" message="List something in under a minute. Buyers can message you straight away." actionLabel="List an item" onAction={() => navigation.navigate("Tabs", { screen: "SellTab" })} />
+      <EmptyState icon={PackagePlus} mascot="phone" title="Nothing for sale yet" message="List something in under a minute. Buyers can message you straight away." actionLabel="List an item" onAction={() => navigation.navigate("Tabs", { screen: "SellTab" })} />
     ) : tab === "REVIEW" ? (
       <EmptyState icon={Clock} title="Nothing waiting" message="Most posts go live straight away. A few get a quick check first, and they wait here until our team has looked. Verified sellers are never held." actionLabel="Get verified" onAction={() => navigation.navigate("Verify")} />
     ) : tab === "RESERVED" ? (

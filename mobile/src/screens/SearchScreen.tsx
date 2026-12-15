@@ -27,6 +27,14 @@ import AvatarPhoto from "../components/AvatarPhoto";
 import { AtollFilter } from "../components/IslandPicker";
 import { rtlFlip } from "../utils/rtl";
 
+// Searches that get a small reply on top of their results.
+const SEARCH_EGGS: Record<string, string> = {
+  kihineh: "Rangalhu! Now, what are you looking for?",
+  alibe: "That's us. Hello!",
+  mascot: "Hi, it's me. Tap me five times on any empty screen.",
+  "every island": "From Haa Alifu to Addu. That's the idea.",
+};
+
 const CONDITIONS: Array<Listing["condition"]> = ["NEW", "LIKE_NEW", "GOOD", "FAIR"];
 const SORTS: Array<{ key: ListingSort; label: string }> = [
   { key: "newest", label: "Newest" },
@@ -103,6 +111,9 @@ export default function SearchScreen() {
     api.popularSearches().then((p) => setPopular(p.terms)).catch(() => {});
   }, []);
   const remember = (q: string) => {
+    // A few searches get a reply as well as results (easter eggs).
+    const egg = SEARCH_EGGS[q.trim().toLowerCase().replace(/[?!.]+$/, "")];
+    if (egg) toast.info(egg);
     if (user && q.trim()) addRecentSearch(user.id, q).then(setRecent);
     // Only searches that found something count towards "Popular right now".
     if (q.trim() && resultsRef.current > 0) api.logSearch(q.trim()).catch(() => {});

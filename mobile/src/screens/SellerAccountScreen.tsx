@@ -314,7 +314,7 @@ export default function SellerAccountScreen() {
           <PlanCard
             highlight={route.params?.focus === "store-plan" && !me.storeLive}
             Icon={Store}
-            tint={colors.primary}
+            tint={colors.primaryFill}
             name="Store"
             price={storePrice}
             wasPrice={storeDiscount ? storeBase : undefined}

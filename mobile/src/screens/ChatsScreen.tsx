@@ -159,6 +159,7 @@ export default function ChatsScreen() {
     ) : (
     <EmptyState
       icon={MessageCircle}
+      mascot="wave"
       title="No chats yet"
       message="When you message a seller, or a buyer messages you, the conversation shows up here."
       actionLabel="Find something to buy"

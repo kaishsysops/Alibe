@@ -137,6 +137,7 @@ export default function OrdersScreen() {
       ListEmptyComponent={
         <EmptyState
           icon={Package}
+          mascot="bag"
           title={tab === "BUYING" ? "No orders yet" : "No sales yet"}
           message={tab === "BUYING" ? "When a seller accepts your offer, the order and its delivery show up here." : "Accept an offer or sell to a buyer from a chat. You'll manage delivery here."}
           actionLabel={tab === "BUYING" ? "Browse listings" : "My listings"}
