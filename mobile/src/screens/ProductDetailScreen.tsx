@@ -5,7 +5,7 @@ import { View, Image, ScrollView, ActivityIndicator, NativeSyntheticEvent, Nativ
 import { Text } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { Copy, MapPin, MessageCircle, Heart, CheckCircle2, RotateCcw, PackageSearch, ChevronRight, ChevronLeft, Clock, Tag, Share2, MoreHorizontal, Pencil, Truck, Ship, Hand, Flag, Ban, ShieldCheck, Rocket, CreditCard } from "lucide-react-native";
+import { Copy, MapPin, MessageCircle, ShoppingBag, Heart, CheckCircle2, RotateCcw, PackageSearch, ChevronRight, ChevronLeft, Clock, Tag, Share2, MoreHorizontal, Pencil, Truck, Ship, Hand, Flag, Ban, ShieldCheck, Rocket, CreditCard } from "lucide-react-native";
 import { api, Category, errorMessage, Listing, newClientId, DeliveryOption, storyImageUrl } from "../api/client";
 import { buildCategoryTree } from "../utils/categoryTree";
 import { VerifiedBadge, SellerBadgeIcon } from "../components/Badges";
@@ -35,6 +35,8 @@ import TrustBadge from "../components/TrustBadge";
 import AvatarPhoto from "../components/AvatarPhoto";
 import ListingLocationCard from "../components/ListingLocationCard";
 import { rtlFlip } from "../utils/rtl";
+import { useAppAlert } from "../components/AppAlertProvider";
+import { haptics } from "../utils/haptics";
 
 const conditionLabel = (c: string) => c.replace("_", " ").toLowerCase().replace(/^\w/, (m) => m.toUpperCase());
 
@@ -130,6 +132,7 @@ export default function ProductDetailScreen() {
   const { user } = useAuth();
   const { isFavorite, toggleFavorite } = useFavorites();
   const toast = useToast();
+  const showAlert = useAppAlert();
   const goBack = useGoBack();
   const { isDesktopWeb, gutter } = useResponsive();
   const { id, justPosted } = route.params;
@@ -183,6 +186,35 @@ export default function ProductDetailScreen() {
       toast.error(errorMessage(e, "Couldn't open the chat. Please try again."));
     }
   });
+
+  // Buy now: confirm, then order at the listed price. The server opens (or
+  // reuses) the chat for delivery and reserves the item; the buyer lands on
+  // the order to pay.
+  const [buyNow, buying] = useSingleFlight(async () => {
+    if (!user || !listing) return;
+    try {
+      const order = await api.buyNow(listing.id, user.id);
+      haptics.success();
+      navigation.navigate("OrderDetail", { id: order.id });
+    } catch (e) {
+      toast.error(errorMessage(e, "Couldn't place the order. Please try again."));
+    }
+  });
+  const confirmBuyNow = () => {
+    if (!user) return openSignIn();
+    if (!listing) return;
+    showAlert({
+      title: `Buy for MVR ${listing.price.toLocaleString("en-US")}?`,
+      message: `${listing.title}. It's reserved for you straight away. ${
+        listing.acceptsCard ? "Pay with Alibe Pay, and the seller is paid only once you have it." : "Pay the seller once it's in your hands."
+      } Agree delivery with ${listing.seller.name.split(" ")[0]} in the chat.`,
+      kind: "info",
+      buttons: [
+        { text: "Not yet", style: "cancel" },
+        { text: "Buy now", onPress: () => buyNow() },
+      ],
+    });
+  };
 
   const openChat = (conversationId: string) =>
     isDesktopWeb ? navigation.navigate("Tabs", { screen: "ChatsTab", params: { id: conversationId } }) : navigation.navigate("ChatThread", { id: conversationId });
@@ -535,16 +567,30 @@ export default function ProductDetailScreen() {
     </View>
   ) : (
     <View style={{ flexDirection: "row", gap: spacing.sm }}>
-      {available && listing.acceptsOffers !== false && (
-        <Tap style={[styles.primaryButton, styles.secondaryButton, { paddingHorizontal: spacing.md }]} onPress={() => (user ? setOfferOpen(true) : openSignIn())}>
-          <Tag size={17} color={colors.primaryText} />
-          <Text style={[styles.primaryButtonText, { color: colors.primaryText }]}>Offer</Text>
+      {available ? (
+        <>
+          {/* Chat stays one tap away; Offer when the seller takes offers;
+              Buy now is the main action. */}
+          <Tap style={[styles.primaryButton, styles.secondaryButton, styles.chatIconButton]} onPress={() => messageSeller()} disabled={startingChat} accessibilityLabel="Chat with the seller">
+            {startingChat ? <ActivityIndicator color={colors.primaryText} /> : <MessageCircle size={20} color={colors.primaryText} />}
+          </Tap>
+          {listing.acceptsOffers !== false && (
+            <Tap style={[styles.primaryButton, styles.secondaryButton, { paddingHorizontal: spacing.md }]} onPress={() => (user ? setOfferOpen(true) : openSignIn())}>
+              <Tag size={17} color={colors.primaryText} />
+              <Text style={[styles.primaryButtonText, { color: colors.primaryText }]}>Offer</Text>
+            </Tap>
+          )}
+          <Tap style={[styles.primaryButton, { flex: 1 }]} onPress={confirmBuyNow} disabled={buying}>
+            {buying ? <ActivityIndicator color="#fff" /> : <ShoppingBag size={18} color="#fff" />}
+            <Text style={styles.primaryButtonText} numberOfLines={1}>Buy now</Text>
+          </Tap>
+        </>
+      ) : (
+        <Tap style={[styles.primaryButton, { flex: 1 }, isSold && styles.buttonDisabled]} onPress={() => messageSeller()} disabled={startingChat || isSold}>
+          {startingChat ? <ActivityIndicator color="#fff" /> : <MessageCircle size={18} color="#fff" />}
+          <Text style={styles.primaryButtonText} numberOfLines={1}>{isSold ? "This item is sold" : "Chat"}</Text>
         </Tap>
       )}
-      <Tap style={[styles.primaryButton, { flex: 1 }, isSold && styles.buttonDisabled]} onPress={() => messageSeller()} disabled={startingChat || isSold}>
-        {startingChat ? <ActivityIndicator color="#fff" /> : <MessageCircle size={18} color="#fff" />}
-        <Text style={styles.primaryButtonText} numberOfLines={1}>{isSold ? "This item is sold" : available ? "Chat to buy" : "Chat"}</Text>
-      </Tap>
     </View>
   );
 
@@ -737,6 +783,7 @@ const useStyles = makeStyles((colors) => ({
     paddingHorizontal: spacing.md,
   },
   primaryButtonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.md },
+  chatIconButton: { width: 50, paddingHorizontal: 0 },
   secondaryButton: { backgroundColor: colors.primaryTint },
   buttonDisabled: { backgroundColor: colors.textMuted },
 }));

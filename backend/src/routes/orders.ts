@@ -6,6 +6,8 @@ import { prisma } from "../db.js";
 import { safeRouter, sendValidationError } from "../http.js";
 import { publicUser, listingInclude, serializeListing } from "../serializers.js";
 import { notifyUser } from "../push.js";
+import { isBlockedBetween } from "./conversations.js";
+import { chatLimitReached } from "../moderation.js";
 import { CardError, cardOnCancelled, cardOnDelivered, cardView, settleOrderCardPayment, startOrderCardPayment } from "../orderCard.js";
 
 export const ordersRouter = safeRouter();
@@ -163,6 +165,66 @@ ordersRouter.post("/", async (req, res) => {
   notifyUser(order.buyerId, "Your order is confirmed", `${conversation.listing.title} for ${formatMvr(amount)}`, { type: "order", orderId: order.id, conversationId: order.conversationId });
   const full = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
   res.status(201).json(await serializeOrder(full, parsed.data.sellerId));
+});
+
+// Buy now: the buyer orders at the listed price without waiting for the
+// seller to send an order from the chat. The chat is opened (or reused) so
+// both sides can sort out delivery, and the same stock-safe createOrder runs.
+// Guards: not your own item, not someone you've blocked, not while the seller
+// is away, and at most MAX_OPEN_UNPAID orders nobody has paid for yet, so
+// one account can't reserve a pile of items it never pays for.
+const MAX_OPEN_UNPAID = 3;
+const PAID_CARD = ["PENDING", "HELD", "PAYOUT_DUE", "PAYOUT_SENDING", "PAID_OUT"] as const;
+const buyNowSchema = z.object({ listingId: z.string(), buyerId: z.string(), quantity: z.number().int().min(1).max(999).optional() });
+
+ordersRouter.post("/buy-now", async (req, res) => {
+  const parsed = buyNowSchema.safeParse(req.body);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  const { listingId, buyerId } = parsed.data;
+  const quantity = parsed.data.quantity ?? 1;
+  const listing = await prisma.listing.findUnique({ where: { id: listingId }, include: { seller: true } });
+  if (!listing || listing.hiddenAt) return res.status(404).json({ error: "This listing is no longer available." });
+  if (listing.sellerId === buyerId) return res.status(400).json({ error: "You can't buy your own item." });
+  if (await isBlockedBetween(buyerId, listing.sellerId)) return res.status(403).json({ error: "You can't buy from this seller." });
+  if (listing.seller.awayUntil && listing.seller.awayUntil > new Date()) {
+    const until = listing.seller.awayUntil.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    return res.status(409).json({ error: `${listing.seller.name} is away until ${until}. Message them, or try again then.` });
+  }
+
+  const where = { listingId_buyerId: { listingId, buyerId } };
+  const existingChat = await prisma.conversation.findUnique({ where, select: { id: true } });
+  // Pressed twice, or already bought: hand back the live order for this chat.
+  if (existingChat) {
+    const live = await prisma.order.findFirst({ where: { conversationId: existingChat.id, status: { in: [...LIVE_ORDER] } }, include: orderInclude });
+    if (live) return res.status(200).json(await serializeOrder(live, buyerId));
+  }
+  if (listing.status !== "ACTIVE") return res.status(409).json({ error: "This item is already reserved or sold." });
+  if (!existingChat && (await chatLimitReached(buyerId))) {
+    return res.status(429).json({ error: "New accounts can start 20 chats a day. Please try again tomorrow." });
+  }
+  const unpaid = await prisma.order.count({
+    where: { buyerId, status: "AWAITING_DISPATCH", buyerPaidAt: null, cardPayments: { none: { status: { in: [...PAID_CARD] } } } },
+  });
+  if (unpaid >= MAX_OPEN_UNPAID) {
+    return res.status(429).json({ error: `You have ${unpaid} orders waiting for payment. Pay for or cancel one of those first.` });
+  }
+
+  const amount = listing.price * quantity;
+  let order: Order;
+  try {
+    ({ order } = await prisma.$transaction(async (tx) => {
+      const conversation = await tx.conversation.upsert({ where, update: {}, create: { listingId, buyerId, sellerId: listing.sellerId } });
+      const result = await createOrder(tx, { listingId, conversationId: conversation.id, buyerId, sellerId: listing.sellerId, amount, quantity });
+      if (result.created) await systemMessage(tx, result.order, buyerId, `Bought with Buy now${quantity > 1 ? ` (${quantity} of them)` : ""} for ${formatMvr(amount)}. Agree delivery here.`);
+      return result;
+    }));
+  } catch (e) {
+    if (e instanceof StockError) return res.status(409).json({ error: e.message });
+    throw e;
+  }
+  notifyUser(listing.sellerId, "New order with Buy now", `${listing.title} for ${formatMvr(amount)}. Agree delivery in the chat.`, { type: "order", orderId: order.id, conversationId: order.conversationId });
+  const full = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
+  res.status(201).json(await serializeOrder(full, buyerId));
 });
 
 // The seller ships the item. Ferry shipments must name the boat and its
@@ -334,18 +396,32 @@ ordersRouter.post("/:id/cancel", async (req, res) => {
   if (!parsed.success) return sendValidationError(res, parsed.error);
   const order = await prisma.order.findUnique({ where: { id: req.params.id }, include: { listing: true } });
   if (!order) return res.status(404).json({ error: "This order no longer exists." });
-  if (order.sellerId !== parsed.data.userId) return res.status(403).json({ error: "Only the seller can cancel an order." });
+  // The buyer can back out of an order nobody has paid for yet (a Buy now
+  // they changed their mind on). Once any card payment has started, or
+  // they've said they paid, only the seller (or a dispute) can cancel.
+  const byBuyer = order.buyerId === parsed.data.userId;
+  if (!byBuyer && order.sellerId !== parsed.data.userId) return res.status(403).json({ error: "Only the buyer or seller can cancel this order." });
+  if (byBuyer) {
+    const started = await prisma.cardPayment.count({ where: { orderId: order.id, status: { in: [...PAID_CARD] } } });
+    if (order.buyerPaidAt || started) return res.status(409).json({ error: "You've started paying for this order, so ask the seller to cancel it." });
+  }
   const changed = await prisma.$transaction(async (tx) => {
     const c = await tx.order.updateMany({ where: { id: order.id, status: "AWAITING_DISPATCH" }, data: { status: "CANCELLED" } });
     if (!c.count) return false;
     await restock(tx, order);
     const refund = await cardOnCancelled(tx, order.id, "The seller cancelled the order.");
-    await systemMessage(tx, order, order.sellerId, `Cancelled this order. The item is available again.${refund ? " Alibe will refund the buyer's card payment." : ""}`);
+    await systemMessage(
+      tx,
+      order,
+      parsed.data.userId,
+      byBuyer ? "The buyer cancelled this order before paying. The item is available again." : `Cancelled this order. The item is available again.${refund ? " Alibe will refund the buyer's card payment." : ""}`
+    );
     return refund ? "REFUND" : true;
   });
   const current = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
   if (!changed && current.status !== "CANCELLED") return res.status(409).json({ error: "Orders can only be cancelled before the item is sent." });
-  if (changed) notifyUser(order.buyerId, "Order cancelled", changed === "REFUND" ? `${order.listing.title}: Alibe will refund your card payment.` : order.listing.title, { type: "order", orderId: order.id, conversationId: order.conversationId });
+  if (changed && byBuyer) notifyUser(order.sellerId, "Buyer cancelled their order", `${order.listing.title} is for sale again.`, { type: "order", orderId: order.id, conversationId: order.conversationId });
+  else if (changed) notifyUser(order.buyerId, "Order cancelled", changed === "REFUND" ? `${order.listing.title}: Alibe will refund your card payment.` : order.listing.title, { type: "order", orderId: order.id, conversationId: order.conversationId });
   res.json(await serializeOrder(current, parsed.data.userId));
 });
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { LayoutChangeEvent, Platform, Pressable, StyleSheet, View } from "react-native";
+import { I18nManager, LayoutChangeEvent, Platform, Pressable, StyleSheet, View } from "react-native";
 import { Text } from "../i18n/Text";
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming, ZoomIn } from "react-native-reanimated";
 import { BlurView } from "expo-blur";
@@ -11,6 +11,7 @@ import { useTheme } from "../theme/ThemeContext";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { useKeyboardVisible } from "../hooks/useKeyboardVisible";
 import { fontSize } from "../theme/theme";
+import { useLanguage } from "../i18n/LanguageContext";
 
 const ICONS: Record<string, typeof Home> = { HomeTab: Home, SearchTab: Search, SellTab: Plus, ChatsTab: MessageCircle, ProfileTab: User };
 
@@ -101,14 +102,21 @@ export default function FloatingTabBar({ state, descriptors, navigation }: Botto
   const keyboardOpen = useKeyboardVisible();
   const [width, setWidth] = useState(0);
   const slot = width / state.routes.length;
+  // Right to left (Dhivehi): the row itself stays left-to-right so the
+  // bubble's maths is plain, and the tabs are drawn in reverse order, so Home
+  // sits on the right as a right-to-left reader expects.
+  const { isDv } = useLanguage();
+  const rtl = Platform.OS === "web" ? isDv : I18nManager.isRTL;
+  const n = state.routes.length;
+  const visualIndex = (i: number) => (rtl ? n - 1 - i : i);
   const x = useSharedValue(0);
   const hidden = useSharedValue(0);
 
   useEffect(() => {
     if (!slot) return;
-    const target = state.index * slot + (slot - BUBBLE) / 2;
+    const target = visualIndex(state.index) * slot + (slot - BUBBLE) / 2;
     x.value = reduceMotion || x.value === 0 ? target : withSpring(target, SPRING);
-  }, [state.index, slot, reduceMotion]);
+  }, [state.index, slot, reduceMotion, rtl]);
 
   // Slide away while typing so the bar never covers the field in use.
   useEffect(() => {
@@ -133,7 +141,8 @@ export default function FloatingTabBar({ state, descriptors, navigation }: Botto
       <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.card, opacity: GLASS ? 0.74 : 0.98 }]} />
       <View style={styles.row} onLayout={onLayout}>
         {width > 0 && <Animated.View style={[styles.bubble, { backgroundColor: colors.primary + (dark ? "40" : "1F") }, bubbleStyle]} />}
-        {state.routes.map((route, i) => {
+        {(rtl ? [...state.routes].reverse() : state.routes).map((route) => {
+          const i = state.routes.indexOf(route);
           const { options } = descriptors[route.key];
           const focused = state.index === i;
           return (
@@ -158,6 +167,7 @@ export default function FloatingTabBar({ state, descriptors, navigation }: Botto
 
 const styles = StyleSheet.create({
   bar: {
+    direction: "ltr",
     position: "absolute",
     left: MARGIN,
     right: MARGIN,
@@ -170,7 +180,7 @@ const styles = StyleSheet.create({
       default: { shadowColor: "#14141E", shadowOpacity: 0.16, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 10 },
     }),
   },
-  row: { flex: 1, flexDirection: "row", alignItems: "center" },
+  row: { flex: 1, flexDirection: "row", alignItems: "center", direction: "ltr" },
   bubble: { position: "absolute", left: 0, top: (TAB_BAR_HEIGHT - BUBBLE) / 2, width: BUBBLE, height: BUBBLE, borderRadius: BUBBLE / 2 },
   slot: { flex: 1, height: TAB_BAR_HEIGHT, alignItems: "center", justifyContent: "center" },
   sell: {

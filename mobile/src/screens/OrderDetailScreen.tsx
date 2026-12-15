@@ -228,6 +228,10 @@ export default function OrderDetailScreen() {
       </FadeIn>
 
       {order.status === "AWAITING_DISPATCH" && isSeller && <CancelLink order={order} onChange={updateOrder} />}
+      {/* A buyer can back out before paying (the server checks the same). */}
+      {order.status === "AWAITING_DISPATCH" && !isSeller && !order.buyerPaidAt && (!order.card?.status || order.card.status === "FAILED") && (
+        <CancelLink order={order} onChange={updateOrder} buyer />
+      )}
       {(order.status === "AWAITING_DISPATCH" || order.status === "DISPATCHED") && !isSeller && (
         <Tap style={styles.textLink} onPress={() => setProblemOpen(true)} scaleTo={0.96}>
           <Text style={styles.textLinkText}>Something wrong? Report a problem</Text>
@@ -267,7 +271,7 @@ export default function OrderDetailScreen() {
 
 }
 
-function CancelLink({ order, onChange }: { order: Order; onChange: (o: Order) => void }) {
+function CancelLink({ order, onChange, buyer }: { order: Order; onChange: (o: Order) => void; buyer?: boolean }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const { user } = useAuth();
@@ -279,7 +283,7 @@ function CancelLink({ order, onChange }: { order: Order; onChange: (o: Order) =>
     onChange({ ...order, status: "CANCELLED" });
     try {
       onChange(await api.cancelOrder(order.id, user.id));
-      toast.success("Order cancelled. Your item is for sale again.");
+      toast.success(buyer ? "Order cancelled." : "Order cancelled. Your item is for sale again.");
     } catch (e) {
       onChange(before);
       toast.error(errorMessage(e, "Couldn't cancel the order. Please try again."));
@@ -292,7 +296,7 @@ function CancelLink({ order, onChange }: { order: Order; onChange: (o: Order) =>
       onPress={() =>
         showAlert({
           title: "Cancel this order?",
-          message: `${order.buyer.name} will be told, and your item goes back on sale.`,
+          message: buyer ? `${order.seller.name} will be told, and the item goes back on sale.` : `${order.buyer.name} will be told, and your item goes back on sale.`,
           kind: "warning",
           buttons: [
             { text: "Keep order", style: "cancel" },
@@ -301,7 +305,7 @@ function CancelLink({ order, onChange }: { order: Order; onChange: (o: Order) =>
         })
       }
     >
-      <Text style={[styles.textLinkText, { color: colors.danger }]}>Can't sell it any more? Cancel order</Text>
+      <Text style={[styles.textLinkText, { color: colors.danger }]}>{buyer ? "Changed your mind? Cancel order" : "Can't sell it any more? Cancel order"}</Text>
     </Tap>
   );
 }

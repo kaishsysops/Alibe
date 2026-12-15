@@ -856,6 +856,9 @@ export const api = {
   orders: (userId: string, role?: "BUYING" | "SELLING") => request<Order[]>(`/orders/mine/${userId}${role ? `?role=${role}` : ""}`),
   order: (id: string, userId: string) => request<Order>(`/orders/${id}?userId=${userId}`),
   salesSummary: (userId: string) => request<{ month: { sold: number; orders: number; amount: number }; lastMonthAmount: number; toSend: number }>(`/orders/mine/${userId}/summary`),
+  // Buy now: the buyer orders at the listed price (opens the chat too).
+  buyNow: (listingId: string, buyerId: string, quantity?: number) =>
+    request<Order>(`/orders/buy-now`, { method: "POST", body: JSON.stringify({ listingId, buyerId, quantity }) }),
   sellToBuyer: (conversationId: string, sellerId: string, amount?: number, quantity?: number) =>
     request<Order>(`/orders`, { method: "POST", body: JSON.stringify({ conversationId, sellerId, amount, quantity }) }),
   orderDispute: (id: string) => request<DisputeInfo>(`/orders/${id}/dispute`),
