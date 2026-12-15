@@ -3,7 +3,7 @@ import Collections from "../components/Collections";
 import { ListingImage } from "../components/ListingCard";
 import { CATEGORY_PHOTOS } from "../content/photos";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, ScrollView, RefreshControl, Image, Pressable } from "react-native";
+import { View, ScrollView, RefreshControl, Image, Pressable, Animated } from "react-native";
 import { Text } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -40,6 +40,7 @@ import MascotPeek from "../components/MascotPeek";
 import Mascot from "../components/Mascot";
 import { FadeIn } from "../components/Motion";
 import HomeSignoff from "../components/HomeSignoff";
+import { PriceBands, ShopByIsland, Guides } from "../components/HomeContent";
 import Doodles from "../components/Doodles";
 import { EventCards, SeasonalGreeting, SeasonalMark, SiteBanners } from "../components/Seasonal";
 import { AlibePayLaunchPromo } from "../components/AlibePay";
@@ -133,6 +134,8 @@ export default function HomeScreen() {
   const goToProduct = (l: Listing) => navigation.navigate("ProductDetail", { id: l.id });
   const goToSearch = (params: Record<string, string | undefined>) => navigation.navigate("SearchTab", params);
   const seeAllInCategory = (c: Category) => goToSearch({ categorySlug: c.slug, categoryName: c.name });
+  const openPriceBand = (n: number) => goToSearch({ maxPrice: String(n), q: "" });
+  const openAtoll = (a: { id: string }) => goToSearch({ atollId: a.id, q: "" });
   const openCollection = (c: { categorySlug: string; categoryName: string }) => goToSearch({ categorySlug: c.categorySlug, categoryName: c.categoryName });
 
   // Categories the person follows lead, in the order the server ranked them.
@@ -321,10 +324,13 @@ export default function HomeScreen() {
                       />
                       {i === 0 && <Collections onOpen={openCollection} horizontalPadding={0} cardWidth={180} />}
                       {i === 1 && <PremiumPromo variant="banner" style={{ marginBottom: spacing.md }} />}
+                      {i === 1 && <PriceBands pad={0} onOpen={openPriceBand} cardWidth={200} />}
+                      {i === 2 && <ShopByIsland pad={0} onOpen={openAtoll} cardWidth={150} />}
                       </React.Fragment>
                     ))}
                     <Text style={[styles.sectionTitle, { marginTop: spacing.md }]}>Fresh listings</Text>
                     <StaticProductGrid data={latest.slice(0, 24)} onPressItem={goToProduct} containerWidth={gridWidth} horizontalPadding={0} />
+                    <Guides pad={0} cardWidth={320} />
                     <HomeSignoff onSell={() => navigation.navigate("SellTab")} />
                   </>
                 )}
@@ -391,15 +397,34 @@ export default function HomeScreen() {
             </View>
           </View>
           <FadeIn>
-            <View style={styles.greetRow}>
+            <Animated.View
+              style={[
+                styles.greetRow,
+                {
+                  // Drifts up and softens as the feed scrolls over it.
+                  opacity: scrollY.interpolate({ inputRange: [0, 160], outputRange: [1, 0.35], extrapolate: "clamp" }),
+                  transform: [{ translateY: scrollY.interpolate({ inputRange: [-80, 0, 160], outputRange: [10, 0, -26], extrapolate: "clamp" }) }],
+                },
+              ]}
+            >
               <View style={{ flex: 1 }}>
                 <Text style={styles.greetTitle}>{user ? `${daypart()},\n${firstName}.` : "Buy and sell\nacross every island."}</Text>
                 <Text style={styles.greetSub}>{user ? (new Date().getHours() < 5 ? "Up late? Here's what's new." : "What are you looking for today?") : "Chat, offer and pay safely."}</Text>
               </View>
-              <View style={styles.greetMascot}>
+              <Animated.View
+                style={[
+                  styles.greetMascot,
+                  {
+                    transform: [
+                      { rotate: scrollY.interpolate({ inputRange: [-80, 0, 160], outputRange: ["-8deg", "0deg", "10deg"], extrapolate: "clamp" }) },
+                      { scale: scrollY.interpolate({ inputRange: [-80, 0], outputRange: [1.12, 1], extrapolate: "clamp" }) },
+                    ],
+                  },
+                ]}
+              >
                 <Mascot pose={new Date().getHours() < 5 ? "sleep" : "wave"} size={78} />
-              </View>
-            </View>
+              </Animated.View>
+            </Animated.View>
           </FadeIn>
           <HomeSearchBar onSubmit={(q) => goToSearch({ q })} />
           <OrderNudge style={{ marginTop: spacing.md }} />
@@ -458,6 +483,8 @@ export default function HomeScreen() {
                     the top of Home is items, not a stack of promos. */}
                 {i === 0 && <Collections onOpen={openCollection} horizontalPadding={gutter} />}
                 {i === 1 && <PremiumPromo variant="banner" style={{ marginHorizontal: gutter, marginBottom: spacing.md }} />}
+                {i === 1 && <PriceBands pad={gutter} onOpen={openPriceBand} />}
+                {i === 2 && <ShopByIsland pad={gutter} onOpen={openAtoll} />}
                 {i === 0 && (
                   <ContentCard
                     title="Sell it this afternoon"
@@ -485,6 +512,7 @@ export default function HomeScreen() {
             <Tap style={[styles.moreButton, { marginHorizontal: gutter }]} onPress={() => goToSearch({})}>
               <Text style={styles.moreButtonText}>{totalListings > 0 ? `See all ${totalListings.toLocaleString("en-US")} listings` : "See all listings"}</Text>
             </Tap>
+            <Guides pad={gutter} />
             <HomeSignoff onSell={() => navigation.navigate("SellTab")} horizontalPadding={gutter} />
           </>
         )}

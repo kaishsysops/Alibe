@@ -7,6 +7,7 @@ import { COLLECTIONS, Collection } from "../content/photos";
 import { makeStyles } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, fonts } from "../theme/theme";
 import Tap from "./Tap";
+import { Reveal } from "./Motion";
 
 // "Shop by moment": photo cards for the things people here look for at
 // certain times (dive season, a new flat, school starting). Each opens its
@@ -18,8 +19,9 @@ export default function Collections({ onOpen, horizontalPadding, cardWidth = 150
     <View style={styles.wrap}>
       <Text style={[styles.title, { paddingHorizontal: horizontalPadding }]}>Shop by moment</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: horizontalPadding, gap: spacing.sm + 4 }}>
-        {COLLECTIONS.map((c) => (
-          <Tap key={c.key} style={[styles.card, { width: cardWidth, height: h }]} onPress={() => onOpen(c)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`${c.title}. ${c.text}`}>
+        {COLLECTIONS.map((c, i) => (
+          <Reveal key={c.key} from="right" delay={i * 70}>
+          <Tap style={[styles.card, { width: cardWidth, height: h }]} onPress={() => onOpen(c)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`${c.title}. ${c.text}`}>
             <Image source={c.photo} style={styles.photo} contentFit="cover" transition={150} accessible={false} />
             <View style={styles.fade} pointerEvents="none">
               <Svg width="100%" height="100%" preserveAspectRatio="none">
@@ -40,6 +42,7 @@ export default function Collections({ onOpen, horizontalPadding, cardWidth = 150
               {c.text}
             </Text>
           </Tap>
+          </Reveal>
         ))}
       </ScrollView>
     </View>

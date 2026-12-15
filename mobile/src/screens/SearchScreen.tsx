@@ -182,6 +182,9 @@ export default function SearchScreen() {
     if (!p) return;
     if (p.q !== undefined) setQuery(p.q);
     if ("categorySlug" in p) setCategorySlug(p.categorySlug);
+    // Home's price-band and island cards open search with one filter set.
+    if ("maxPrice" in p && !p.fromSaved) setMaxPrice(p.maxPrice ?? "");
+    if ("atollId" in p && !p.fromSaved) setAtollId(p.atollId);
     // Opening a saved search restores every filter it was saved with.
     if (p.fromSaved) {
       setAtollId(p.atollId);

@@ -7,7 +7,7 @@ import ListingCard from "./ListingCard";
 import Tap from "./Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, fontSize, fontWeight, fonts } from "../theme/theme";
-import { FadeIn } from "./Motion";
+import { Reveal } from "./Motion";
 import { rtlFlip } from "../utils/rtl";
 
 const RAIL_CARD_WIDTH = 164;
@@ -32,7 +32,7 @@ export default function HomeRail({
   if (!data.length) return null;
   return (
     <View style={styles.wrap}>
-      <View style={[styles.headerRow, { paddingHorizontal: horizontalPadding }]}>
+      <Reveal style={[styles.headerRow, { paddingHorizontal: horizontalPadding }]}>
         <Text style={styles.title}>{title}</Text>
         {onSeeAll && (
           <Tap style={styles.seeAll} onPress={onSeeAll} hitSlop={8}>
@@ -40,7 +40,7 @@ export default function HomeRail({
             <ChevronRight size={15} color={colors.primaryText} style={rtlFlip} />
           </Tap>
         )}
-      </View>
+      </Reveal>
       <FlatList showsVerticalScrollIndicator={false}
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -48,9 +48,9 @@ export default function HomeRail({
         keyExtractor={(l) => l.id}
         contentContainerStyle={{ paddingHorizontal: horizontalPadding, gap: spacing.md }}
         renderItem={({ item, index }) => (
-          <FadeIn delay={Math.min(index, 4) * 60} distance={10}>
+          <Reveal from="right" delay={Math.min(index, 4) * 60}>
             <ListingCard listing={item} onPress={() => onPressItem(item)} width={cardWidth} />
-          </FadeIn>
+          </Reveal>
         )}
       />
     </View>

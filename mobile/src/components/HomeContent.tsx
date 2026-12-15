@@ -1,0 +1,186 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { ScrollView, View } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { ArrowUpRight } from "lucide-react-native";
+import { Text } from "../i18n/Text";
+import Tap from "./Tap";
+import { Reveal, CountUp } from "./Motion";
+import Doodles from "./Doodles";
+import Mascot, { MascotPose } from "./Mascot";
+import MaldivesMap from "./MaldivesMap";
+import { PAY_INK, PAY_MINT, PayDoodles } from "./AlibePay";
+import { api, Atoll } from "../api/client";
+import { useAuth } from "../api/AuthContext";
+import { useAlibePayVisible } from "../api/SiteContext";
+import { makeStyles, useTheme } from "../theme/ThemeContext";
+import { spacing, radius, fontSize, fontWeight, fonts } from "../theme/theme";
+import { rtlFlip } from "../utils/rtl";
+
+// Content between Home's item rails, so it reads like a magazine and not
+// only a grid: price bands, places, and short guides told by the mascot.
+
+function Section({ title, subtitle, pad, children }: { title: string; subtitle?: string; pad: number; children: React.ReactNode }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.section}>
+      <Reveal style={{ paddingHorizontal: pad, marginBottom: spacing.sm + 2 }}>
+        <Text style={styles.title}>{title}</Text>
+        {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+      </Reveal>
+      {children}
+    </View>
+  );
+}
+
+// "Great finds under": four bold blocks, each a price cap for search.
+const BANDS = [250, 500, 1000, 5000];
+export function PriceBands({ pad, onOpen, cardWidth = 150 }: { pad: number; onOpen: (maxPrice: number) => void; cardWidth?: number }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  // Each block in a different weight of the person's own colour, plus gold
+  // and ink, so the row has rhythm but still feels like their app.
+  const looks = [
+    { bg: colors.primaryFill, ink: "#FFFFFF", doodle: "#FFFFFF" },
+    { bg: colors.gold, ink: colors.onGold, doodle: colors.onGold },
+    { bg: colors.text, ink: colors.inverseText, doodle: colors.inverseText },
+    { bg: colors.primaryTint, ink: colors.primaryText, doodle: colors.primaryText },
+  ];
+  return (
+    <Section title="Great finds under" subtitle="Good things don't have to cost much." pad={pad}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: pad, gap: spacing.sm + 4 }}>
+        {BANDS.map((n, i) => {
+          const look = looks[i % looks.length];
+          return (
+            <Reveal key={n} from="right" delay={i * 70}>
+            <Tap style={[styles.band, { width: cardWidth, backgroundColor: look.bg }]} onPress={() => onOpen(n)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`Things under MVR ${n.toLocaleString("en-US")}`}>
+              <Doodles color={look.doodle} opacity={0.12} cell={48} seed={30 + i} />
+              <Text style={[styles.bandKicker, { color: look.ink }]}>Under</Text>
+              <CountUp to={n} style={[styles.bandPrice, { color: look.ink }]} duration={700 + i * 150} />
+              <View style={styles.bandFoot}>
+                <Text style={[styles.bandCurrency, { color: look.ink }]}>MVR</Text>
+                <View style={[styles.bandArrow, { borderColor: look.ink }]}>
+                  <ArrowUpRight size={15} color={look.ink} strokeWidth={2.6} style={rtlFlip} />
+                </View>
+              </View>
+            </Tap>
+            </Reveal>
+          );
+        })}
+      </ScrollView>
+    </Section>
+  );
+}
+
+// "Shop by island": a few well-known places, each with its atoll lit up on
+// a small map of the Maldives. Opens search filtered to that atoll.
+const PLACES: { code: string; place: string }[] = [
+  { code: "KAA", place: "Malé & around" },
+  { code: "ADD", place: "Addu City" },
+  { code: "GN", place: "Fuvahmulah" },
+  { code: "HDH", place: "Kulhudhuffushi" },
+  { code: "LAA", place: "Laamu" },
+  { code: "BAA", place: "Baa" },
+];
+export function ShopByIsland({ pad, onOpen, cardWidth = 132 }: { pad: number; onOpen: (atoll: Atoll) => void; cardWidth?: number }) {
+  const styles = useStyles();
+  const [atolls, setAtolls] = useState<Atoll[]>([]);
+  useEffect(() => {
+    api.atolls().then(setAtolls).catch(() => {});
+  }, []);
+  const codes = useMemo(() => atolls.map((a) => a.code), [atolls]);
+  const cards = PLACES.map((p) => ({ ...p, atoll: atolls.find((a) => a.code === p.code) })).filter((p) => !!p.atoll);
+  if (!cards.length) return null;
+  const mapH = Math.round(cardWidth * 1.05);
+  return (
+    <Section title="Shop by island" subtitle="From Haa Alifu to Addu." pad={pad}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: pad, gap: spacing.sm + 4 }}>
+        {cards.map(({ code, place, atoll }, i) => (
+          <Reveal key={code} from="right" delay={i * 70}>
+          <Tap style={[styles.island, { width: cardWidth }]} onPress={() => onOpen(atoll!)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`Shop in ${place}`}>
+            <View style={[styles.islandMap, { height: mapH }]} pointerEvents="none">
+              <MaldivesMap width={cardWidth - 16} height={mapH - 8} codes={codes} selected={code} thumbnail />
+            </View>
+            <Text style={styles.islandPlace} numberOfLines={1}>
+              {place}
+            </Text>
+            <Text style={styles.islandAtoll} numberOfLines={1}>
+              {atoll!.name}
+            </Text>
+          </Tap>
+          </Reveal>
+        ))}
+      </ScrollView>
+    </Section>
+  );
+}
+
+// "Alibe guides": the how-tos, each told by the mascot in a fitting pose.
+type Guide = { key: string; title: string; text: string; pose: MascotPose; to: [string, object?]; pay?: boolean };
+export function Guides({ pad, cardWidth = 270 }: { pad: number; cardWidth?: number }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const navigation = useNavigation<any>();
+  const { user } = useAuth();
+  const payVisible = useAlibePayVisible(user);
+  const guides: Guide[] = [
+    { key: "sell", title: "Sell in five minutes", text: "Snap it, price it, post it. Buyers message you straight away.", pose: "phone", to: ["Help", { topic: "selling" }] },
+    payVisible
+      ? { key: "pay", title: "Pay the safe way", text: "Alibe Pay holds the money until the item is in your hands.", pose: "bag", to: ["AlibePay"], pay: true }
+      : { key: "pay", title: "Pay the safe way", text: "Pay when it's in your hands, and give your code only then.", pose: "bag", to: ["Help", { topic: "buying" }] },
+    { key: "ship", title: "Send it to any island", text: "Ferry or courier, and how the handover code finishes it.", pose: "delivery", to: ["Help", { topic: "orders" }] },
+    { key: "safe", title: "Spot a scam", text: "The signs to walk away from, and what to do next.", pose: "oops", to: ["Safety"] },
+    { key: "hi", title: "Meet the mascot", text: "Every pose it strikes, and a secret or two.", pose: "wave", to: ["Mascot"] },
+  ];
+  return (
+    <Section title="Alibe guides" subtitle="Quick reads for buying and selling well." pad={pad}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: pad, gap: spacing.sm + 4 }}>
+        {guides.map((g, gi) => {
+          const dark = !!g.pay;
+          return (
+            <Reveal key={g.key} from="right" delay={gi * 80}>
+            <Tap
+              style={[styles.guide, { width: cardWidth, backgroundColor: dark ? PAY_INK[1] : colors.card }]}
+              onPress={() => navigation.navigate(g.to[0], g.to[1])}
+              scaleTo={0.97}
+              accessibilityRole="link"
+              accessibilityLabel={`${g.title}. ${g.text}`}
+            >
+              {dark ? <PayDoodles opacity={0.08} /> : <Doodles color={colors.primaryText} opacity={0.06} cell={56} seed={g.key.length * 7} />}
+              <View style={{ flex: 1, gap: 4, paddingRight: spacing.xs }}>
+                <Text style={[styles.guideTitle, dark && { color: "#fff" }]} numberOfLines={2}>
+                  {g.title}
+                </Text>
+                <Text style={[styles.guideText, dark && { color: "rgba(255,255,255,0.8)" }]} numberOfLines={3}>
+                  {g.text}
+                </Text>
+                <Text style={[styles.guideLink, dark && { color: PAY_MINT }]}>Read</Text>
+              </View>
+              <Mascot pose={g.pose} size={86} color={dark ? PAY_MINT : undefined} />
+            </Tap>
+            </Reveal>
+          );
+        })}
+      </ScrollView>
+    </Section>
+  );
+}
+
+const useStyles = makeStyles((colors) => ({
+  section: { marginTop: spacing.md, marginBottom: spacing.md },
+  title: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  subtitle: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 },
+  band: { height: 150, borderRadius: radius.lg, overflow: "hidden", padding: spacing.md, justifyContent: "space-between" },
+  bandKicker: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, opacity: 0.85 },
+  bandPrice: { fontFamily: fonts.display, fontSize: 40, lineHeight: 44, fontWeight: fontWeight.extrabold, letterSpacing: -1.2, fontVariant: ["tabular-nums"] },
+  bandFoot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  bandCurrency: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, letterSpacing: 0.5 },
+  bandArrow: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  island: { borderRadius: radius.lg, backgroundColor: colors.card, padding: spacing.sm, paddingBottom: spacing.sm + 4 },
+  islandMap: { borderRadius: radius.md, backgroundColor: colors.scheme === "dark" ? "#0F2230" : "#E8F3F7", alignItems: "center", justifyContent: "center", overflow: "hidden", marginBottom: spacing.sm },
+  islandPlace: { fontFamily: fonts.display, fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text },
+  islandAtoll: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 1 },
+  guide: { minHeight: 140, borderRadius: radius.lg, overflow: "hidden", padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  guideTitle: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, lineHeight: fontSize.lg * 1.15 },
+  guideText: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: fontSize.sm * 1.4 },
+  guideLink: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: colors.primaryText, marginTop: 4 },
+}));

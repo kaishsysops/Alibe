@@ -92,7 +92,7 @@ function Layer({ size, style, children }: { size: number; style?: any; children:
   );
 }
 
-export default function Mascot({ pose = "wave", size = 120, color }: { pose?: MascotPose; size?: number; color?: string }) {
+export default function Mascot({ pose = "wave", size = 120, color, crown }: { pose?: MascotPose; size?: number; color?: string; crown?: string }) {
   const { colors } = useTheme();
   const ink = color ?? colors.primary;
   const reduceMotion = useReducedMotion();
@@ -209,6 +209,13 @@ export default function Mascot({ pose = "wave", size = 120, color }: { pose?: Ma
           <Svg width={size} height={height} viewBox={VB}>
             <Body color={ink} />
             <Mouth face={face} color={ink} />
+            {!!crown && (
+              // Premium: a little crown, tipped on the hat. `crown` is its colour.
+              <G transform="rotate(-8 120 48)">
+                <Path d="M100 58 L102 36 L113 47 L120 31 L127 47 L138 36 L140 58 Z" fill={crown} stroke={crown} strokeWidth={4} strokeLinejoin="round" />
+                <Circle cx={120} cy={30} r={4.5} fill={crown} />
+              </G>
+            )}
             {shown === "search" && <Arm d="M64 142 Q36 158 34 186" hand={[34, 192]} color={ink} />}
             {shown === "oops" && <Arm d="M64 142 Q36 158 34 186" hand={[34, 192]} color={ink} />}
             {shown === "sleep" && (

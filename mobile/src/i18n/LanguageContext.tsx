@@ -2,6 +2,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { Alert, DevSettings, I18nManager, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { DV, DV_PATTERNS } from "./dv";
+import * as Font from "expo-font";
+import { NotoSansThaana_400Regular, NotoSansThaana_500Medium, NotoSansThaana_600SemiBold } from "@expo-google-fonts/noto-sans-thaana";
 import { useSite } from "../api/SiteContext";
 import { SITE } from "../site";
 
@@ -91,6 +93,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   // Set before children render, so tr() outside React agrees with the screen.
   current = lang;
   useEffect(() => applyWeb(lang), [lang]);
+  // Thaana's own font, fetched only once someone switches to Dhivehi.
+  useEffect(() => {
+    if (lang !== "dv") return;
+    Font.loadAsync({ NotoSansThaana_400Regular, NotoSansThaana_500Medium, NotoSansThaana_600SemiBold }).catch(() => {});
+  }, [lang]);
   // On launch: line the layout up with the saved language, quietly.
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {

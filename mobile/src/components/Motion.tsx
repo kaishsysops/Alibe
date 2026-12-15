@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { Animated, Easing, LayoutAnimation, Platform, StyleProp, UIManager, View, ViewStyle } from "react-native";
 import { useReducedMotion } from "../hooks/useReducedMotion";
+import { Text } from "../i18n/Text";
 
 // Shared motion primitives. Every one of them collapses to "just show it"
 // when the OS Reduce Motion setting is on.
@@ -185,6 +186,82 @@ export function FillLine({ filled, color, track, style }: { filled: boolean; col
   return (
     <View style={[style, { backgroundColor: track, overflow: "hidden" }]}>
       <Animated.View style={{ flex: 1, backgroundColor: color, transformOrigin: "left", transform: [{ scaleX: v }] } as any} />
+    </View>
+  );
+}
+
+// True once `ref` has scrolled into view. On the web an IntersectionObserver
+// watches it; in the phone apps it is true straight away (content arrives as
+// the screen opens).
+export function useInView(ref: React.RefObject<any>, margin = "0px 0px -6% 0px") {
+  const [seen, setSeen] = React.useState(Platform.OS !== "web" || typeof IntersectionObserver === "undefined");
+  useEffect(() => {
+    if (seen) return;
+    const node = ref.current as any;
+    if (!node || typeof node.getBoundingClientRect !== "function") return setSeen(true);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: margin }
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, [seen]);
+  return seen;
+}
+
+// Rises, fades and settles into place when it scrolls into view. `from`
+// "right" slides it in sideways instead (cards in a horizontal rail).
+export function Reveal({ delay = 0, from = "below", style, children }: { delay?: number; from?: "below" | "right"; style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
+  const reduceMotion = useReducedMotion();
+  const open = useContext(EntranceGate);
+  const ref = useRef<any>(null);
+  const seen = useInView(ref);
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (reduceMotion) return v.setValue(1);
+    if (!open || !seen) return;
+    Animated.spring(v, { toValue: 1, delay, speed: 9, bounciness: 5, useNativeDriver }).start();
+  }, [reduceMotion, open, seen]);
+  const shift = v.interpolate({ inputRange: [0, 1], outputRange: [from === "right" ? 36 : 26, 0] });
+  return (
+    <Animated.View
+      ref={ref}
+      style={[
+        style,
+        {
+          opacity: v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 1, 1] }),
+          transform: [from === "right" ? { translateX: shift } : { translateY: shift }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) }],
+        },
+      ]}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+// A number that counts up to `to` once it's in view (prices, totals).
+export function CountUp({ to, duration = 900, format = (n: number) => n.toLocaleString("en-US"), style }: { to: number; duration?: number; format?: (n: number) => string; style?: any }) {
+  const reduceMotion = useReducedMotion();
+  const ref = useRef<any>(null);
+  const seen = useInView(ref);
+  const [n, setN] = React.useState(reduceMotion ? to : 0);
+  useEffect(() => {
+    if (reduceMotion || !seen) return setN(reduceMotion ? to : 0);
+    const v = new Animated.Value(0);
+    const id = v.addListener(({ value }) => setN(Math.round(value)));
+    Animated.timing(v, { toValue: to, duration, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    return () => v.removeListener(id);
+  }, [to, seen, reduceMotion]);
+  return (
+    <View ref={ref}>
+      <Text style={style} numberOfLines={1}>
+        {format(n)}
+      </Text>
     </View>
   );
 }
