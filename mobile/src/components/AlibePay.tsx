@@ -8,6 +8,7 @@ import Tap from "./Tap";
 import { useSite } from "../api/SiteContext";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/theme";
+import { rtlFlip } from "../utils/rtl";
 
 // Alibe Pay's look, in one place: the mark, the small badge on listing cards
 // and the launch promo. Its colour is the app's "safe" green.
@@ -102,7 +103,7 @@ export function AlibePayLaunchPromo({ style }: { style?: object }) {
           <Text style={styles.promoTitle}>Get the item, or your money back.</Text>
           <View style={styles.promoCta}>
             <Text style={styles.promoCtaText}>See how it works</Text>
-            <ArrowRight size={14} color={PAY_MINT} strokeWidth={2.6} />
+            <ArrowRight size={14} color={PAY_MINT} strokeWidth={2.6} style={rtlFlip} />
           </View>
         </View>
         <View style={[wide ? { flex: 1, maxWidth: 380 } : { marginTop: spacing.sm }]}>

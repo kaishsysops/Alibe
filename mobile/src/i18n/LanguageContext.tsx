@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Platform } from "react-native";
+import { Alert, DevSettings, I18nManager, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { DV, DV_PATTERNS } from "./dv";
 import { useSite } from "../api/SiteContext";
@@ -9,6 +9,8 @@ import { SITE } from "../site";
 // Dhivehi on, every piece of text drawn through i18n/Text is looked up in
 // i18n/dv.ts (anything not translated yet stays English rather than breaking).
 // On the web Dhivehi also turns the page right-to-left and loads a Thaana font.
+// On iPhone and Android the layout direction is fixed when the app starts, so
+// switching asks the person to reopen Alibe once (see applyNative).
 export type Lang = "en" | "dv";
 const KEY = "alibe.lang";
 
@@ -25,6 +27,9 @@ export function tr<T>(s: T): T {
     const m = key.match(re);
     if (m) return s.replace(key, fn(m)) as unknown as T;
   }
+  // Lines built from facts joined by " · " ("2 deliveries · 3 days on Alibe"):
+  // translate each piece on its own.
+  if (key.includes(" · ")) return s.replace(key, key.split(" · ").map((part) => tr(part)).join(" · ")) as unknown as T;
   return s;
 }
 
@@ -49,6 +54,22 @@ function applyWeb(lang: Lang) {
   }
 }
 
+// Phones: right to left for Dhivehi. React Native only applies a direction
+// change on the next launch, so the caller says whether to tell the person.
+function applyNative(lang: Lang, fromSwitch: boolean) {
+  if (Platform.OS === "web") return;
+  const rtl = lang === "dv";
+  if (I18nManager.isRTL === rtl) return;
+  I18nManager.allowRTL(rtl);
+  I18nManager.forceRTL(rtl);
+  if (!fromSwitch) return;
+  if (__DEV__) return DevSettings.reload();
+  Alert.alert(
+    rtl ? "ދިވެހިން ފުރިހަމަކުރަން" : "Finish switching to English",
+    rtl ? "Alibe ބަންދުކޮށް އަލުން ހުޅުވާ. ދެން ހުރިހާ ސްކްރީނެއް ކަނާތުން ވާތަށް ފެންނާނެ." : "Close Alibe and open it again to finish switching the layout."
+  );
+}
+
 // `available`: admins have switched Dhivehi on (Admin > Features). While it's
 // off everyone sees English, but a person's choice is kept for when it's back.
 type LanguageState = { lang: Lang; setLang: (l: Lang) => void; isDv: boolean; available: boolean };
@@ -62,17 +83,25 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(KEY)
       .then((v) => v === "dv" && setChosen("dv"))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoaded(true));
   }, []);
 
   const lang: Lang = available ? chosen : "en";
   // Set before children render, so tr() outside React agrees with the screen.
   current = lang;
   useEffect(() => applyWeb(lang), [lang]);
+  // On launch: line the layout up with the saved language, quietly.
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    if (loaded) applyNative(lang, false);
+  }, [lang, loaded]);
 
   const setLang = useCallback((l: Lang) => {
     setChosen(l);
-    AsyncStorage.setItem(KEY, l).catch(() => {});
+    AsyncStorage.setItem(KEY, l)
+      .catch(() => {})
+      .finally(() => applyNative(l, true));
   }, []);
 
   const value = useMemo(() => ({ lang, setLang, isDv: lang === "dv", available }), [lang, setLang, available]);

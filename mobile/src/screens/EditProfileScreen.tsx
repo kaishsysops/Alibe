@@ -21,6 +21,7 @@ import { useSingleFlight } from "../hooks/useSingleFlight";
 import { formatPhone } from "../utils/phone";
 import { IslandField, defaultIslandId } from "../components/IslandPicker";
 import { useAuthMethods } from "../hooks/useAuthMethods";
+import { rtlFlip } from "../utils/rtl";
 
 const PAYMENT_OPTIONS: Array<{ value: PaymentMethod; label: string }> = [
   { value: "CASH", label: "Cash on pickup" },
@@ -275,7 +276,7 @@ export default function EditProfileScreen() {
                 <Text style={styles.switchHint}>{formatPhone(user?.phone) || "Not added yet. Buyers can only chat with you."}</Text>
               </View>
               <Text style={styles.linkText}>{user?.phone ? "Change" : "Add"}</Text>
-              <ChevronRight size={16} color={colors.primaryText} />
+              <ChevronRight size={16} color={colors.primaryText} style={rtlFlip} />
             </Tap>
             <View style={styles.divider} />
             </>
@@ -289,7 +290,7 @@ export default function EditProfileScreen() {
                 <Text style={styles.switchHint}>{user?.email || "Add one to sign in with your email too."}</Text>
               </View>
               <Text style={styles.linkText}>{user?.email ? "Change" : "Add"}</Text>
-              <ChevronRight size={16} color={colors.primaryText} />
+              <ChevronRight size={16} color={colors.primaryText} style={rtlFlip} />
             </Tap>
             <View style={styles.divider} />
             {!!user?.phone && (
@@ -394,10 +395,10 @@ const useStyles = makeStyles((colors) => ({
   linkText: { color: colors.primaryText, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
   divider: { height: 1, backgroundColor: colors.border, marginLeft: spacing.md },
   chip: { paddingHorizontal: spacing.md, height: 38, justifyContent: "center", borderRadius: radius.pill, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipActive: { backgroundColor: colors.primaryFill, borderColor: colors.primaryFill },
   chipText: { color: colors.text, fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
   chipTextActive: { color: "#fff" },
   footer: { paddingHorizontal: spacing.md, paddingTop: spacing.sm + 2, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border },
-  saveButton: { backgroundColor: colors.primary, borderRadius: radius.pill, height: controlHeight.primary, alignItems: "center", justifyContent: "center", width: "100%", maxWidth: contentWidth.form, alignSelf: "center" },
+  saveButton: { backgroundColor: colors.primaryFill, borderRadius: radius.pill, height: controlHeight.primary, alignItems: "center", justifyContent: "center", width: "100%", maxWidth: contentWidth.form, alignSelf: "center" },
   saveText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.lg },
 }));

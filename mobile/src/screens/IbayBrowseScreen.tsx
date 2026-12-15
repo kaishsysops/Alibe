@@ -91,7 +91,7 @@ export default function IbayBrowseScreen() {
             const active = categorySlug === slug;
             const Icon = slug ? categoryIcons[slug]?.Icon ?? AllCategoriesIcon : AllCategoriesIcon;
             return (
-              <Tap key={name} style={[styles.chip, active && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setCategorySlug(slug)} scaleTo={0.94} accessibilityState={{ selected: active }}>
+              <Tap key={name} style={[styles.chip, active && { backgroundColor: colors.primaryFill, borderColor: colors.primaryFill }]} onPress={() => setCategorySlug(slug)} scaleTo={0.94} accessibilityState={{ selected: active }}>
                 <Icon size={15} color={active ? "#fff" : colors.textMuted} />
                 <Text style={[styles.chipText, active && { color: "#fff" }]}>{name}</Text>
               </Tap>

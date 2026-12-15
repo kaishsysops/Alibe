@@ -68,6 +68,6 @@ const useStyles = makeStyles((colors) => ({
   amount: { fontSize: 26, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.5, marginTop: 2 },
   sub: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
   subText: { fontSize: fontSize.sm, color: colors.textMuted },
-  toSend: { flexDirection: "row", alignItems: "center", gap: 6, height: 40, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.primary },
+  toSend: { flexDirection: "row", alignItems: "center", gap: 6, height: 40, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.primaryFill },
   toSendText: { color: "#fff", fontSize: fontSize.sm, fontWeight: fontWeight.bold },
 }));

@@ -16,6 +16,7 @@ import AlibeMark from "./AlibeMark";
 import { useConsole } from "./ConsoleContext";
 import { SeasonalMark } from "./Seasonal";
 import { useGoBack } from "./ScreenHeader";
+import { rtlFlip } from "../utils/rtl";
 
 // Main pages reached from the bar itself: no back row.
 const ROOTS = ["HomeTab", "SearchTab", "SellTab", "ChatsTab", "ProfileTab", "Tabs", "Home", "Welcome"];
@@ -118,14 +119,14 @@ function WebNavBarInner({ active, onSearch }: NavProps) {
           ) : (
           <>
           <Tap style={styles.iconButton} onPress={() => go("Favorites")} accessibilityLabel="Saved items" scaleTo={0.9}>
-            <Heart size={18} color={active === "saved" ? colors.primary : colors.text} />
+            <Heart size={18} color={active === "saved" ? colors.primaryText : colors.text} />
           </Tap>
           <Tap style={styles.iconButton} onPress={() => go("Notifications")} accessibilityLabel={`Notifications${notifications.total ? `, ${notifications.total} new` : ""}`} scaleTo={0.9}>
-            <Bell size={18} color={active === "notifications" ? colors.primary : colors.text} />
+            <Bell size={18} color={active === "notifications" ? colors.primaryText : colors.text} />
             <CountBadge count={notifications.total} style={styles.iconBadge} />
           </Tap>
           <Tap style={styles.iconButton} onPress={() => go("ChatsTab")} accessibilityLabel={`Chats${notifications.unreadChats ? `, ${notifications.unreadChats} unread` : ""}`} scaleTo={0.9}>
-            <MessageCircle size={18} color={active === "chats" ? colors.primary : colors.text} />
+            <MessageCircle size={18} color={active === "chats" ? colors.primaryText : colors.text} />
             <CountBadge count={notifications.unreadChats} style={styles.iconBadge} />
           </Tap>
           <Tap style={styles.sellButton} onPress={() => go("SellTab")}>
@@ -148,7 +149,7 @@ function WebNavBarInner({ active, onSearch }: NavProps) {
       {showBack && (
         <View style={styles.backRow}>
           <Tap style={styles.back} onPress={goBack} scaleTo={0.95} accessibilityLabel="Go back">
-            <ChevronLeft size={18} color={colors.text} strokeWidth={2.4} />
+            <ChevronLeft size={18} color={colors.text} strokeWidth={2.4} style={rtlFlip} />
             <Text style={styles.backText}>Back</Text>
           </Tap>
         </View>
@@ -203,7 +204,7 @@ const useStyles = makeStyles((colors) => ({
     height: 40,
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
   },
   sellText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.base },
   avatar: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },

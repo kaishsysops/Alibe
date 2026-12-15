@@ -190,7 +190,7 @@ const useStyles = makeStyles((colors) => ({
   title: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text, textAlign: "center" },
   text: { fontSize: fontSize.base, color: colors.textMuted, textAlign: "center", lineHeight: 21 },
   actions: { alignSelf: "stretch", gap: spacing.sm, marginTop: spacing.md },
-  primary: { flexDirection: "row", gap: spacing.sm, height: 48, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  primary: { flexDirection: "row", gap: spacing.sm, height: 48, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   primaryText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.base },
   secondary: { flexDirection: "row", gap: spacing.sm, height: 48, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
   secondaryText: { color: colors.text, fontWeight: fontWeight.bold, fontSize: fontSize.base },

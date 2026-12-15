@@ -13,6 +13,7 @@ import { SITE } from "../site";
 import { visibleSections, accessLabel } from "./sections";
 import { useConsolePage } from "./layout";
 import Dashboard from "./Dashboard";
+import { rtlFlip } from "../utils/rtl";
 
 // The first page: a card per queue this person works on, with what's waiting.
 export default function OverviewScreen() {
@@ -57,7 +58,7 @@ export default function OverviewScreen() {
             const n = me.counts[s.count!] ?? 0;
             return (
               <Tap key={s.key} style={styles.card} onPress={() => navigation.navigate(s.key)} scaleTo={0.98} accessibilityLabel={`${s.title}: ${n} waiting`}>
-                <View style={[styles.iconWrap, n > 0 && { backgroundColor: colors.primary }]}>
+                <View style={[styles.iconWrap, n > 0 && { backgroundColor: colors.primaryFill }]}>
                   <s.Icon size={20} color={n > 0 ? "#fff" : colors.primary} />
                 </View>
                 <Text style={styles.number}>{n}</Text>
@@ -66,7 +67,7 @@ export default function OverviewScreen() {
                   {n > 0 ? (
                     <>
                       <Text style={styles.cardAction}>Review now</Text>
-                      <ArrowRight size={15} color={colors.primaryText} />
+                      <ArrowRight size={15} color={colors.primaryText} style={rtlFlip} />
                     </>
                   ) : (
                     <>
@@ -133,7 +134,7 @@ export default function OverviewScreen() {
                   <Text style={styles.toolTitle}>{s.title}</Text>
                   <Text style={styles.toolBlurb}>{s.blurb}</Text>
                 </View>
-                <ArrowRight size={16} color={colors.textMuted} />
+                <ArrowRight size={16} color={colors.textMuted} style={rtlFlip} />
               </Tap>
             ))}
           </View>

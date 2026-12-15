@@ -10,6 +10,7 @@ import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
 import { ListingImage } from "./ListingCard";
 import Tap from "./Tap";
 import { FadeIn, Nudge } from "./Motion";
+import { rtlFlip } from "../utils/rtl";
 
 // Home-screen prompt for sellers with a sale waiting on them, so an accepted
 // offer never sits unnoticed while the buyer waits.
@@ -66,7 +67,7 @@ export default function OrderNudge({ style }: { style?: any }) {
         </Text>
       </View>
       <Nudge>
-        <ChevronRight size={20} color="#fff" />
+        <ChevronRight size={20} color="#fff" style={rtlFlip} />
       </Nudge>
     </Tap>
     </FadeIn>
@@ -74,7 +75,7 @@ export default function OrderNudge({ style }: { style?: any }) {
 }
 
 const useStyles = makeStyles((colors) => ({
-  card: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, padding: spacing.sm + 4, borderRadius: radius.lg, backgroundColor: colors.primary },
+  card: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, padding: spacing.sm + 4, borderRadius: radius.lg, backgroundColor: colors.primaryFill },
   thumb: { width: 52, height: 52, borderRadius: radius.md, backgroundColor: "rgba(255,255,255,0.2)" },
   iconWrap: { width: 52, height: 52, borderRadius: radius.md, backgroundColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" },
   title: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: "#fff" },

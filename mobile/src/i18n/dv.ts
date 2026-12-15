@@ -557,6 +557,15 @@ export const DV_PATTERNS: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
   [/^([\d,]+\+?) items?(\s+›)?$/, (m) => `${m[1]} ތަކެތި${m[2] ?? ""}`],
   [/^Nothing yet(\s+›)?$/, (m) => `އަދި އެއްޗެއް ނެތް${m[1] ?? ""}`],
   [/^Photo (\d+) of (\d+)$/, (m) => `ފޮޓޯ ${m[1]} / ${m[2]}`],
+  // Times and the seller's trust facts (TrustBadge, utils/time.ts)
+  [/^Just now$/, () => "މިހާރު"],
+  [/^(\d+) (minute|hour|day|month)s? ago$/, (m) => `${m[1]} ${({ minute: "މިނެޓް", hour: "ގަޑިއިރު", day: "ދުވަސް", month: "މަސް" } as Record<string, string>)[m[2]]} ކުރިން`],
+  [/^(\d+) (day|month|year)s? on Alibe$/, (m) => `Alibe ގައި ${m[1]} ${({ day: "ދުވަސް", month: "މަސް", year: "އަހަރު" } as Record<string, string>)[m[2]]}`],
+  [/^No deliveries yet$/, () => "އަދި ޑެލިވަރީއެއް ނުކުރޭ"],
+  [/^(\d+) deliver(?:y|ies)$/, (m) => `${m[1]} ޑެލިވަރީ`],
+  [/^replies within an hour$/, () => "ގަޑިއިރެއްގެ ތެރޭ ޖަވާބު ދޭ"],
+  [/^replies within a day$/, () => "ދުވަހެއްގެ ތެރޭ ޖަވާބު ދޭ"],
+  [/^slow to reply$/, () => "ޖަވާބު ދިނުން ލަސް"],
   [/^If they pay with Alibe Pay, you get (MVR [\d,]+) after Alibe's (MVR [\d,]+) fee\. Cash or bank transfer: you keep it all\.$/, (m) =>
     `Alibe Pay އިން ދައްކައިފިނަމަ، Alibe ގެ ${m[2]} ފީ ކެނޑުމަށްފަހު ތިބާއަށް ${m[1]} ލިބޭނެ. ނަގުދު ނުވަތަ ބޭންކް ޓްރާންސްފަރ: ހުރިހާ ފައިސާއެއް ތިބާއަށް.`],
   [/^With Alibe Pay you get (MVR [\d,]+)$/, (m) => `Alibe Pay އިން ތިބާއަށް ${m[1]} ލިބޭނެ`],

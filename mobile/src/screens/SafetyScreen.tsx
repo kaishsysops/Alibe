@@ -87,7 +87,7 @@ const useStyles = makeStyles((colors) => ({
   content: { paddingTop: spacing.sm, gap: spacing.md },
   desktop: { maxWidth: contentWidth.form, width: "100%", alignSelf: "center", paddingTop: spacing.lg },
   hero: { alignItems: "center", padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.primaryTint },
-  heroIcon: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  heroIcon: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   heroTitle: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.md, textAlign: "center" },
   heroText: { fontSize: fontSize.md, color: colors.textMuted, marginTop: spacing.sm, textAlign: "center", lineHeight: fontSize.md * 1.45 },
   rules: { padding: spacing.md + 4, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow, gap: spacing.sm + 4 },
@@ -99,6 +99,6 @@ const useStyles = makeStyles((colors) => ({
   itemIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center" },
   itemTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
   itemText: { fontSize: fontSize.base, color: colors.textMuted, marginTop: 2, lineHeight: fontSize.base * 1.45 },
-  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginTop: spacing.sm },
+  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", marginTop: spacing.sm },
   buttonText: { color: "#fff", fontSize: fontSize.lg, fontWeight: fontWeight.bold },
 }));

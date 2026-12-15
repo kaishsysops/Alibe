@@ -17,6 +17,7 @@ import { useResponsive } from "../hooks/useResponsive";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/theme";
 import { feeFor } from "../utils/fees";
+import { rtlFlip } from "../utils/rtl";
 
 // alibe.online/alibe-pay: what Alibe Pay is, for buyers and for sellers.
 // Linked from the Alibe Pay mark, the home banner, items and Help. Before
@@ -104,7 +105,7 @@ export default function AlibePayScreen() {
                 <Text style={styles.heroText}>Pay by card at no extra cost. Alibe keeps the money until the item is in your hands.</Text>
                 <Tap style={[styles.mintBtn, { marginTop: spacing.xs }]} onPress={shop} scaleTo={0.97}>
                   <Text style={styles.mintBtnText}>Start shopping</Text>
-                  <ArrowRight size={16} color={INK} strokeWidth={2.6} />
+                  <ArrowRight size={16} color={INK} strokeWidth={2.6} style={rtlFlip} />
                 </Tap>
                 {!alibePay?.launched && <Text style={styles.staffNote}>Preview: Alibe Pay isn't launched yet, so only staff see this page.</Text>}
               </View>
@@ -193,7 +194,7 @@ export default function AlibePayScreen() {
               </Text>
               <Tap style={[styles.greenBtn, { marginTop: spacing.xs }]} onPress={() => navigation.navigate(user ? "SellerAccount" : "Tabs")} scaleTo={0.97}>
                 <Text style={styles.greenBtnText}>Set up Alibe Pay</Text>
-                <ArrowRight size={16} color="#fff" strokeWidth={2.6} />
+                <ArrowRight size={16} color="#fff" strokeWidth={2.6} style={rtlFlip} />
               </Tap>
             </View>
             {showExample && (

@@ -95,7 +95,7 @@ export default function FollowButton({ sellerId, name, onChange, compact }: { se
 const useStyles = makeStyles((colors) => ({
   btn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 40, paddingHorizontal: spacing.md, borderRadius: radius.pill },
   compact: { height: 34, paddingHorizontal: spacing.sm + 4 },
-  off: { backgroundColor: colors.primary },
+  off: { backgroundColor: colors.primaryFill },
   on: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   text: { fontSize: fontSize.sm, fontWeight: fontWeight.bold },
 }));

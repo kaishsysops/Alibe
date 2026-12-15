@@ -20,6 +20,7 @@ import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import EmptyState from "../components/EmptyState";
+import { rtlFlip } from "../utils/rtl";
 
 // Browsing categories one level at a time: a banner in the category's colour,
 // then its subcategories as photo tiles. Tap a tile with more inside to go
@@ -99,7 +100,7 @@ export default function CategoriesScreen() {
           <View style={[styles.heroInner, { paddingHorizontal: gutter }]}>
             {!isDesktopWeb && (
               <Tap style={styles.back} onPress={() => navigation.goBack()} hitSlop={8} scaleTo={0.88} accessibilityLabel="Back">
-                <ChevronLeft size={22} color="#fff" strokeWidth={2.6} />
+                <ChevronLeft size={22} color="#fff" strokeWidth={2.6} style={rtlFlip} />
               </Tap>
             )}
             {trail.length > 0 && (
@@ -123,7 +124,7 @@ export default function CategoriesScreen() {
             {(!here || total > 0) && (
             <Tap style={styles.seeAll} onPress={() => shop(here)} scaleTo={0.96} accessibilityLabel={here ? `See all ${total} items in ${here.name}` : "See everything for sale"}>
               <Text style={[styles.seeAllText, { color: look.color }]}>{here ? `See all ${total.toLocaleString("en-US")} items` : "See everything for sale"}</Text>
-              <ChevronRight size={18} color={look.color} strokeWidth={2.6} />
+              <ChevronRight size={18} color={look.color} strokeWidth={2.6} style={rtlFlip} />
             </Tap>
             )}
           </View>

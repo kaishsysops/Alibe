@@ -8,6 +8,7 @@ import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, fontSize, fontWeight } from "../theme/theme";
 import Tap from "./Tap";
 import { useConsole } from "./ConsoleContext";
+import { rtlFlip } from "../utils/rtl";
 
 export function useGoBack() {
   const navigation = useNavigation<any>();
@@ -32,7 +33,7 @@ export function BackButton({ variant = "plain" }: { variant?: "plain" | "floatin
       scaleTo={0.88}
       accessibilityLabel="Go back"
     >
-      <ChevronLeft size={22} color={colors.text} strokeWidth={2.4} />
+      <ChevronLeft size={22} color={colors.text} strokeWidth={2.4} style={rtlFlip} />
     </Tap>
   );
 }

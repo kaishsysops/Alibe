@@ -121,7 +121,7 @@ const useStyles = makeStyles((colors) => ({
   meta: { fontSize: fontSize.sm, color: colors.textMuted },
   dot: { color: colors.textMuted },
   actions: { flexDirection: "row", gap: spacing.sm, alignSelf: "stretch", marginTop: spacing.sm },
-  primary: { flex: 1, flexDirection: "row", gap: spacing.sm, height: 46, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  primary: { flex: 1, flexDirection: "row", gap: spacing.sm, height: 46, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   primaryText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.base },
   secondary: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
   section: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.lg, marginBottom: spacing.xs },

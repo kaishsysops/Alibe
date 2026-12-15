@@ -34,6 +34,7 @@ import { timeAgo } from "../utils/time";
 import TrustBadge from "../components/TrustBadge";
 import AvatarPhoto from "../components/AvatarPhoto";
 import ListingLocationCard from "../components/ListingLocationCard";
+import { rtlFlip } from "../utils/rtl";
 
 const conditionLabel = (c: string) => c.replace("_", " ").toLowerCase().replace(/^\w/, (m) => m.toUpperCase());
 
@@ -83,10 +84,10 @@ function DesktopGallery({ images }: { images: string[] }) {
         {list.length > 1 && (
           <>
             <Tap style={[styles.galleryArrow, { left: spacing.md }]} onPress={() => step(-1)} accessibilityLabel="Previous photo" scaleTo={0.88}>
-              <ChevronLeft size={20} color={colors.text} />
+              <ChevronLeft size={20} color={colors.text} style={rtlFlip} />
             </Tap>
             <Tap style={[styles.galleryArrow, { right: spacing.md }]} onPress={() => step(1)} accessibilityLabel="Next photo" scaleTo={0.88}>
-              <ChevronRight size={20} color={colors.text} />
+              <ChevronRight size={20} color={colors.text} style={rtlFlip} />
             </Tap>
           </>
         )}
@@ -400,7 +401,7 @@ export default function ProductDetailScreen() {
           <Text style={styles.cardNoteText}>
             <Text style={{ fontWeight: fontWeight.extrabold }}>Alibe Pay</Text> · get the item or your money back
           </Text>
-          <ChevronRight size={15} color={colors.success} />
+          <ChevronRight size={15} color={colors.success} style={rtlFlip} />
         </Tap>
       )}
     </>
@@ -422,7 +423,7 @@ export default function ProductDetailScreen() {
           </View>
           <TrustBadge userId={listing.seller.id} caution={isOwner ? undefined : "New accounts can be genuine, so take extra care and follow the safe way to pay below."} />
         </View>
-        <ChevronRight size={18} color={colors.textMuted} style={{ marginTop: 12 }} />
+        <ChevronRight size={18} color={colors.textMuted} style={[{ marginTop: 12 }, rtlFlip]} />
       </Tap>
       {!isOwner && available && !isDesktopWeb && (listing.seller.whatsapp || listing.seller.viber) && (
         <View style={styles.contactRow}>
@@ -439,7 +440,7 @@ export default function ProductDetailScreen() {
         >
           <ShieldCheck size={18} color={colors.success} style={{ marginTop: 1 }} />
           <Text style={styles.payRuleText}>{payRule}</Text>
-          <ChevronRight size={16} color={colors.textMuted} style={{ marginTop: 2 }} />
+          <ChevronRight size={16} color={colors.textMuted} style={[{ marginTop: 2 }, rtlFlip]} />
         </Tap>
       )}
       </View>
@@ -453,7 +454,7 @@ export default function ProductDetailScreen() {
             <Text style={styles.boostTitle}>Boost this item</Text>
             <Text style={styles.boostText}>Show it first, so more buyers see it.</Text>
           </View>
-          <ChevronRight size={16} color={colors.textMuted} />
+          <ChevronRight size={16} color={colors.textMuted} style={rtlFlip} />
         </Tap>
       )}
 
@@ -468,7 +469,7 @@ export default function ProductDetailScreen() {
                 const last = i === categoryPath.length - 1;
                 return (
                   <React.Fragment key={c.slug}>
-                    {i > 0 && <ChevronRight size={14} color={colors.textMuted} style={styles.crumbSep} />}
+                    {i > 0 && <ChevronRight size={14} color={colors.textMuted} style={[styles.crumbSep, rtlFlip]} />}
                     <Tap
                       onPress={() => navigation.navigate("Tabs", { screen: "SearchTab", params: { categorySlug: c.slug } })}
                       hitSlop={{ top: 10, bottom: 10, left: 4, right: 4 }}
@@ -729,7 +730,7 @@ const useStyles = makeStyles((colors) => ({
   primaryButton: {
     flexDirection: "row",
     gap: spacing.xs + 2,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     borderRadius: radius.pill,
     height: 50,
     alignItems: "center",

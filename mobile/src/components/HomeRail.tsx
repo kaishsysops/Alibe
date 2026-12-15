@@ -8,6 +8,7 @@ import Tap from "./Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, fontSize, fontWeight } from "../theme/theme";
 import { FadeIn } from "./Motion";
+import { rtlFlip } from "../utils/rtl";
 
 const RAIL_CARD_WIDTH = 164;
 
@@ -36,7 +37,7 @@ export default function HomeRail({
         {onSeeAll && (
           <Tap style={styles.seeAll} onPress={onSeeAll} hitSlop={8}>
             <Text style={styles.seeAllText}>See all</Text>
-            <ChevronRight size={15} color={colors.primaryText} />
+            <ChevronRight size={15} color={colors.primaryText} style={rtlFlip} />
           </Tap>
         )}
       </View>

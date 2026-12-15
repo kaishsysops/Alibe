@@ -211,7 +211,7 @@ const useStyles = makeStyles((colors) => ({
   navItemActive: { backgroundColor: colors.primaryTint },
   navText: { flex: 1, fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.text },
   navTextActive: { color: colors.primaryText, fontWeight: fontWeight.bold },
-  count: { minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  count: { minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   countText: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, color: "#fff" },
   account: { borderTopWidth: 1, borderTopColor: colors.border, padding: spacing.md, gap: spacing.sm },
   accountRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 2 },

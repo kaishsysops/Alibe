@@ -344,6 +344,6 @@ const useStyles = makeStyles((colors) => ({
   seasonIcon: { width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center", marginBottom: 4 },
   saveBar: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.md, padding: spacing.md, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border },
   saveHint: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted },
-  saveButton: { flexDirection: "row", gap: spacing.sm, minWidth: 140, height: 44, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.lg },
+  saveButton: { flexDirection: "row", gap: spacing.sm, minWidth: 140, height: 44, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.lg },
   saveText: { color: "#fff", fontWeight: fontWeight.extrabold, fontSize: fontSize.base },
 }));

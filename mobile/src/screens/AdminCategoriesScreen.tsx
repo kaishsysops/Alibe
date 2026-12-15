@@ -19,6 +19,7 @@ import { spacing, radius, fontSize, fontWeight, cardShadow, contentWidth, contro
 import { useResponsive } from "../hooks/useResponsive";
 import StaffOnly from "../components/StaffOnly";
 import { useConsoleColumn, useConsolePage } from "../console/layout";
+import { rtlFlip } from "../utils/rtl";
 
 type Editing = { mode: "add"; parentId: string | null } | { mode: "edit"; category: AdminCategory };
 
@@ -177,7 +178,7 @@ function AdminCategoriesScreenInner() {
                 </Tap>
                 {trail.map((c, i) => (
                   <React.Fragment key={c.id}>
-                    <ChevronRight size={14} color={colors.textMuted} />
+                    <ChevronRight size={14} color={colors.textMuted} style={rtlFlip} />
                     <Tap onPress={() => navigation.navigate(route.name, { slug: c.slug })} scaleTo={0.96} disabled={i === trail.length - 1}>
                       <Text style={[styles.crumb, i === trail.length - 1 && styles.crumbOn]}>{c.name}</Text>
                     </Tap>
@@ -325,7 +326,7 @@ const useStyles = makeStyles((colors) => ({
   crumb: { fontSize: fontSize.sm, color: colors.primaryText, fontWeight: fontWeight.semibold },
   crumbOn: { color: colors.textMuted },
   title: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.5 },
-  add: { flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", height: controlHeight.secondary, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.primary, ...cardShadow },
+  add: { flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", height: controlHeight.secondary, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.primaryFill, ...cardShadow },
   addText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.base },
   stats: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   stat: { flexGrow: 1, flexBasis: 150, flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow },
@@ -354,7 +355,7 @@ const useStyles = makeStyles((colors) => ({
   iconBtn: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   label: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
   input: { height: controlHeight.input, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: spacing.md, fontSize: fontSize.md, color: colors.text, backgroundColor: colors.background },
-  save: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginTop: spacing.md },
+  save: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", marginTop: spacing.md },
   saveText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.md },
 }));
 

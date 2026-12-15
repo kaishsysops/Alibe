@@ -6,6 +6,7 @@ import { makeStyles } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
 import { ListingImage } from "./ListingCard";
 import Tap from "./Tap";
+import { rtlFlip } from "../utils/rtl";
 
 export default function ContentCard({
   title,
@@ -33,7 +34,7 @@ export default function ContentCard({
         {ctaLabel && (
           <View style={styles.cta}>
             <Text style={styles.ctaText}>{ctaLabel}</Text>
-            <ArrowRight size={14} color="#1A1A1A" />
+            <ArrowRight size={14} color="#1A1A1A" style={rtlFlip} />
           </View>
         )}
       </View>

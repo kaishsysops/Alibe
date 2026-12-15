@@ -25,6 +25,7 @@ import { AllCategoriesIcon, categoryLook } from "../theme/categoryIcons";
 import { useResponsive, MAX_CONTENT_WIDTH } from "../hooks/useResponsive";
 import AvatarPhoto from "../components/AvatarPhoto";
 import { AtollFilter } from "../components/IslandPicker";
+import { rtlFlip } from "../utils/rtl";
 
 const CONDITIONS: Array<Listing["condition"]> = ["NEW", "LIKE_NEW", "GOOD", "FAIR"];
 const SORTS: Array<{ key: ListingSort; label: string }> = [
@@ -351,7 +352,7 @@ export default function SearchScreen() {
 
   const searchBar = (
     <View style={[styles.searchBar, focused && styles.searchBarFocused]}>
-      <SearchIcon size={20} color={focused ? colors.primary : colors.textMuted} />
+      <SearchIcon size={20} color={focused ? colors.primaryText : colors.textMuted} />
       <TextInput
         style={styles.input}
         placeholder="Search items or sellers"
@@ -391,7 +392,7 @@ export default function SearchScreen() {
           current category (its X clears the category altogether). */}
       <View style={[styles.crumbs, { paddingHorizontal: isDesktopWeb ? 0 : gutter }]}>
         <Tap style={styles.crumbBack} onPress={() => setCategorySlug(crumbs[crumbs.length - 2]?.slug)} scaleTo={0.94} accessibilityLabel={`Back to ${crumbs[crumbs.length - 2]?.name ?? "all categories"}`}>
-          <ChevronLeft size={16} color={colors.text} strokeWidth={2.4} />
+          <ChevronLeft size={16} color={colors.text} strokeWidth={2.4} style={rtlFlip} />
           <Text style={styles.crumbBackText} numberOfLines={1}>
             {crumbs[crumbs.length - 2]?.name ?? "All"}
           </Text>
@@ -471,7 +472,7 @@ export default function SearchScreen() {
         {activeCategory && (
           <View style={styles.filterPath}>
             <Tap style={styles.filterBack} onPress={() => setCategorySlug(crumbs[crumbs.length - 2]?.slug)} scaleTo={0.94} accessibilityLabel={`Back to ${crumbs[crumbs.length - 2]?.name ?? "all categories"}`}>
-              <ChevronLeft size={16} color={colors.text} strokeWidth={2.4} />
+              <ChevronLeft size={16} color={colors.text} strokeWidth={2.4} style={rtlFlip} />
               <Text style={styles.filterBackText} numberOfLines={1}>
                 {crumbs[crumbs.length - 2]?.name ?? "All categories"}
               </Text>
@@ -506,7 +507,7 @@ export default function SearchScreen() {
                       {c.name}
                     </Text>
                     <Text style={styles.filterCatCount}>{(c.listingCount ?? 0).toLocaleString("en-US")}</Text>
-                    {deeper && <ChevronRight size={16} color={colors.textMuted} />}
+                    {deeper && <ChevronRight size={16} color={colors.textMuted} style={rtlFlip} />}
                   </Tap>
                 );
               })}
@@ -850,7 +851,7 @@ export default function SearchScreen() {
                 )}
               </View>
               {(c.listingCount ?? 0) > 0 && <Text style={styles.subMeta}>{(c.listingCount ?? 0).toLocaleString("en-US")}</Text>}
-              <ChevronRight size={16} color={colors.textMuted} />
+              <ChevronRight size={16} color={colors.textMuted} style={rtlFlip} />
             </Tap>
           );
         })}
@@ -1007,7 +1008,7 @@ const useStyles = makeStyles((colors) => ({
   crumbs: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   crumbBack: { flexDirection: "row", alignItems: "center", gap: 2, flexShrink: 1, height: 44, paddingLeft: spacing.sm, paddingRight: spacing.md, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   crumbBackText: { flexShrink: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
-  crumbCurrent: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1, backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: spacing.md, height: 44 },
+  crumbCurrent: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1, backgroundColor: colors.primaryFill, borderRadius: radius.pill, paddingHorizontal: spacing.md, height: 44 },
   crumbCurrentText: { flexShrink: 1, fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.inverseText },
   subCard: { flexDirection: "row", alignItems: "center", gap: spacing.sm, backgroundColor: colors.card, borderRadius: radius.md, paddingVertical: spacing.sm, paddingLeft: spacing.sm, paddingRight: spacing.md, ...cardShadow },
   subIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" },
@@ -1020,13 +1021,13 @@ const useStyles = makeStyles((colors) => ({
   understandChips: { flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 4 },
   understandChip: { backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: 3 },
   understandChipText: { fontSize: fontSize.caption, fontWeight: fontWeight.semibold, color: colors.text },
-  understandApply: { backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: spacing.md + 2, height: 38, alignItems: "center", justifyContent: "center" },
+  understandApply: { backgroundColor: colors.primaryFill, borderRadius: radius.pill, paddingHorizontal: spacing.md + 2, height: 38, alignItems: "center", justifyContent: "center" },
   understandApplyText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.sm },
   // Stacked so long names fit even in the narrow desktop panel.
   filterPath: { gap: spacing.xs, marginBottom: spacing.sm, alignItems: "flex-start" },
   filterBack: { flexDirection: "row", alignItems: "center", gap: 2, maxWidth: "100%", height: 32, paddingRight: spacing.sm },
   filterBackText: { flexShrink: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted },
-  filterCurrent: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "stretch", height: 44, paddingHorizontal: spacing.sm + 4, borderRadius: radius.md, backgroundColor: colors.primary },
+  filterCurrent: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "stretch", height: 44, paddingHorizontal: spacing.sm + 4, borderRadius: radius.md, backgroundColor: colors.primaryFill },
   filterCurrentText: { flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.inverseText },
   filterCatList: { borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
   filterCatRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, minHeight: 48, paddingHorizontal: spacing.sm + 2 },
@@ -1055,7 +1056,7 @@ const useStyles = makeStyles((colors) => ({
   input: { flex: 1, height: "100%", fontSize: fontSize.md, color: colors.text, outlineStyle: "none" as any },
   clearInput: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   filtersButton: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  filtersButtonActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  filtersButtonActive: { backgroundColor: colors.primaryFill, borderColor: colors.primaryFill },
   filterBadge: { position: "absolute", top: 4, right: 4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.text, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   filterBadgeText: { color: colors.inverseText, fontSize: fontSize.micro, fontWeight: fontWeight.extrabold },
   filterCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...cardShadow, marginBottom: spacing.xl },
@@ -1066,7 +1067,7 @@ const useStyles = makeStyles((colors) => ({
   priceDash: { color: colors.textMuted, fontSize: fontSize.sm },
   resetButton: { alignSelf: "flex-start", paddingVertical: spacing.xs },
   resetText: { color: colors.primaryText, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
-  doneButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, backgroundColor: colors.primary, borderRadius: radius.pill, height: controlHeight.primary, marginTop: spacing.sm },
+  doneButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, backgroundColor: colors.primaryFill, borderRadius: radius.pill, height: controlHeight.primary, marginTop: spacing.sm },
   doneText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.md },
   chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.md, height: 38, justifyContent: "center", borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   chipActive: { backgroundColor: colors.text, borderColor: colors.text },

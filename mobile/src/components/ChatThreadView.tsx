@@ -30,6 +30,7 @@ import TrustBadge from "./TrustBadge";
 import { appIsVisible } from "../utils/visibility";
 import { useSite } from "../api/SiteContext";
 import { payoutNote, payoutShort } from "../utils/fees";
+import { rtlFlip } from "../utils/rtl";
 
 // An open chat checks for new messages every 4 seconds while it's on screen.
 const POLL_INTERVAL_MS = 4000;
@@ -437,7 +438,7 @@ export default function ChatThreadView({
             {listing.status === "RESERVED" ? "  ·  Reserved" : listing.status === "SOLD" ? "  ·  Sold" : ""}
           </Text>
         </View>
-        {showContactButtons && other && isBuyer ? <ContactIconButtons contact={other} listingTitle={listing.title} size={36} /> : <ChevronRight size={18} color={colors.textMuted} />}
+        {showContactButtons && other && isBuyer ? <ContactIconButtons contact={other} listingTitle={listing.title} size={36} /> : <ChevronRight size={18} color={colors.textMuted} style={rtlFlip} />}
       </Tap>
 
       {/* Who you're talking to, in one line: the other person's trust level. */}
@@ -450,16 +451,16 @@ export default function ChatThreadView({
       {order && order.status !== "CANCELLED" && (
         <FadeIn key={order.status} distance={-8}>
         <Tap style={[styles.orderBar, orderNeedsMe && styles.orderBarAction]} onPress={() => navigation.navigate("OrderDetail", { id: order.id })} scaleTo={0.98}>
-          <Package size={20} color={orderNeedsMe ? "#fff" : colors.primary} />
+          <Package size={20} color={orderNeedsMe ? "#fff" : colors.primaryText} />
           <Text style={[styles.orderBarText, orderNeedsMe && { color: "#fff" }]} numberOfLines={1}>
             {orderBarLabel}
           </Text>
           {orderNeedsMe ? (
             <Nudge>
-              <ChevronRight size={18} color="#fff" />
+              <ChevronRight size={18} color="#fff" style={rtlFlip} />
             </Nudge>
           ) : (
-            <ChevronRight size={18} color={colors.primaryText} />
+            <ChevronRight size={18} color={colors.primaryText} style={rtlFlip} />
           )}
         </Tap>
         </FadeIn>
@@ -677,7 +678,7 @@ const useStyles = makeStyles((colors) => ({
   sellSheetTotal: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
   keepNote: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: fontSize.sm * 1.45 },
   offerKeep: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
-  sellSheetBtn: { height: 52, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  sellSheetBtn: { height: 52, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   sellSheetBtnText: { color: "#fff", fontSize: fontSize.base, fontWeight: fontWeight.bold },
   payTip: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, marginHorizontal: spacing.md, marginTop: spacing.sm, padding: spacing.sm + 4, borderRadius: radius.md, backgroundColor: `${colors.gold}1F` },
   payTipText: { flex: 1, fontSize: fontSize.sm, lineHeight: 19, color: colors.text },
@@ -696,10 +697,10 @@ const useStyles = makeStyles((colors) => ({
   listingPrice: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text, marginTop: 1 },
   trustRow: { paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   orderBar: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, marginHorizontal: spacing.md, marginTop: spacing.sm, paddingHorizontal: spacing.md, minHeight: 48, borderRadius: radius.md, backgroundColor: colors.primaryTint },
-  orderBarAction: { backgroundColor: colors.primary },
+  orderBarAction: { backgroundColor: colors.primaryFill },
   orderBarText: { flex: 1, fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.primaryText },
   actionStrip: { flexDirection: "row", gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: colors.background },
-  stripPrimary: { backgroundColor: colors.primary },
+  stripPrimary: { backgroundColor: colors.primaryFill },
   stripButton: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.sm + 4, height: 34, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
   stripText: { color: colors.primaryText, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
   listContent: { paddingHorizontal: spacing.md, paddingVertical: spacing.md, gap: 6 },
@@ -713,7 +714,7 @@ const useStyles = makeStyles((colors) => ({
   bubbleRowMine: { justifyContent: "flex-end" },
   bubble: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: 6, borderRadius: 20 },
   bubbleTheirs: { backgroundColor: colors.card, borderBottomLeftRadius: 6 },
-  bubbleMine: { backgroundColor: colors.primary, borderBottomRightRadius: 6 },
+  bubbleMine: { backgroundColor: colors.primaryFill, borderBottomRightRadius: 6 },
   bubbleFailed: { backgroundColor: colors.danger },
   bubbleText: { fontSize: fontSize.md, color: colors.text, lineHeight: fontSize.md * 1.35 },
   bubbleTextMine: { color: "#fff" },
@@ -772,6 +773,6 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.background,
     outlineStyle: "none" as any,
   },
-  sendButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  sendButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   sendButtonDisabled: { opacity: 0.4 },
 }));

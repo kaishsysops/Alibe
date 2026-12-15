@@ -72,7 +72,7 @@ function SingleBadge({ badge: b, size }: { badge: SellerBadge; size: number }) {
   if (b === "PREMIUM") return <Crown size={size} color="#fff" fill={colors.gold} strokeWidth={1.6} accessibilityLabel="Premium seller" />;
   if (b === "STORE")
     return (
-      <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }} accessibilityLabel="Registered store">
+      <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" }} accessibilityLabel="Registered store">
         <Store size={size * 0.62} color="#fff" strokeWidth={2.4} />
       </View>
     );

@@ -130,7 +130,7 @@ export default function BoostScreen() {
             </View>
             <Text style={styles.lockedTitle}>Boosts are for verified sellers</Text>
             <Text style={styles.lockedText}>It keeps the top of Alibe trustworthy. Verifying is free and takes a minute.</Text>
-            <Tap style={[styles.button, { backgroundColor: colors.primary, alignSelf: "stretch" }]} onPress={() => navigation.navigate("Verify")} scaleTo={0.97}>
+            <Tap style={[styles.button, { backgroundColor: colors.primaryFill, alignSelf: "stretch" }]} onPress={() => navigation.navigate("Verify")} scaleTo={0.97}>
               <Text style={styles.buttonText}>Get verified</Text>
             </Tap>
           </FadeIn>
@@ -158,7 +158,7 @@ export default function BoostScreen() {
               const on = !useFree && days === p.days;
               return (
                 <Tap key={p.days} style={[styles.option, on && styles.optionOn]} onPress={() => (setUseFree(false), setDays(p.days))} scaleTo={0.98} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-                  <View style={[styles.optionIcon, on && { backgroundColor: colors.primary }]}>
+                  <View style={[styles.optionIcon, on && { backgroundColor: colors.primaryFill }]}>
                     <Text style={[styles.optionDays, on && { color: "#fff" }]}>{p.days}</Text>
                   </View>
                   <View style={{ flex: 1 }}>
@@ -182,7 +182,7 @@ export default function BoostScreen() {
                 </Tap>
               );
             })}
-            <Tap style={[styles.button, { backgroundColor: useFree ? colors.gold : colors.primary }]} onPress={() => buy()} disabled={buying} scaleTo={0.97}>
+            <Tap style={[styles.button, { backgroundColor: useFree ? colors.gold : colors.primaryFill }]} onPress={() => buy()} disabled={buying} scaleTo={0.97}>
               {buying ? <ActivityIndicator color={useFree ? colors.onGold : "#fff"} /> : <Text style={[styles.buttonText, useFree && { color: colors.onGold }]}>{useFree ? "Boost now, free" : `Continue · MVR ${price(days).toLocaleString("en-US")}`}</Text>}
             </Tap>
             <Text style={styles.small}>{useFree ? "Starts straight away." : "Pay by bank transfer on the next step. Your boost starts once we've confirmed it."}</Text>
@@ -232,7 +232,7 @@ const useStyles = makeStyles((colors) => ({
   optionNote: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
   wasPrice: { fontSize: fontSize.caption, color: colors.textMuted, textDecorationLine: "line-through" },
   optionPrice: { fontSize: fontSize.base, fontWeight: fontWeight.extrabold, color: colors.text },
-  popular: { paddingHorizontal: 7, height: 18, borderRadius: 9, backgroundColor: colors.primary, justifyContent: "center" },
+  popular: { paddingHorizontal: 7, height: 18, borderRadius: 9, backgroundColor: colors.primaryFill, justifyContent: "center" },
   popularText: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, color: "#fff" },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
   button: { height: controlHeight.primary, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginTop: spacing.sm },

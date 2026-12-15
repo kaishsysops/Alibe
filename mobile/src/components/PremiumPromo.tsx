@@ -8,6 +8,7 @@ import { useAuth } from "../api/AuthContext";
 import Tap from "./Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/theme";
+import { rtlFlip } from "../utils/rtl";
 
 // One fetch of the seller's standing shared by every promo on screen, kept
 // for a minute.
@@ -52,7 +53,7 @@ export default function PremiumPromo({ variant = "card", style }: { variant?: "c
         <Text style={styles.bannerText} numberOfLines={2}>
           <Text style={styles.bannerStrong}>Go Premium</Text> · {me.premiumFreeBoosts} free boosts a month and your newest items shown near the top
         </Text>
-        <ChevronRight size={16} color={colors.goldText} />
+        <ChevronRight size={16} color={colors.goldText} style={rtlFlip} />
       </Tap>
     );
   }
@@ -90,7 +91,7 @@ export default function PremiumPromo({ variant = "card", style }: { variant?: "c
         </Text>
         <View style={styles.cta}>
           <Text style={styles.ctaText}>{me.approved ? "Go Premium" : "Get verified first"}</Text>
-          <ChevronRight size={16} color={colors.onGold} />
+          <ChevronRight size={16} color={colors.onGold} style={rtlFlip} />
         </View>
       </View>
     </Tap>

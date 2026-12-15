@@ -5,6 +5,7 @@ import { Search, ArrowRight } from "lucide-react-native";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize } from "../theme/theme";
 import Tap from "./Tap";
+import { rtlFlip } from "../utils/rtl";
 
 export default function HomeSearchBar({ onSubmit, style }: { onSubmit: (query: string) => void; style?: object }) {
   const styles = useStyles();
@@ -27,7 +28,7 @@ export default function HomeSearchBar({ onSubmit, style }: { onSubmit: (query: s
       />
       {query.trim().length > 0 && (
         <Tap style={styles.button} onPress={submit} hitSlop={8} scaleTo={0.88} accessibilityLabel="Search">
-          <ArrowRight size={17} color="#fff" />
+          <ArrowRight size={17} color="#fff" style={rtlFlip} />
         </Tap>
       )}
     </View>
@@ -58,7 +59,7 @@ const useStyles = makeStyles((colors) => ({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryFill,
     alignItems: "center",
     justifyContent: "center",
   },

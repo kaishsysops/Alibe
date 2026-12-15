@@ -22,6 +22,7 @@ import { WhatsAppIcon, ViberIcon } from "../components/BrandIcons";
 import AvatarPhoto from "../components/AvatarPhoto";
 import { useAuthMethods } from "../hooks/useAuthMethods";
 import PremiumPromo from "../components/PremiumPromo";
+import { rtlFlip } from "../utils/rtl";
 
 export default function ProfileScreen() {
   const { phone: phoneSignIn } = useAuthMethods();
@@ -184,7 +185,7 @@ export default function ProfileScreen() {
               </View>
               <Text style={styles.menuLabel}>{item.label}</Text>
               {typeof item.value === "string" ? <Text style={styles.menuValue}>{item.value}</Text> : item.value}
-              <ChevronRight size={16} color={colors.textMuted} />
+              <ChevronRight size={16} color={colors.textMuted} style={rtlFlip} />
             </Tap>
             </React.Fragment>
           ))}

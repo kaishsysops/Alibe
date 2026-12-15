@@ -59,6 +59,10 @@ export function buildColors(accent: string, scheme: Scheme = "light") {
     // The accent as text or a small icon: links, "See all", "Edit", tinted
     // labels. Raw Sunset orange is only 2.9:1 on the page; this reaches 4.5:1.
     primaryText: readableOn(accent, background),
+    // The accent as a fill under white text or icons (buttons, chips, the send
+    // button, my chat bubbles): darkened just enough for white to reach 4.5:1.
+    // Raw `primary` stays for the brand moments: wordmark, tab bar, big type.
+    primaryFill: readableOn(accent, "#FFFFFF"),
     primaryDark: mix(accent, "#000000", 0.18),
     primaryLight: dark ? mix(accent, background, 0.55) : mix(accent, "#FFFFFF", 0.7),
     // Soft accent wash for selected rows/chips; mixed into the surface colour

@@ -238,7 +238,7 @@ const useStyles = makeStyles((colors) => ({
   description: { fontSize: fontSize.md, color: colors.textMuted, marginTop: spacing.xs, lineHeight: fontSize.md * 1.4 },
   outline: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, height: controlHeight.secondary, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border },
   outlineText: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
-  primary: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginTop: spacing.md },
+  primary: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", marginTop: spacing.md },
   primaryText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.lg },
   buyNote: { fontSize: fontSize.caption, color: colors.textMuted, textAlign: "center", marginTop: -spacing.sm },
   link: { alignItems: "center", paddingTop: spacing.md, paddingBottom: spacing.xs },

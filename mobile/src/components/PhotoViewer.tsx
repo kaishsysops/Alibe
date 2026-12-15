@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react-native";
 import { mediaUrl } from "../api/client";
 import Tap from "./Tap";
 import { spacing, fontSize, fontWeight } from "../theme/theme";
+import { rtlFlip } from "../utils/rtl";
 
 const MAX_ZOOM = 4;
 const DOUBLE_TAP_ZOOM = 2.5;
@@ -124,10 +125,10 @@ export default function PhotoViewer({ images, start, onClose }: { images: string
             {Platform.OS === "web" && (
               <>
                 <Tap style={[styles.button, styles.arrow, { left: spacing.md }]} onPress={() => step(-1)} scaleTo={0.88} accessibilityLabel="Previous photo">
-                  <ChevronLeft size={24} color="#fff" />
+                  <ChevronLeft size={24} color="#fff" style={rtlFlip} />
                 </Tap>
                 <Tap style={[styles.button, styles.arrow, { right: spacing.md }]} onPress={() => step(1)} scaleTo={0.88} accessibilityLabel="Next photo">
-                  <ChevronRight size={24} color="#fff" />
+                  <ChevronRight size={24} color="#fff" style={rtlFlip} />
                 </Tap>
               </>
             )}

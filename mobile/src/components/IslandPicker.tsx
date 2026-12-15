@@ -10,6 +10,7 @@ import { Sheet } from "./Sheet";
 import Tap from "./Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, controlHeight } from "../theme/theme";
+import { rtlFlip } from "../utils/rtl";
 
 // ---- helpers shared by every screen that asks "which island?" ----------------
 
@@ -154,7 +155,7 @@ export default function IslandPicker(props: Props) {
                   setQuery("");
                 }}
               >
-                <MapPin size={16} color={on ? colors.primary : colors.textMuted} />
+                <MapPin size={16} color={on ? colors.primaryText : colors.textMuted} />
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.resultTitle, on && { color: colors.primaryText }]}>{island?.name ?? atoll.name}</Text>
                   {island && <Text style={styles.resultMeta}>{atoll.name}</Text>}
@@ -189,7 +190,7 @@ export default function IslandPicker(props: Props) {
               {atollMode ? (
                 <ScrollView showsHorizontalScrollIndicator={false} style={{ maxHeight: mapHeight }} showsVerticalScrollIndicator={false} nestedScrollEnabled>
                   <Tap style={[styles.atollRow, !props.value && styles.atollRowOn]} onPress={() => pickAtoll(undefined)} scaleTo={0.97}>
-                    <Globe2 size={15} color={!props.value ? colors.primary : colors.textMuted} />
+                    <Globe2 size={15} color={!props.value ? colors.primaryText : colors.textMuted} />
                     <Text style={[styles.atollRowText, !props.value && { color: colors.primaryText }]}>Anywhere</Text>
                   </Tap>
                   {atolls.map((a) => {
@@ -296,7 +297,7 @@ export function AtollFilter({ atolls: unsorted, value, onChange }: { atolls: Ato
           const on = row.id === (value ?? undefined);
           return (
             <Tap key={row.id ?? "any"} style={[styles.filterRow, on && styles.atollRowOn]} onPress={() => onChange(row.id)} scaleTo={0.98} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-              {row.id ? null : <Globe2 size={14} color={on ? colors.primary : colors.textMuted} />}
+              {row.id ? null : <Globe2 size={14} color={on ? colors.primaryText : colors.textMuted} />}
               <Text style={[styles.atollRowText, on && { color: colors.primaryText }]} numberOfLines={1}>
                 {row.label}
               </Text>
@@ -365,7 +366,7 @@ export function IslandField({ atolls, value, onChange, placeholder = "Choose an 
           )}
         </View>
         <Text style={styles.fieldAction}>Change</Text>
-        <ChevronRight size={16} color={colors.textMuted} />
+        <ChevronRight size={16} color={colors.textMuted} style={rtlFlip} />
       </Tap>
       <IslandPickerSheet visible={open} onClose={() => setOpen(false)} atolls={atolls} value={value} onChange={onChange} />
     </>
@@ -383,7 +384,7 @@ const useStyles = makeStyles((colors) => ({
   empty: { fontSize: fontSize.sm, color: colors.textMuted, paddingVertical: spacing.md, textAlign: "center" },
   popular: { gap: spacing.sm, paddingVertical: spacing.md },
   chip: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: spacing.md, height: 36, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipOn: { backgroundColor: colors.primaryFill, borderColor: colors.primaryFill },
   chipText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
   chipTextOn: { color: colors.inverseText },
   atlas: { flexDirection: "row", gap: spacing.md, alignItems: "flex-start" },
@@ -394,7 +395,7 @@ const useStyles = makeStyles((colors) => ({
   atollMeta: { fontSize: fontSize.caption, color: colors.textMuted, textAlign: "center", marginTop: 1 },
   islands: { gap: 6 },
   island: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6, paddingHorizontal: spacing.md, height: 40, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  islandOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  islandOn: { backgroundColor: colors.primaryFill, borderColor: colors.primaryFill },
   islandText: { flexShrink: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
   islandTextOn: { color: colors.inverseText, fontWeight: fontWeight.bold },
   atollRow: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.sm + 2, minHeight: 36, paddingVertical: 6, borderRadius: radius.md },
@@ -402,13 +403,13 @@ const useStyles = makeStyles((colors) => ({
   atollRowText: { flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
   hint: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: spacing.sm },
   filterWrap: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start" },
-  expandBadge: { position: "absolute", right: -4, bottom: -4, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.card },
+  expandBadge: { position: "absolute", right: -4, bottom: -4, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.card },
   bigHint: { fontSize: fontSize.sm, color: colors.textMuted, marginBottom: spacing.sm },
   anywhere: { paddingHorizontal: spacing.lg, backgroundColor: colors.primaryTint },
   filterList: { flex: 1, maxHeight: 150, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   filterRow: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.sm + 2, height: 34 },
   orList: { fontSize: fontSize.caption, color: colors.textMuted, textAlign: "center", marginTop: spacing.sm, marginBottom: 6 },
-  done: { backgroundColor: colors.primary, borderRadius: radius.pill, height: controlHeight.primary, alignItems: "center", justifyContent: "center", marginTop: spacing.sm },
+  done: { backgroundColor: colors.primaryFill, borderRadius: radius.pill, height: controlHeight.primary, alignItems: "center", justifyContent: "center", marginTop: spacing.sm },
   doneText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.md },
   field: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, padding: spacing.sm, paddingRight: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background },
   fieldTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },

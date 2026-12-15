@@ -160,7 +160,7 @@ const useStyles = makeStyles((colors) => ({
   divider: { width: 1, height: 22, backgroundColor: colors.border, marginHorizontal: spacing.sm + 2 },
   input: { flex: 1, height: "100%", fontSize: fontSize.md, color: colors.text, outlineStyle: "none" as any },
   hint: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: spacing.sm, lineHeight: fontSize.caption * 1.45 },
-  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginTop: spacing.lg },
+  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", marginTop: spacing.lg },
   buttonDisabled: { opacity: 0.45 },
   buttonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.lg },
   link: { alignItems: "center", paddingTop: spacing.lg },

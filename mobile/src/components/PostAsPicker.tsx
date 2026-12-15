@@ -32,8 +32,8 @@ export default function PostAsPicker({ asStore, onChange, style }: { asStore: bo
               {o.logo ? (
                 <Image source={{ uri: mediaUrl(o.logo) }} style={styles.logo} contentFit="cover" />
               ) : (
-                <View style={[styles.icon, on && { backgroundColor: colors.primary }]}>
-                  <o.Icon size={18} color={on ? "#fff" : colors.primary} />
+                <View style={[styles.icon, on && { backgroundColor: colors.primaryFill }]}>
+                  <o.Icon size={18} color={on ? "#fff" : colors.primaryText} />
                 </View>
               )}
               <View style={{ flex: 1, minWidth: 0 }}>
@@ -42,7 +42,7 @@ export default function PostAsPicker({ asStore, onChange, style }: { asStore: bo
                 </Text>
                 <Text style={styles.text}>{o.text}</Text>
               </View>
-              <View style={[styles.radio, on && { backgroundColor: colors.primary, borderColor: colors.primary }]}>{on && <Check size={12} color="#fff" strokeWidth={3.4} />}</View>
+              <View style={[styles.radio, on && { backgroundColor: colors.primaryFill, borderColor: colors.primaryFill }]}>{on && <Check size={12} color="#fff" strokeWidth={3.4} />}</View>
             </Tap>
           );
         })}

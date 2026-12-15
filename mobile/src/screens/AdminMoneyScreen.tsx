@@ -546,7 +546,7 @@ const useStyles = makeStyles((colors) => ({
   tabOn: { backgroundColor: colors.text },
   tabText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textMuted },
   tabTextOn: { color: colors.inverseText },
-  tabCount: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  tabCount: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   tabCountText: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, color: "#fff" },
   filters: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: spacing.sm },
   chip: { paddingHorizontal: 14, height: 34, justifyContent: "center", borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
@@ -572,7 +572,7 @@ const useStyles = makeStyles((colors) => ({
   link: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, height: 34, borderRadius: 17, backgroundColor: colors.primaryTint },
   linkText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "flex-end", marginTop: spacing.xs },
-  actionButton: { flexGrow: 1, minWidth: 130, maxWidth: 260, height: 44, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  actionButton: { flexGrow: 1, minWidth: 130, maxWidth: 260, height: 44, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   secondary: { backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border },
   actionText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.sm },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md + 4, gap: spacing.sm, ...cardShadow },
@@ -592,7 +592,7 @@ const useStyles = makeStyles((colors) => ({
   moneyField: { flexDirection: "row", alignItems: "center", height: controlHeight.input, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.background, paddingHorizontal: spacing.sm + 4, gap: 6 },
   moneyPrefix: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textMuted },
   moneyInput: { flex: 1, minWidth: 0, height: "100%", fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text, outlineStyle: "none" as any },
-  saveButton: { flexDirection: "row", gap: spacing.sm, height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", alignSelf: "center", width: "100%", maxWidth: 360, marginTop: spacing.sm },
+  saveButton: { flexDirection: "row", gap: spacing.sm, height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", alignSelf: "center", width: "100%", maxWidth: 360, marginTop: spacing.sm },
   saveText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.md },
 }));
 

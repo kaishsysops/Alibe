@@ -219,7 +219,7 @@ function SaleRow({ sale, onDone }: { sale: CardSale; onDone: () => void }) {
               Chargeback, or a refund decided after the seller was paid? The seller will owe {formatMvr(sale.amount - sale.fee)}: it comes out of their next payouts, and their Alibe Pay pauses until it's settled. Alibe gives up its fee, so it ends up even.
             </Text>
             <Tap style={styles.checkRow} onPress={() => setRefundBuyer(!refundBuyer)} scaleTo={0.98}>
-              <View style={[styles.check, refundBuyer && { backgroundColor: colors.primary, borderColor: colors.primary }]}>{refundBuyer && <CheckCircle2 size={14} color="#fff" />}</View>
+              <View style={[styles.check, refundBuyer && { backgroundColor: colors.primaryFill, borderColor: colors.primaryFill }]}>{refundBuyer && <CheckCircle2 size={14} color="#fff" />}</View>
               <Text style={styles.boxText}>Alibe still needs to refund the buyer (leave off for a chargeback: the bank already took it)</Text>
             </Tap>
             <View style={styles.actionRow}>
@@ -256,7 +256,7 @@ const useStyles = makeStyles((colors) => ({
   account: { flexShrink: 1, fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
   actionRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
   input: { flexGrow: 1, flexBasis: 180, height: controlHeight.secondary, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: spacing.md, fontSize: fontSize.base, color: colors.text, backgroundColor: colors.background },
-  button: { height: controlHeight.secondary, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  button: { height: controlHeight.secondary, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#fff", fontSize: fontSize.base, fontWeight: fontWeight.bold },
   secondary: { backgroundColor: colors.background, borderWidth: 1.5, borderColor: colors.border },
   checkRow: { flexDirection: "row", gap: spacing.sm, alignItems: "center" },

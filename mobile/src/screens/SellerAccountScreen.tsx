@@ -20,6 +20,7 @@ import FirstTimeTip from "../components/FirstTimeTip";
 import { SiteBanners } from "../components/Seasonal";
 import { discounted, useDiscount } from "../api/SiteContext";
 import CardPaymentsSettings from "../components/CardPaymentsSettings";
+import { rtlFlip } from "../utils/rtl";
 
 type Period = "MONTHLY" | "YEARLY";
 const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
@@ -200,7 +201,7 @@ export default function SellerAccountScreen() {
             const on = me.kind === k;
             return (
               <Tap key={k} style={[styles.kind, on && styles.kindOn]} onPress={() => switchKind(k)} scaleTo={0.97} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-                <Icon size={20} color={on ? colors.primary : colors.textMuted} />
+                <Icon size={20} color={on ? colors.primaryText : colors.textMuted} />
                 <Text style={[styles.kindLabel, on && { color: colors.primaryText }]}>{label}</Text>
                 <Text style={styles.kindSub}>{sub}</Text>
               </Tap>
@@ -232,7 +233,7 @@ export default function SellerAccountScreen() {
                       : "Optional. Verified sellers' posts never wait for a check."}
               </Text>
             </View>
-            {me.verifyApplication?.status === "PENDING" ? <Clock size={18} color={colors.primaryText} /> : <ChevronRight size={18} color={colors.textMuted} />}
+            {me.verifyApplication?.status === "PENDING" ? <Clock size={18} color={colors.primaryText} /> : <ChevronRight size={18} color={colors.textMuted} style={rtlFlip} />}
           </Tap>
         ) : (
           <Tap style={styles.row} onPress={() => (me.storeLive && me.store ? navigation.navigate("Store", { slug: me.store.slug }) : navigation.navigate("StoreApply"))} scaleTo={0.98}>
@@ -253,7 +254,7 @@ export default function SellerAccountScreen() {
                         : "Business name, logo, registration and ID."}
               </Text>
             </View>
-            {me.storeLive ? <ExternalLink size={17} color={colors.textMuted} /> : <ChevronRight size={18} color={colors.textMuted} />}
+            {me.storeLive ? <ExternalLink size={17} color={colors.textMuted} /> : <ChevronRight size={18} color={colors.textMuted} style={rtlFlip} />}
           </Tap>
         )}
 

@@ -142,6 +142,6 @@ const useStyles = makeStyles((colors) => ({
   rule: { flexDirection: "row", alignItems: "center", gap: 6 },
   ruleDot: { width: 16, height: 16, borderRadius: 8, borderWidth: 1.5, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
   ruleText: { fontSize: fontSize.caption, color: colors.textMuted, fontWeight: fontWeight.semibold },
-  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginTop: spacing.lg },
+  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", marginTop: spacing.lg },
   buttonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.md },
 }));

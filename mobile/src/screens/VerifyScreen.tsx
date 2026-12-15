@@ -81,7 +81,7 @@ export default function VerifyScreen() {
           {PERKS.map(({ Icon, title, text }) => (
             <View key={title} style={styles.perk}>
               <View style={[styles.perkIcon, me?.verified && { backgroundColor: `${colors.success}1A` }]}>
-                <Icon size={18} color={me?.verified ? colors.success : colors.primary} />
+                <Icon size={18} color={me?.verified ? colors.success : colors.primaryText} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.perkTitle}>{title}</Text>
@@ -147,6 +147,6 @@ const useStyles = makeStyles((colors) => ({
   status: { flexDirection: "row", gap: spacing.sm + 4, padding: spacing.md, borderRadius: radius.lg, alignItems: "flex-start" },
   statusTitle: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text },
   statusText: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2, lineHeight: 19 },
-  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.md },
 }));

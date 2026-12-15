@@ -18,6 +18,7 @@ import { Colors, spacing, radius, fontSize, fontWeight, cardShadow, contentWidth
 import { useResponsive } from "../hooks/useResponsive";
 import { timeAgo } from "../utils/time";
 import FirstTimeTip from "../components/FirstTimeTip";
+import { rtlFlip } from "../utils/rtl";
 
 export function orderStatusMeta(status: OrderStatus, role: "BUYER" | "SELLER", colors: Colors) {
   switch (status) {
@@ -173,7 +174,7 @@ export default function OrdersScreen() {
                 <Text style={styles.actionPillText}>Open</Text>
               </View>
             ) : (
-              <ChevronRight size={18} color={colors.textMuted} />
+              <ChevronRight size={18} color={colors.textMuted} style={rtlFlip} />
             )}
           </Tap>
           </FadeIn>
@@ -214,7 +215,7 @@ const useStyles = makeStyles((colors) => ({
   tabActive: { backgroundColor: colors.text },
   tabText: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.textMuted },
   tabTextActive: { color: colors.inverseText },
-  actionPill: { paddingHorizontal: 14, height: 32, borderRadius: 16, backgroundColor: colors.primary, justifyContent: "center" },
+  actionPill: { paddingHorizontal: 14, height: 32, borderRadius: 16, backgroundColor: colors.primaryFill, justifyContent: "center" },
   actionPillText: { color: "#fff", fontSize: fontSize.caption, fontWeight: fontWeight.extrabold },
   steps: { flexDirection: "row", alignItems: "center", gap: 3 },
   stepDot: { width: 14, height: 4, borderRadius: 2 },

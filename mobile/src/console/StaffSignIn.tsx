@@ -118,7 +118,7 @@ const useStyles = makeStyles((colors) => ({
   label: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text, marginBottom: 6 },
   field: { flexDirection: "row", alignItems: "center", gap: spacing.sm, height: controlHeight.input, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: spacing.md, backgroundColor: colors.background },
   input: { flex: 1, height: "100%", fontSize: fontSize.md, color: colors.text, outlineStyle: "none" as any },
-  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginTop: spacing.lg },
+  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", marginTop: spacing.lg },
   buttonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.md },
   help: { fontSize: fontSize.caption, color: colors.textMuted, textAlign: "center", marginTop: spacing.md, lineHeight: 17 },
 }));

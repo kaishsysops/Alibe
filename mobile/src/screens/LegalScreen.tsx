@@ -11,6 +11,7 @@ import { spacing, fontSize, fontWeight, lineHeight, contentWidth, radius } from 
 import { useResponsive } from "../hooks/useResponsive";
 import { useSite } from "../api/SiteContext";
 import { feeBandsText } from "../utils/fees";
+import { rtlFlip } from "../utils/rtl";
 
 // Privacy policy and terms, in plain language. Both app stores require a
 // privacy policy link; the web app serves these at /privacy and /terms.
@@ -131,7 +132,7 @@ export default function LegalScreen() {
       <ScrollView contentContainerStyle={[styles.body, { paddingHorizontal: gutter }]} showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}>
         {isDesktopWeb && (
           <Tap style={styles.back} onPress={goBack} scaleTo={0.96} accessibilityLabel="Go back">
-            <ChevronLeft size={18} color={colors.text} strokeWidth={2.4} />
+            <ChevronLeft size={18} color={colors.text} strokeWidth={2.4} style={rtlFlip} />
             <Text style={styles.backText}>Back</Text>
           </Tap>
         )}

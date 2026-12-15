@@ -98,7 +98,7 @@ const useStyles = makeStyles((colors) => ({
   title: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text, textAlign: "center" },
   message: { fontSize: fontSize.base, color: colors.textMuted, textAlign: "center", marginTop: spacing.xs, lineHeight: fontSize.base * 1.4 },
   buttonRow: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.lg, width: "100%" },
-  button: { flex: 1, backgroundColor: colors.primary, borderRadius: radius.pill, paddingVertical: spacing.sm + 4, alignItems: "center" },
+  button: { flex: 1, backgroundColor: colors.primaryFill, borderRadius: radius.pill, paddingVertical: spacing.sm + 4, alignItems: "center" },
   buttonDestructive: { backgroundColor: colors.danger },
   buttonCancel: { backgroundColor: colors.background },
   buttonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.base },

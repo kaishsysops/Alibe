@@ -12,6 +12,7 @@ import Tap from "../components/Tap";
 import { FadeIn } from "../components/Motion";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow, contentWidth } from "../theme/theme";
+import { rtlFlip } from "../utils/rtl";
 
 // alibe.online/status: is Alibe working right now? Open to everyone, signed in
 // or not. Checks every 15 seconds and keeps the last 30 checks as a strip of
@@ -166,7 +167,7 @@ export default function StatusScreen() {
             <Text style={styles.brandText}>Alibe status</Text>
           </View>
           <Tap style={styles.openApp} onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.reset({ index: 0, routes: [{ name: "Onboarding" }] }))} scaleTo={0.95}>
-            <ChevronLeft size={16} color={colors.primaryText} />
+            <ChevronLeft size={16} color={colors.primaryText} style={rtlFlip} />
             <Text style={styles.againText}>Open Alibe</Text>
           </Tap>
         </View>

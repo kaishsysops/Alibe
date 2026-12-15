@@ -180,7 +180,7 @@ export default function Dashboard() {
           {data.topSearches.length ? (
             <View style={styles.chips}>
               {data.topSearches.map((t, i) => (
-                <View key={t.term} style={[styles.chip, i === 0 && { backgroundColor: colors.primary }]}>
+                <View key={t.term} style={[styles.chip, i === 0 && { backgroundColor: colors.primaryFill }]}>
                   <Text style={[styles.chipText, i === 0 && { color: "#fff" }]}>{t.term}</Text>
                   <Text style={[styles.chipCount, i === 0 && { color: "rgba(255,255,255,0.8)" }]}>{n(t.n)}</Text>
                 </View>
@@ -275,7 +275,7 @@ function Alert({ Icon, text, onPress }: { Icon: typeof Users; text: string; onPr
 
 const useStyles = makeStyles((colors) => ({
   muted: { fontSize: fontSize.sm, color: colors.textMuted },
-  hero: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.primary, overflow: "hidden", ...cardShadow },
+  hero: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.primaryFill, overflow: "hidden", ...cardShadow },
   heroGlow: { position: "absolute", right: -60, top: -90, width: 260, height: 260, borderRadius: 130, backgroundColor: "rgba(255,255,255,0.12)" },
   heroGlow2: { position: "absolute", left: "35%", bottom: -120, width: 220, height: 220, borderRadius: 110, backgroundColor: "rgba(255,255,255,0.07)" },
   heroLabelRow: { flexDirection: "row", alignItems: "center", gap: 6 },

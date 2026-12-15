@@ -30,6 +30,7 @@ import { ATOLL_GEO, ISLAND_GEO } from "../data/maldives";
 import { AVATAR_COLORS } from "../theme/theme";
 import GoogleButton from "../components/GoogleButton";
 import { navigationRef } from "../navigation/navigationRef";
+import { rtlFlip } from "../utils/rtl";
 
 const useNativeDriver = Platform.OS !== "web";
 
@@ -263,7 +264,7 @@ function MethodSwitch({ method, onChange }: { method: Method; onChange: (m: Meth
         const active = method === key;
         return (
           <Tap key={key} style={styles.switchOption} scaleTo={0.96} onPress={() => onChange(key)} accessibilityRole="tab" accessibilityState={{ selected: active }}>
-            <Icon size={17} color={active ? colors.primary : colors.textMuted} strokeWidth={2.4} />
+            <Icon size={17} color={active ? colors.primaryText : colors.textMuted} strokeWidth={2.4} />
             <Text style={[styles.switchText, active && { color: colors.primaryText }]}>{label}</Text>
           </Tap>
         );
@@ -683,7 +684,7 @@ export default function OnboardingScreen() {
           <FadeIn delay={420}>
             <Tap style={styles.startButton} onPress={() => setStep("enter")} scaleTo={0.96}>
               <Text style={[styles.startText, { color: colors.primaryText }]}>Get started</Text>
-              <ArrowRight size={20} color={colors.primaryText} strokeWidth={2.6} />
+              <ArrowRight size={20} color={colors.primaryText} strokeWidth={2.6} style={rtlFlip} />
             </Tap>
           </FadeIn>
           <FadeIn delay={520}>
@@ -719,7 +720,7 @@ export default function OnboardingScreen() {
 
           {(step === "enter" || step === "code" || step === "newOrExisting" || step === "welcome" || (inSetup && setupIndex > 0)) && (
             <Tap style={styles.back} onPress={back} hitSlop={10} scaleTo={0.88} accessibilityLabel="Go back">
-              <ChevronLeft size={22} color={colors.text} strokeWidth={2.4} />
+              <ChevronLeft size={22} color={colors.text} strokeWidth={2.4} style={rtlFlip} />
             </Tap>
           )}
 
@@ -971,14 +972,14 @@ export default function OnboardingScreen() {
                   return (
                     <FadeIn key={kind} delay={i * 70}>
                       <Tap style={[styles.sellerOption, on && styles.sellerOptionOn]} onPress={() => setSellerKind(kind)} scaleTo={0.97} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-                        <View style={[styles.sellerIcon, on && { backgroundColor: colors.primary }]}>
-                          <Icon size={22} color={on ? "#fff" : colors.primary} />
+                        <View style={[styles.sellerIcon, on && { backgroundColor: colors.primaryFill }]}>
+                          <Icon size={22} color={on ? "#fff" : colors.primaryText} />
                         </View>
                         <View style={{ flex: 1 }}>
                           <Text style={styles.sellerTitle}>{title}</Text>
                           <Text style={styles.sellerText}>{text}</Text>
                         </View>
-                        <View style={[styles.sellerRadio, on && { borderColor: colors.primary, backgroundColor: colors.primary }]}>{on && <Check size={12} color="#fff" strokeWidth={3.4} />}</View>
+                        <View style={[styles.sellerRadio, on && { borderColor: colors.primaryFill, backgroundColor: colors.primaryFill }]}>{on && <Check size={12} color="#fff" strokeWidth={3.4} />}</View>
                       </Tap>
                     </FadeIn>
                   );
@@ -1088,7 +1089,7 @@ export default function OnboardingScreen() {
               <FadeIn delay={520} style={{ alignSelf: "stretch" }}>
                 <Tap style={[styles.button, styles.exploreButton]} onPress={startExploring} scaleTo={0.97}>
                   <Text style={styles.buttonText}>Start exploring</Text>
-                  <ArrowRight size={20} color="#fff" strokeWidth={2.6} />
+                  <ArrowRight size={20} color="#fff" strokeWidth={2.6} style={rtlFlip} />
                 </Tap>
               </FadeIn>
             </View>
@@ -1175,7 +1176,7 @@ const useStyles = makeStyles((colors) => ({
   input: { flex: 1, height: "100%", fontSize: fontSize.lg, color: colors.text, outlineStyle: "none" as any },
   testCode: { alignSelf: "center", marginTop: spacing.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
   testCodeText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
-  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginTop: spacing.lg },
+  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", marginTop: spacing.lg },
   buttonDisabled: { opacity: 0.45 },
   buttonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.lg },
   resend: { alignItems: "center", paddingTop: spacing.md },

@@ -30,6 +30,7 @@ import PremiumPromo from "../components/PremiumPromo";
 import FirstTimeTip from "../components/FirstTimeTip";
 import PostAsPicker from "../components/PostAsPicker";
 import { SiteBanners } from "../components/Seasonal";
+import { rtlFlip } from "../utils/rtl";
 
 const CONDITIONS: Array<{ value: Listing["condition"]; label: string; hint: string }> = [
   { value: "NEW", label: "New", hint: "Unused, in original packaging" },
@@ -585,13 +586,13 @@ function SellForm() {
         <>
           <Tap style={[styles.reviewBanner, danger && styles.reviewBannerFull]} onPress={() => navigation.navigate(note.to)} scaleTo={0.98}>
             <View style={[styles.reviewIcon, danger && { backgroundColor: `${colors.danger}22` }]}>
-              <ShieldCheck size={18} color={danger ? colors.danger : colors.primary} />
+              <ShieldCheck size={18} color={danger ? colors.danger : colors.primaryText} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.limitTitle}>{note.title}</Text>
               <Text style={styles.limitText}>{note.text}</Text>
             </View>
-            <ChevronRight size={16} color={colors.textMuted} />
+            <ChevronRight size={16} color={colors.textMuted} style={rtlFlip} />
           </Tap>
           {stepContent}
         </>
@@ -658,7 +659,7 @@ function SellForm() {
       <View style={[styles.topBar, { paddingHorizontal: gutter - spacing.xs }]}>
         {step > 0 ? (
           <Tap onPress={goBack} style={styles.backButton} hitSlop={10} scaleTo={0.88} accessibilityLabel="Previous step">
-            <ChevronLeft size={22} color={colors.text} />
+            <ChevronLeft size={22} color={colors.text} style={rtlFlip} />
           </Tap>
         ) : (
           <View style={styles.backButton} />
@@ -746,7 +747,7 @@ const useStyles = makeStyles((colors) => ({
   },
   photoImage: { width: "100%", height: "100%" },
   photoTileText: { fontSize: fontSize.caption, color: colors.primaryText, fontWeight: fontWeight.bold, marginTop: 4 },
-  coverBadge: { position: "absolute", left: 6, bottom: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  coverBadge: { position: "absolute", left: 6, bottom: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   coverBadgeMuted: { backgroundColor: "rgba(20,20,20,0.4)" },
   removeBadge: { position: "absolute", right: 6, top: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: "rgba(20,20,20,0.55)", alignItems: "center", justifyContent: "center" },
   fieldError: { fontSize: fontSize.sm, color: colors.danger, marginTop: spacing.xs + 2, fontWeight: fontWeight.semibold },
@@ -775,7 +776,7 @@ const useStyles = makeStyles((colors) => ({
   helper: { fontSize: fontSize.caption, color: colors.primaryText, marginTop: spacing.xs + 2, fontWeight: fontWeight.medium },
   chipGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.md, height: 40, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipActive: { backgroundColor: colors.primaryFill, borderColor: colors.primaryFill },
   chipText: { color: colors.text, fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
   chipTextActive: { color: "#fff" },
   priceHintCard: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, backgroundColor: colors.primaryTint, borderRadius: radius.md, padding: spacing.sm + 4, marginTop: spacing.md },
@@ -786,7 +787,7 @@ const useStyles = makeStyles((colors) => ({
   optionLabel: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text },
   optionHint: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
-  radioActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  radioActive: { backgroundColor: colors.primaryFill, borderColor: colors.primaryFill },
   checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
   reviewCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...cardShadow },
   reviewPhotoRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, paddingBottom: spacing.sm + 4, marginBottom: spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.border },
@@ -797,6 +798,6 @@ const useStyles = makeStyles((colors) => ({
   reviewLabel: { fontSize: fontSize.sm, color: colors.textMuted },
   reviewValue: { fontSize: fontSize.sm, color: colors.text, fontWeight: fontWeight.semibold },
   footerWrap: { paddingTop: spacing.sm + 4, backgroundColor: colors.background },
-  nextButton: { backgroundColor: colors.primary, borderRadius: radius.pill, height: controlHeight.primary, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.xs },
+  nextButton: { backgroundColor: colors.primaryFill, borderRadius: radius.pill, height: controlHeight.primary, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.xs },
   nextButtonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.lg },
 }));

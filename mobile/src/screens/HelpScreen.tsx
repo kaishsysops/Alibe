@@ -14,6 +14,7 @@ import { FAQ, HelpTopicKey, visibleHelpTopics } from "../help/topics";
 import { useAuth } from "../api/AuthContext";
 import { useAlibePayVisible, useSite } from "../api/SiteContext";
 import { feeBandsText } from "../utils/fees";
+import { rtlFlip } from "../utils/rtl";
 
 // alibe.online/help: how Alibe works, by topic, with search. Other screens
 // link straight to a topic: navigation.navigate("Help", { topic: "selling" }).
@@ -96,7 +97,7 @@ export default function HelpScreen() {
         ) : topic ? (
           <View style={{ gap: spacing.sm }}>
             <Tap style={styles.back} onPress={() => (setTopicKey(null), setOpen(null))} scaleTo={0.96}>
-              <ChevronLeft size={16} color={colors.primaryText} />
+              <ChevronLeft size={16} color={colors.primaryText} style={rtlFlip} />
               <Text style={styles.backText}>All topics</Text>
             </Tap>
             <View style={styles.topicHead}>

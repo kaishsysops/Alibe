@@ -566,7 +566,7 @@ function SendItemCard({ order, onChange }: { order: Order; onChange: (o: Order) 
               if (form.method !== value) animateLayout();
               set({ method: value });
             }} scaleTo={0.98} accessibilityState={{ selected: active }}>
-              <Icon size={24} color={active ? colors.primary : colors.textMuted} />
+              <Icon size={24} color={active ? colors.primaryText : colors.textMuted} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.methodLabel, active && { color: colors.primaryText }]}>{label}</Text>
                 <Text style={styles.methodHint}>{hint}</Text>
@@ -1214,7 +1214,7 @@ const useStyles = makeStyles((colors) => ({
   methodHint: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
   radioActive: { borderColor: colors.primary },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primaryFill },
 
   stepHeading: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text, marginTop: spacing.md + 4, marginBottom: spacing.sm + 2 },
   quote: { padding: spacing.sm + 4, borderRadius: radius.md, backgroundColor: colors.background },

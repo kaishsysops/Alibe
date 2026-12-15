@@ -10,6 +10,7 @@ import { useSite } from "../api/SiteContext";
 import Tap from "./Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/theme";
+import { rtlFlip } from "../utils/rtl";
 
 // Seasonal looks admins switch on by date (Admin > Promotions > Season).
 export const SEASON_LOOK: Record<SeasonTheme, { Icon: LucideIcon; color: string; greeting: string; name: string }> = {
@@ -86,7 +87,7 @@ export function SiteBanners({ place, style }: { place: "home" | "seller"; style?
               {!!b.link && (
                 <Tap onPress={() => open(b.link!)} scaleTo={0.97} style={styles.bannerLink}>
                   <Text style={[styles.bannerLinkText, { color: c }]}>{b.linkLabel || "Learn more"}</Text>
-                  <ArrowRight size={13} color={c} />
+                  <ArrowRight size={13} color={c} style={rtlFlip} />
                 </Tap>
               )}
             </View>
@@ -127,7 +128,7 @@ export function EventCards({ style }: { style?: object }) {
           </View>
           <View style={styles.eventCta}>
             <Text style={[styles.eventCtaText, { color: accent }]}>Shop now</Text>
-            <ArrowRight size={16} color={accent} />
+            <ArrowRight size={16} color={accent} style={rtlFlip} />
           </View>
         </Tap>
       ))}

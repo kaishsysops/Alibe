@@ -180,6 +180,6 @@ const useStyles = makeStyles((colors) => ({
   photoButton: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", paddingHorizontal: spacing.md, height: 36, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
   photoButtonText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },
   removePhoto: { position: "absolute", top: 8, left: 112, width: 24, height: 24, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center" },
-  primary: { height: 46, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  primary: { height: 46, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   primaryText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.md },
 }));

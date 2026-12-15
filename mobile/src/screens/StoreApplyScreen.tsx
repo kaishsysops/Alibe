@@ -16,6 +16,7 @@ import { useSingleFlight } from "../hooks/useSingleFlight";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, contentWidth } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
+import { rtlFlip } from "../utils/rtl";
 
 // Register a business as a store: name, logo, registration number, and the
 // owner's ID (skipped if they're already verified). A Seller approver checks it.
@@ -114,7 +115,7 @@ export default function StoreApplyScreen() {
             <Text style={styles.doneText}>One last step: choose a Store plan. Your store page opens as soon as we've confirmed the payment.</Text>
             <Tap style={styles.bigButton} onPress={() => navigation.navigate("SellerAccount", { focus: "store-plan" })} scaleTo={0.97} accessibilityLabel="Choose your Store plan">
               <Text style={styles.bigButtonText}>Choose your Store plan</Text>
-              <ArrowRight size={20} color="#fff" />
+              <ArrowRight size={20} color="#fff" style={rtlFlip} />
             </Tap>
           </View>
         ) : pending ? (
@@ -206,11 +207,11 @@ const useStyles = makeStyles((colors) => ({
   doneIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: `${colors.success}1A`, alignItems: "center", justifyContent: "center" },
   doneTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text, textAlign: "center" },
   doneText: { fontSize: fontSize.base, color: colors.textMuted, textAlign: "center", lineHeight: 21, maxWidth: 400 },
-  bigButton: { flexDirection: "row", gap: spacing.sm, alignSelf: "stretch", height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", marginTop: spacing.sm },
+  bigButton: { flexDirection: "row", gap: spacing.sm, alignSelf: "stretch", height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", marginTop: spacing.sm },
   bigButtonText: { color: "#fff", fontWeight: fontWeight.extrabold, fontSize: fontSize.md },
   status: { flexDirection: "row", gap: spacing.sm + 4, padding: spacing.md, borderRadius: radius.lg, alignItems: "flex-start" },
   statusTitle: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text },
   statusText: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2, lineHeight: 19 },
-  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   buttonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.md },
 }));

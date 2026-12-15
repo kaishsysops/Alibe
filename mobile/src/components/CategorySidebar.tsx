@@ -30,7 +30,7 @@ export default function CategorySidebar({
         const isActive = active === row.slug;
         return (
           <Tap key={row.slug ?? "all"} style={[styles.row, isActive && styles.rowActive]} onPress={() => onSelect(row.slug)} scaleTo={0.98}>
-            <Icon size={17} color={isActive ? colors.primary : colors.textMuted} />
+            <Icon size={17} color={isActive ? colors.primaryText : colors.textMuted} />
             <Text style={[styles.rowText, isActive && styles.rowTextActive]} numberOfLines={1}>
               {row.name}
             </Text>

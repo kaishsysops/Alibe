@@ -430,7 +430,7 @@ export default function HomeScreen() {
 }
 
 const useStyles = makeStyles((colors) => ({
-  signIn: { height: 40, paddingHorizontal: spacing.md + 2, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  signIn: { height: 40, paddingHorizontal: spacing.md + 2, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   signInText: { color: "#fff", fontSize: fontSize.sm, fontWeight: fontWeight.bold },
   container: { flex: 1, backgroundColor: colors.background },
   desktopColumn: { maxWidth: MAX_CONTENT_WIDTH, width: "100%", alignSelf: "center", paddingTop: spacing.lg, paddingBottom: spacing.xl * 2 },
@@ -446,7 +446,7 @@ const useStyles = makeStyles((colors) => ({
   bannerTitle: { fontSize: 36, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.8, lineHeight: 42, maxWidth: 480 },
   bannerSubtitle: { fontSize: fontSize.md, color: colors.textMuted, marginTop: spacing.sm, maxWidth: 420, lineHeight: fontSize.md * 1.45 },
   bannerActions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.lg },
-  bannerPrimary: { backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm + 4 },
+  bannerPrimary: { backgroundColor: colors.primaryFill, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm + 4 },
   bannerPrimaryText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.base },
   bannerSecondary: { backgroundColor: colors.primaryTint, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm + 4 },
   bannerSecondaryText: { color: colors.primaryText, fontWeight: fontWeight.bold, fontSize: fontSize.base },

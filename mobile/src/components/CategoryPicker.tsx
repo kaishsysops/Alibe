@@ -10,6 +10,7 @@ import { FadeIn, Pop } from "./Motion";
 import Tap from "./Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight } from "../theme/theme";
+import { rtlFlip } from "../utils/rtl";
 
 const haptic = () => Haptics.selectionAsync().catch(() => {});
 
@@ -130,7 +131,7 @@ export default function CategoryPicker({ categories, value, onChange, title = ""
           {here ? (
             <View style={styles.browserHead}>
               <Tap style={styles.back} hitSlop={6} onPress={() => (haptic(), setBrowsing(here.parentId ? tree.byId.get(here.parentId)?.slug : undefined))} scaleTo={0.9} accessibilityLabel="Back">
-                <ChevronLeft size={20} color={colors.text} />
+                <ChevronLeft size={20} color={colors.text} style={rtlFlip} />
               </Tap>
               <Text style={styles.browserTitle} numberOfLines={1}>
                 {tree
@@ -162,7 +163,7 @@ export default function CategoryPicker({ categories, value, onChange, title = ""
                     <Text style={[styles.subName, on && { color: colors.primaryText }]} numberOfLines={1}>
                       {c.name}
                     </Text>
-                    {on ? <Check size={18} color={colors.primaryText} strokeWidth={3} /> : deeper ? <ChevronRight size={18} color={colors.textMuted} /> : null}
+                    {on ? <Check size={18} color={colors.primaryText} strokeWidth={3} /> : deeper ? <ChevronRight size={18} color={colors.textMuted} style={rtlFlip} /> : null}
                   </Tap>
                 );
               })}
@@ -307,7 +308,7 @@ const useStyles = makeStyles((colors) => ({
   detailLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text, marginBottom: 6 },
   optionWrap: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   option: { paddingHorizontal: spacing.md, height: 36, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.border, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
-  optionOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  optionOn: { backgroundColor: colors.primaryFill, borderColor: colors.primaryFill },
   optionText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
   optionTextOn: { color: "#fff" },
   numberInput: { height: controlHeight.input, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: spacing.md, fontSize: fontSize.md, color: colors.text, backgroundColor: colors.background },

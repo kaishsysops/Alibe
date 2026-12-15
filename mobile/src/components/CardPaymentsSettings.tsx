@@ -241,7 +241,7 @@ const useStyles = makeStyles((colors) => ({
   chipText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
   chipTextOn: { color: colors.primaryText },
   input: { height: controlHeight.input, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: spacing.md, fontSize: fontSize.base, color: colors.text, backgroundColor: colors.background },
-  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.lg },
+  button: { height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.lg },
   secondary: { backgroundColor: colors.background, borderWidth: 1.5, borderColor: colors.border },
   buttonText: { color: "#fff", fontSize: fontSize.base, fontWeight: fontWeight.bold },
   account: { flexDirection: "row", alignItems: "center", gap: spacing.sm, padding: spacing.sm + 4, borderRadius: radius.md, backgroundColor: colors.background },

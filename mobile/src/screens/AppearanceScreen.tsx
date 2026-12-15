@@ -72,7 +72,7 @@ export default function AppearanceScreen() {
             const active = mode === key;
             return (
               <Tap key={key} style={[styles.modeOption, active && styles.modeOptionActive]} onPress={() => setMode(key)} scaleTo={0.94} accessibilityRole="radio" accessibilityState={{ selected: active }}>
-                <Icon size={22} color={active ? colors.primary : colors.textMuted} />
+                <Icon size={22} color={active ? colors.primaryText : colors.textMuted} />
                 <Text style={[styles.modeLabel, active && { color: colors.primaryText }]}>{label}</Text>
               </Tap>
             );

@@ -20,6 +20,7 @@ import StaffOnly from "../components/StaffOnly";
 import { useConsole } from "../components/ConsoleContext";
 import { openOnMarketplace } from "../site";
 import { useConsoleColumn, useConsolePage } from "../console/layout";
+import { rtlFlip } from "../utils/rtl";
 
 const joined = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
@@ -183,7 +184,7 @@ function AdminSellersScreenInner() {
               <Text style={[styles.actionText, { color: banned ? colors.primary : colors.danger }]}>{banned ? "Unban" : "Ban"}</Text>
             </Tap>
           ))}
-        <ChevronRight size={16} color={colors.textMuted} />
+        <ChevronRight size={16} color={colors.textMuted} style={rtlFlip} />
       </Tap>
     );
   };
