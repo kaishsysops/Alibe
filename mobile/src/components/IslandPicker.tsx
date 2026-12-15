@@ -208,7 +208,7 @@ export default function IslandPicker(props: Props) {
                 viewAtoll && (
                   <>
                     <View style={styles.stepper}>
-                      <Tap style={styles.stepButton} onPress={() => step(-1)} scaleTo={0.88} accessibilityLabel="Atoll to the north">
+                      <Tap style={styles.stepButton} hitSlop={6} onPress={() => step(-1)} scaleTo={0.88} accessibilityLabel="Atoll to the north">
                         <ChevronUp size={18} color={colors.text} />
                       </Tap>
                       <View style={{ flex: 1, minWidth: 0 }}>
@@ -219,7 +219,7 @@ export default function IslandPicker(props: Props) {
                           {viewAtoll.islands.length} {viewAtoll.islands.length === 1 ? "island" : "islands"}
                         </Text>
                       </View>
-                      <Tap style={styles.stepButton} onPress={() => step(1)} scaleTo={0.88} accessibilityLabel="Atoll to the south">
+                      <Tap style={styles.stepButton} hitSlop={6} onPress={() => step(1)} scaleTo={0.88} accessibilityLabel="Atoll to the south">
                         <ChevronDown size={18} color={colors.text} />
                       </Tap>
                     </View>

@@ -236,7 +236,7 @@ export default function EditProfileScreen() {
                 {!form.avatarUrl && (
                   <View style={styles.colorRow}>
                     {AVATAR_COLORS.map((c) => (
-                      <Tap key={c} style={[styles.colorSwatch, { backgroundColor: c }]} onPress={() => set({ avatarColor: c })} scaleTo={0.85} accessibilityLabel="Avatar colour">
+                      <Tap key={c} hitSlop={4} style={[styles.colorSwatch, { backgroundColor: c }]} onPress={() => set({ avatarColor: c })} scaleTo={0.85} accessibilityLabel="Avatar colour">
                         {form.avatarColor === c && <Check size={14} color="#fff" strokeWidth={3} />}
                       </Tap>
                     ))}

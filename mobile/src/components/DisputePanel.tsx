@@ -129,7 +129,7 @@ export default function DisputePanel({ orderId, staff, viewOnly, onSettled }: { 
           {photoUrl ? (
             <View>
               <Image source={{ uri: mediaUrl(photoUrl) }} style={styles.photo} contentFit="cover" />
-              <Tap style={styles.removePhoto} onPress={() => setPhotoUrl(undefined)} scaleTo={0.9} accessibilityLabel="Remove photo">
+              <Tap style={styles.removePhoto} hitSlop={10} onPress={() => setPhotoUrl(undefined)} scaleTo={0.9} accessibilityLabel="Remove photo">
                 <X size={14} color="#fff" />
               </Tap>
             </View>

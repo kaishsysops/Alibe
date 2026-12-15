@@ -16,7 +16,7 @@ export default function MediaViewer({ uri, type, onClose }: { uri: string | null
   return (
     <Modal visible={!!uri} transparent animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: "rgba(8,8,10,0.96)", justifyContent: "center" }}>
-        <Pressable style={{ flex: 1, justifyContent: "center" }} onPress={type === "IMAGE" ? onClose : undefined}>
+        <Pressable style={{ flex: 1, justifyContent: "center" }} onPress={type === "IMAGE" ? onClose : undefined} accessible={type === "IMAGE"} accessibilityLabel={type === "IMAGE" ? "Photo. Tap to close" : undefined}>
           {uri && type === "IMAGE" && <Image source={{ uri }} style={{ width: "100%", height: "80%" }} resizeMode="contain" />}
           {uri && type === "VIDEO" && <ChatVideo uri={uri} />}
         </Pressable>

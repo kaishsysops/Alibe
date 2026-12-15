@@ -330,6 +330,7 @@ export default function HomeScreen() {
               style={[styles.avatar, { backgroundColor: user?.avatarColor ?? colors.primary }]}
               onPress={() => navigation.navigate("ProfileTab")}
               accessibilityLabel="Your profile"
+              hitSlop={4}
               scaleTo={0.9}
             >
               <Text style={styles.avatarText}>{(user?.name ?? "?").charAt(0).toUpperCase()}</Text>

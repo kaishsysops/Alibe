@@ -129,7 +129,7 @@ export default function CategoryPicker({ categories, value, onChange, title = ""
         <View style={styles.browser}>
           {here ? (
             <View style={styles.browserHead}>
-              <Tap style={styles.back} onPress={() => (haptic(), setBrowsing(here.parentId ? tree.byId.get(here.parentId)?.slug : undefined))} scaleTo={0.9} accessibilityLabel="Back">
+              <Tap style={styles.back} hitSlop={6} onPress={() => (haptic(), setBrowsing(here.parentId ? tree.byId.get(here.parentId)?.slug : undefined))} scaleTo={0.9} accessibilityLabel="Back">
                 <ChevronLeft size={20} color={colors.text} />
               </Tap>
               <Text style={styles.browserTitle} numberOfLines={1}>

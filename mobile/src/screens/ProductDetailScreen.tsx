@@ -94,7 +94,7 @@ function DesktopGallery({ images }: { images: string[] }) {
       {list.length > 1 && (
         <View style={styles.thumbRow}>
           {list.map((uri, i) => (
-            <Tap key={i} onPress={() => setIndex(i)} scaleTo={0.92}>
+            <Tap key={i} onPress={() => setIndex(i)} scaleTo={0.92} accessibilityLabel={`Photo ${i + 1} of ${list.length}`} accessibilityState={{ selected: i === index }}>
               <Image source={{ uri }} style={[styles.thumb, i === index && styles.thumbActive]} />
             </Tap>
           ))}

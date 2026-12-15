@@ -903,7 +903,7 @@ export default function OnboardingScreen() {
                 ) : (
                   <View style={styles.swatches}>
                     {AVATAR_COLORS.map((c) => (
-                      <Tap key={c} style={[styles.avatarSwatch, { backgroundColor: c }, avatarColor === c && styles.avatarSwatchOn]} onPress={() => (haptic(() => Haptics.selectionAsync()), setAvatarColor(c))} scaleTo={0.85} accessibilityLabel="Avatar colour">
+                      <Tap key={c} hitSlop={4} style={[styles.avatarSwatch, { backgroundColor: c }, avatarColor === c && styles.avatarSwatchOn]} onPress={() => (haptic(() => Haptics.selectionAsync()), setAvatarColor(c))} scaleTo={0.85} accessibilityLabel="Avatar colour">
                         {avatarColor === c && <Check size={14} color="#fff" strokeWidth={3} />}
                       </Tap>
                     ))}

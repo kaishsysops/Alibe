@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import { Animated, Platform, Pressable, PressableProps, StyleProp, ViewStyle } from "react-native";
 import { useReducedMotion } from "../hooks/useReducedMotion";
+import { tr, useLanguage } from "../i18n/LanguageContext";
 
 const useNativeDriver = Platform.OS !== "web";
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -23,6 +24,7 @@ export default function Tap({ style, scaleTo = 0.96, nested, disabled, onPressIn
   const scale = useRef(new Animated.Value(1)).current;
   const opacity = useRef(new Animated.Value(1)).current;
   const reduceMotion = useReducedMotion();
+  useLanguage(); // re-render on a language switch so the spoken label follows it
 
   const animate = (toScale: number, toOpacity: number) => {
     // Reduce Motion: keep the opacity dip as feedback, drop the scale spring.
@@ -38,6 +40,8 @@ export default function Tap({ style, scaleTo = 0.96, nested, disabled, onPressIn
   return (
     <AnimatedPressable
       {...rest}
+      accessibilityLabel={tr(rest.accessibilityLabel)}
+      accessibilityHint={tr(rest.accessibilityHint)}
       disabled={disabled}
       accessibilityRole={rest.accessibilityRole ?? (nested && Platform.OS === "web" ? undefined : "button")}
       onPressIn={(e) => {

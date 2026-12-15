@@ -575,7 +575,7 @@ export default function ChatThreadView({
                 </View>
               </View>
             );
-            content = item.status === "failed" ? <Tap onPress={retry}>{bubble}</Tap> : bubble;
+            content = item.status === "failed" ? <Tap onPress={retry} accessibilityLabel="Not sent. Tap to retry" accessibilityRole="button">{bubble}</Tap> : bubble;
           }
           const seen = item.mine && item.key === lastMine?.key && otherLastReadAt && otherLastReadAt >= item.createdAt;
           return (
