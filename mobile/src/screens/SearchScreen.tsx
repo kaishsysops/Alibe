@@ -737,6 +737,7 @@ export default function SearchScreen() {
               name={c.name}
               subtitle={`${(c.listingCount ?? 0).toLocaleString("en-US")} ${c.listingCount === 1 ? "listing" : "listings"}`}
               image={latestPhoto.get(c.slug)}
+              slug={c.slug}
               Icon={Icon}
               color={tint}
               size={widthAt(i)}

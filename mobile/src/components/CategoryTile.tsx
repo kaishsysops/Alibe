@@ -1,3 +1,4 @@
+import { CATEGORY_PHOTOS } from "../content/photos";
 import React, { useId, useState } from "react";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Image, View } from "react-native";
@@ -36,6 +37,7 @@ export default function CategoryTile({
   size,
   height,
   subtitle,
+  slug,
   onPress,
 }: {
   name: string;
@@ -46,11 +48,15 @@ export default function CategoryTile({
   size: number;
   height?: number;
   subtitle?: string;
+  // Top-level categories: a bundled photo while nothing in it has one.
+  slug?: string;
   onPress: () => void;
 }) {
   const styles = useStyles();
   const [failed, setFailed] = useState(false);
-  const hasPhoto = !!image && !failed;
+  const stock = slug ? CATEGORY_PHOTOS[slug] : undefined;
+  const source = image && !failed ? { uri: mediaUrl(image) } : stock;
+  const hasPhoto = !!source;
   return (
     <Tap style={[styles.tile, { width: size, height: height ?? size, backgroundColor: color }]} onPress={onPress} scaleTo={0.93} accessibilityLabel={name}>
       {/* The icon sits under the photo, so a slow or broken photo never leaves a blank tile. */}
@@ -58,7 +64,7 @@ export default function CategoryTile({
       <View style={subtitle ? styles.iconCorner : styles.iconWrap}>
         <Icon size={subtitle ? 22 : Math.round(Math.min(size, height ?? size) * 0.3)} color="#fff" strokeWidth={2} />
       </View>
-      {hasPhoto && <Image source={{ uri: mediaUrl(image) }} style={styles.photo} resizeMode="cover" onError={() => setFailed(true)} />}
+      {hasPhoto && <Image source={source} style={styles.photo} resizeMode="cover" onError={() => setFailed(true)} />}
       {/* Bottom fade so white text is readable on any photo. */}
       <View style={styles.fade} pointerEvents="none">
         <Fade strength={hasPhoto ? 0.7 : 0.3} />

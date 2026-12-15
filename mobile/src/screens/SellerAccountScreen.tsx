@@ -1,4 +1,5 @@
 import AwayModeCard from "../components/AwayModeCard";
+import ShopLinkCard from "../components/ShopLinkCard";
 import React, { useCallback, useRef, useState } from "react";
 import { View, ScrollView, ActivityIndicator, RefreshControl } from "react-native";
 import { Text } from "../i18n/Text";
@@ -18,7 +19,7 @@ import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, conte
 import { useResponsive } from "../hooks/useResponsive";
 import FirstTimeTip from "../components/FirstTimeTip";
 import { SiteBanners } from "../components/Seasonal";
-import { discounted, useDiscount } from "../api/SiteContext";
+import { discounted, useDiscount, useSite } from "../api/SiteContext";
 import CardPaymentsSettings from "../components/CardPaymentsSettings";
 import { rtlFlip } from "../utils/rtl";
 
@@ -29,6 +30,9 @@ const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(und
 // store, and the Store / Premium plans.
 export default function SellerAccountScreen() {
   const styles = useStyles();
+  // Card payments are only promised once Alibe Pay is live for everyone.
+  const payLive = !!useSite().alibePay?.launched;
+  const payPerk = payLive ? "Take Alibe Pay: card payments, paid to you on delivery" : "Alibe Pay card payments, as soon as they launch";
   const { colors } = useTheme();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -39,7 +43,7 @@ export default function SellerAccountScreen() {
   const premiumDiscount = useDiscount("PREMIUM_PLAN");
   const toast = useToast();
   const showAlert = useAppAlert();
-  const { updateUser } = useAuth();
+  const { updateUser, user } = useAuth();
   const { isDesktopWeb, gutter, width } = useResponsive();
   // Wide screens: your account on the left, plans on the right.
   const wide = isDesktopWeb && width >= 1040;
@@ -258,6 +262,9 @@ export default function SellerAccountScreen() {
           </Tap>
         )}
 
+        {/* Their link for an Instagram or Facebook bio. */}
+        {!!user && <ShopLinkCard userId={user.id} name={user.name} store={me.storeLive && me.store ? me.store : null} />}
+
         {/* Alibe Pay: card payments for item sales. */}
         <AwayModeCard />
         <CardPaymentsSettings />
@@ -321,7 +328,7 @@ export default function SellerAccountScreen() {
             offer={storeDiscount?.label}
             per={per}
             save={yearly ? saving(me.prices.storeMonthly, me.prices.storeYearly) : 0}
-            perks={["Your own store page with your logo", "Store badge on every item", "Shown above individual sellers", "Take Alibe Pay: card payments, paid to you on delivery"]}
+            perks={["Your own store page with your logo", "Store badge on every item", "Shown above individual sellers", payPerk]}
             activeUntil={me.storeLive ? date(me.storeEndsAt) : null}
             graceUntil={me.storeGraceUntil ? date(me.storeGraceUntil) : null}
             locked={!storeApproved ? "Needs an approved store" : null}
@@ -338,7 +345,7 @@ export default function SellerAccountScreen() {
           offer={premiumDiscount?.label}
           per={per}
           save={yearly ? saving(me.prices.premiumMonthly, me.prices.premiumYearly) : 0}
-          perks={[`${me.premiumFreeBoosts} free 7-day boosts every month`, "Your 3 newest items shown near the top for a week", "Bump any item to the top, once a day", "Views and saves for every item", "12 photos per item, no monthly post limit", "Take Alibe Pay: card payments, paid to you on delivery", "Gold Premium badge"]}
+          perks={[`${me.premiumFreeBoosts} free 7-day boosts every month`, "Your 3 newest items shown near the top for a week", "Bump any item to the top, once a day", "Views and saves for every item", "12 photos per item, no monthly post limit", payPerk, "Gold Premium badge"]}
           activeUntil={me.premium ? date(me.premiumEndsAt) : null}
           graceUntil={me.premiumGraceUntil ? date(me.premiumGraceUntil) : null}
           locked={!me.approved ? (isStore ? "Needs an approved store" : "Get verified first") : null}

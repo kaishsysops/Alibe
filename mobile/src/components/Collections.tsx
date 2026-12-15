@@ -1,0 +1,56 @@
+import React from "react";
+import { ScrollView, View } from "react-native";
+import { Image } from "expo-image";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { Text } from "../i18n/Text";
+import { COLLECTIONS, Collection } from "../content/photos";
+import { makeStyles } from "../theme/ThemeContext";
+import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
+import Tap from "./Tap";
+
+// "Shop by moment": photo cards for the things people here look for at
+// certain times (dive season, a new flat, school starting). Each opens its
+// category. Content between the item rails, so Home isn't only grids.
+export default function Collections({ onOpen, horizontalPadding, cardWidth = 150 }: { onOpen: (c: Collection) => void; horizontalPadding: number; cardWidth?: number }) {
+  const styles = useStyles();
+  const h = Math.round(cardWidth * 1.25);
+  return (
+    <View style={styles.wrap}>
+      <Text style={[styles.title, { paddingHorizontal: horizontalPadding }]}>Shop by moment</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: horizontalPadding, gap: spacing.sm + 4 }}>
+        {COLLECTIONS.map((c) => (
+          <Tap key={c.key} style={[styles.card, { width: cardWidth, height: h }]} onPress={() => onOpen(c)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`${c.title}. ${c.text}`}>
+            <Image source={c.photo} style={styles.photo} contentFit="cover" transition={150} accessible={false} />
+            <View style={styles.fade} pointerEvents="none">
+              <Svg width="100%" height="100%" preserveAspectRatio="none">
+                <Defs>
+                  <LinearGradient id={`col-${c.key}`} x1="0" y1="0" x2="0" y2="1">
+                    <Stop offset="0" stopColor="#000" stopOpacity={0} />
+                    <Stop offset="1" stopColor="#000" stopOpacity={0.72} />
+                  </LinearGradient>
+                </Defs>
+                <Rect x="0" y="0" width="100%" height="100%" fill={`url(#col-${c.key})`} />
+              </Svg>
+            </View>
+            <Text style={styles.cardTitle} numberOfLines={2}>
+              {c.title}
+            </Text>
+            <Text style={styles.cardText} numberOfLines={2}>
+              {c.text}
+            </Text>
+          </Tap>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+const useStyles = makeStyles((colors) => ({
+  wrap: { marginTop: spacing.md, marginBottom: spacing.md },
+  title: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.sm + 2 },
+  card: { borderRadius: radius.md, overflow: "hidden", justifyContent: "flex-end", padding: spacing.sm + 4, backgroundColor: colors.border },
+  photo: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+  fade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "62%" },
+  cardTitle: { color: "#fff", fontSize: fontSize.md, fontWeight: fontWeight.extrabold, lineHeight: fontSize.md * 1.2 },
+  cardText: { color: "rgba(255,255,255,0.88)", fontSize: fontSize.caption, marginTop: 2, fontWeight: fontWeight.medium },
+}));

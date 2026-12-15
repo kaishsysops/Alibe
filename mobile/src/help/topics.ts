@@ -26,8 +26,9 @@ export const HELP_TOPICS: HelpTopic[] = [
     blurb: "Find it, ask, agree a price",
     Icon: ShoppingBag,
     items: [
-      { q: "How do I buy something?", a: "Open the item and tap Message to ask the seller, or Make an offer. When the seller accepts, an order is created and you agree how it gets to you: pickup, delivery or ferry." },
-      { q: "How do I pay?", a: "Usually you pay the seller directly, the way you both agree (cash on pickup, bank transfer)." },
+      { q: "How do I buy something?", a: "Open the item and tap Buy now to order it at the listed price: pick up or delivery, and the total, are on one screen. Or tap Offer to suggest a price, or the chat button to ask the seller first." },
+      { q: "What happens after Buy now?", a: "The item is reserved for you and a chat opens with the seller to sort out pickup or delivery. Pay from the order: Alibe Pay where the seller takes cards, otherwise bank transfer or cash at the handover. Changed your mind? Cancel from the order before you pay. Orders not paid within 2 days are cancelled so the seller can sell again." },
+      { q: "How do I pay?", a: "From the order: Alibe Pay by card where the seller takes it (Alibe holds it until you have the item), or pay the seller directly by bank transfer or cash on pickup." },
       { q: "What's the handover code?", a: "Every order gives you a private 4-digit code. Give it to the seller only once the item is in your hands; they enter it to finish the order. It proves you received it." },
       { q: "Can I save things or searches?", a: "Tap the heart to save an item; we'll tell you if its price drops. In Browse, save a search to hear about new matches." },
       { q: "What is 'Buy through Alibe'?", a: "For items marked From iBay: Alibe checks the seller still has it, you pay Alibe the total shown, and we buy and deliver it for you." },

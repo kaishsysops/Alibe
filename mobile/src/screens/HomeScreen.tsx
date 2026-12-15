@@ -1,4 +1,6 @@
 import { openSignIn } from "../hooks/useSignInGate";
+import Collections from "../components/Collections";
+import { CATEGORY_PHOTOS } from "../content/photos";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, ScrollView, RefreshControl, Image, Pressable } from "react-native";
 import { Text } from "../i18n/Text";
@@ -37,8 +39,8 @@ import MascotPeek from "../components/MascotPeek";
 import { EventCards, SeasonalGreeting, SeasonalMark, SiteBanners } from "../components/Seasonal";
 import { AlibePayLaunchPromo } from "../components/AlibePay";
 
-const HERO_IMAGE = "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=1200&h=800&fit=crop&auto=format&q=75";
-const SELL_IMAGE = "https://images.unsplash.com/photo-1556745757-8d76bdb6984b?w=1000&h=600&fit=crop&auto=format&q=75";
+const HERO_IMAGE = require("../../assets/photos/home-hero.jpg");
+const SELL_IMAGE = require("../../assets/photos/home-sell.jpg");
 
 export default function HomeScreen() {
   const styles = useStyles();
@@ -127,6 +129,7 @@ export default function HomeScreen() {
   const goToProduct = (l: Listing) => navigation.navigate("ProductDetail", { id: l.id });
   const goToSearch = (params: Record<string, string | undefined>) => navigation.navigate("SearchTab", params);
   const seeAllInCategory = (c: Category) => goToSearch({ categorySlug: c.slug, categoryName: c.name });
+  const openCollection = (c: { categorySlug: string; categoryName: string }) => goToSearch({ categorySlug: c.categorySlug, categoryName: c.categoryName });
 
   // Categories the person follows lead, in the order the server ranked them.
   const followed = user?.interests ?? [];
@@ -231,7 +234,7 @@ export default function HomeScreen() {
                   </Tap>
                 </View>
               </View>
-              <Image source={{ uri: HERO_IMAGE }} style={styles.bannerImage} />
+              <Image source={HERO_IMAGE} style={styles.bannerImage} />
             </View>
             <OrderNudge style={{ marginBottom: spacing.lg }} />
 
@@ -286,6 +289,7 @@ export default function HomeScreen() {
                         horizontalPadding={0}
                         cardWidth={180}
                       />
+                      {i === 0 && <Collections onOpen={openCollection} horizontalPadding={0} cardWidth={180} />}
                       {i === 1 && <PremiumPromo variant="banner" style={{ marginBottom: spacing.md }} />}
                       </React.Fragment>
                     ))}
@@ -374,6 +378,7 @@ export default function HomeScreen() {
                     key={c.key}
                     name={c.name}
                     image={categoryPhoto.get(c.slug)}
+                    slug={c.slug}
                     Icon={meta?.Icon ?? AllCategoriesIcon}
                     color={meta?.color ?? colors.primary}
                     size={categoryTile}
@@ -409,6 +414,7 @@ export default function HomeScreen() {
                 <HomeRail title={category.name} data={items} onPressItem={goToProduct} onSeeAll={() => seeAllInCategory(category)} horizontalPadding={gutter} />
                 {/* Sellers' Premium pitch waits until after the first two rails, so
                     the top of Home is items, not a stack of promos. */}
+                {i === 0 && <Collections onOpen={openCollection} horizontalPadding={gutter} />}
                 {i === 1 && <PremiumPromo variant="banner" style={{ marginHorizontal: gutter, marginBottom: spacing.md }} />}
                 {i === 0 && (
                   <ContentCard
@@ -425,7 +431,7 @@ export default function HomeScreen() {
                     title={railsByCategory[3].category.name}
                     subtitle={`${railsByCategory[3].items.length}+ listings across the islands`}
                     ctaLabel="Explore"
-                    image={railsByCategory[3].items[0]?.images[0]}
+                    image={railsByCategory[3].items.find((l) => l.images[0])?.images[0] ?? CATEGORY_PHOTOS[railsByCategory[3].category.slug]}
                     onPress={() => seeAllInCategory(railsByCategory[3].category)}
                     horizontalPadding={gutter}
                   />

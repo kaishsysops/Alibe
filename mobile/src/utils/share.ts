@@ -1,5 +1,7 @@
 import { Linking, Platform, Share } from "react-native";
 import * as Clipboard from "expo-clipboard";
+import * as Sharing from "expo-sharing";
+import { File, Paths } from "expo-file-system";
 import { Listing } from "../api/client";
 
 // Public web address of the app, used in share links. Set
@@ -18,6 +20,10 @@ export function listingUrl(id: string) {
 
 export function storeUrl(slug: string) {
   return `${webBase()}/store/${slug}`;
+}
+
+export function sellerUrl(id: string) {
+  return `${webBase()}/seller/${id}`;
 }
 
 // What gets shared: a line of text and the link (which shows a preview card
@@ -98,22 +104,28 @@ export async function shareNatively(p: SharePayload): Promise<"shared" | "dismis
 
 // Fetched ahead of the tap: iPhone Safari only allows sharing straight from a
 // tap, and waiting on a download first makes it refuse.
-export async function loadStoryFile(imageUrl: string): Promise<File | null> {
+export async function loadStoryFile(imageUrl: string): Promise<globalThis.File | null> {
   if (Platform.OS !== "web" || typeof File === "undefined") return null;
   try {
     const r = await fetch(imageUrl);
     if (!r.ok) return null;
-    return new File([await r.blob()], "alibe-story.png", { type: "image/png" });
+    return new globalThis.File([await r.blob()], "alibe-story.png", { type: "image/png" });
   } catch {
     return null;
   }
 }
 
-// Phones: the share menu with the picture itself (WhatsApp, Instagram...).
-// Computers: download it. The app: open it, to save from there.
-export async function shareStory(p: SharePayload, imageUrl: string, file: File | null): Promise<"shared" | "saved" | "dismissed"> {
+// The app: the picture is downloaded into the app's own cache (never the
+// person's photos) and handed straight to the share menu, where Instagram
+// offers Story and WhatsApp offers Status. The link is copied too, for
+// Instagram's link sticker. Phones on the web: the browser's share menu with
+// the picture. Computers: download it.
+export async function shareStory(p: SharePayload, imageUrl: string, file: globalThis.File | null): Promise<"shared" | "saved" | "dismissed"> {
   if (Platform.OS !== "web") {
-    await Linking.openURL(imageUrl);
+    copyLink(p).catch(() => {});
+    const local = new File(Paths.cache, `alibe-story-${Date.now()}.png`);
+    const downloaded = await File.downloadFileAsync(imageUrl, local, { idempotent: true });
+    await Sharing.shareAsync(downloaded.uri, { mimeType: "image/png", UTI: "public.png", dialogTitle: p.title });
     return "shared";
   }
   const nav = navigator as any;

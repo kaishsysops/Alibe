@@ -2,6 +2,7 @@ import { PLAN_GRACE_DAYS, PLAN_GRACE_MS } from "./sellers.js";
 import { prisma } from "./db.js";
 import { notifyUser } from "./push.js";
 import { sendNoticeEmail } from "./messaging.js";
+import { chaseUnpaidBuyNow } from "./routes/orders.js";
 
 // Keeps accepted orders moving: a seller who hasn't sent the item gets a
 // nudge after a few hours and again the next day, and the buyer is told the
@@ -119,6 +120,7 @@ export function startReminders() {
     sendPlanReminders().catch((e) => console.error("[plan reminders]", e));
     sendPaymentReminders().catch((e) => console.error("[payment reminders]", e));
     sendStaleListingNudges().catch((e) => console.error("[stale nudges]", e));
+    chaseUnpaidBuyNow().catch((e) => console.error("[unpaid buy now]", e));
   };
   run();
   return setInterval(run, 10 * 60 * 1000);

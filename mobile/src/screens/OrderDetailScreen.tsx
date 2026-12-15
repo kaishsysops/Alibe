@@ -25,7 +25,8 @@ import {
   Clock,
   Copy,
 } from "lucide-react-native";
-import { api, DeliveryOption, DispatchDetails, errorMessage, mediaUrl, newClientId, Order, PayWith, uploadMedia } from "../api/client";
+import { api, DeliveryOption, DispatchDetails, errorMessage, Listing, mediaUrl, newClientId, Order, PayWith, uploadMedia } from "../api/client";
+import HomeRail from "../components/HomeRail";
 import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
@@ -196,6 +197,12 @@ export default function OrderDetailScreen() {
         <Steps order={order} />
       </FadeIn>
 
+      {order.viaBuyNow && order.status === "AWAITING_DISPATCH" && (
+        <FadeIn delay={90}>
+          <BuyNowNote order={order} />
+        </FadeIn>
+      )}
+
       {/* How it's paid (and whether a card payment is held) before what to do next. */}
       {(order.status === "AWAITING_DISPATCH" || order.status === "DISPATCHED" || !!order.card?.status) && (
         <FadeIn delay={105}>
@@ -212,6 +219,12 @@ export default function OrderDetailScreen() {
       <FadeIn key={order.status} delay={140} style={{ gap: spacing.md }}>
         <NextStep order={order} onChange={updateOrder} onReport={() => setProblemOpen(true)} onReview={() => setReviewOpen(true)} />
       </FadeIn>
+
+      {order.status === "DELIVERED" && order.role === "BUYER" && (
+        <FadeIn delay={200}>
+          <AfterDelivery order={order} />
+        </FadeIn>
+      )}
 
       {(order.status === "DISPUTED" || !!order.disputeOutcome) && (
         <FadeIn delay={180}>
@@ -398,10 +411,80 @@ function NextStep({ order, onChange, onReport, onReview }: { order: Order; onCha
   return <Card icon={XCircle} color={colors.textMuted} title="This order was cancelled" text={seller ? "The item is for sale again." : "Nothing more to do here."} />;
 }
 
+// After a delivery, the buyer's way back: buy the same thing again if it's
+// still for sale, and more from a seller they now know delivers.
+function AfterDelivery({ order }: { order: Order }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const navigation = useNavigation<any>();
+  const [more, setMore] = useState<Listing[]>([]);
+  useEffect(() => {
+    let live = true;
+    api
+      .sellerListings(order.sellerId)
+      .then((p) => live && setMore(p.items.filter((l) => l.id !== order.listingId && l.status === "ACTIVE").slice(0, 12)))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [order.sellerId, order.listingId]);
+  const again = order.listing.status === "ACTIVE" && (order.listing.quantity ?? 1) > 0;
+  const first = order.seller.name.split(" ")[0];
+  return (
+    <View style={{ gap: spacing.sm }}>
+      {again && (
+        <Tap style={styles.againButton} onPress={() => navigation.push("ProductDetail", { id: order.listingId })} scaleTo={0.97}>
+          <RotateCcw size={18} color={colors.primaryText} />
+          <Text style={styles.againText}>Buy this again</Text>
+        </Tap>
+      )}
+      {more.length > 0 && (
+        <HomeRail
+          title={`More from ${first}`}
+          data={more}
+          onPressItem={(l) => navigation.push("ProductDetail", { id: l.id })}
+          onSeeAll={() => navigation.navigate("SellerProfile", { id: order.sellerId })}
+          horizontalPadding={0}
+        />
+      )}
+    </View>
+  );
+}
+
+// Buy now: what the buyer picked and what happens next, in plain words, so
+// neither side has to work it out from the chat.
+function BuyNowNote({ order }: { order: Order }) {
+  const seller = order.role === "SELLER";
+  const how =
+    order.requestedDelivery === "FERRY" ? "Delivery by ferry" : order.requestedDelivery === "COURIER" ? "Delivery by courier" : `Pickup in ${order.listing.island.name}`;
+  const fee = order.deliveryFee ? ` (MVR ${order.deliveryFee.toLocaleString("en-US")} delivery included)` : "";
+  const cardPaid = !!order.card?.status && !["PENDING", "FAILED"].includes(order.card.status);
+  const paid = !!order.buyerPaidAt || cardPaid;
+  const cash = order.payWith === "CASH";
+  const next = seller
+    ? paid
+      ? "They've paid. Send it, or arrange the pickup."
+      : cash
+        ? "They'll pay cash at the handover. Agree a time in the chat."
+        : "Wait for their payment before you send it. If they don't pay within 2 days, the order is cancelled and the item goes back on sale."
+    : paid
+      ? `Paid. ${order.seller.name} will get it ready.`
+      : cash
+        ? "You'll pay cash at the handover."
+        : "Choose how to pay below. Unpaid orders are cancelled after 2 days.";
+  return (
+    <Card
+      icon={order.requestedDelivery === "FERRY" ? Ship : order.requestedDelivery === "COURIER" ? Truck : Handshake}
+      title={seller ? `${order.buyer.name.split(" ")[0]} bought this with Buy now` : how}
+      text={seller ? `${how}${fee}. ${next}` : `${fee ? `${fee.trim().replace(/^\(|\)$/g, "")}. ` : ""}${next}`}
+    />
+  );
+}
+
 function Card({ icon: Icon, color, title, text, children }: { icon: typeof Ship; color?: string; title: string; text?: string; children?: React.ReactNode }) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const c = color ?? colors.primary;
+  const c = color ?? colors.primaryText;
   return (
     <View style={styles.card}>
       <View style={styles.cardHead}>
@@ -455,7 +538,7 @@ function SendItemCard({ order, onChange }: { order: Order; onChange: (o: Order) 
   const toast = useToast();
   const days = upcomingDays();
   const [form, setForm, { clear }] = usePersistentState(`${DRAFT_PREFIX}dispatch.${order.id}`, {
-    method: (order.listing.deliveryOptions?.[0] ?? "PICKUP") as DeliveryOption,
+    method: (order.requestedDelivery ?? order.listing.deliveryOptions?.[0] ?? "PICKUP") as DeliveryOption,
     pickupNote: "",
     boatName: "",
     day: days[0].iso,
@@ -1175,6 +1258,8 @@ function OrderSkeleton() {
 }
 
 const useStyles = makeStyles((colors) => ({
+  againButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, height: 50, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
+  againText: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.primaryText },
   receiptLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text, marginTop: spacing.sm },
   receiptButton: { flexDirection: "row", alignItems: "center", gap: spacing.sm, alignSelf: "flex-start", paddingHorizontal: spacing.md, height: 42, borderRadius: radius.pill, backgroundColor: colors.primaryTint, marginTop: 6 },
   receiptButtonText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText },

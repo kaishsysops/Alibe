@@ -374,12 +374,21 @@ model Order {
   sellerReceivedAt DateTime?
   // Nudges sent to a seller who hasn't sent the item yet (see reminders.ts).
   remindersSent  Int            @default(0)
+  // Buy now: the buyer ordered at the listed price themselves. They pick
+  // pickup or delivery (requestedDelivery); deliveryFee is part of amount.
+  // An unpaid Buy now is nudged after a day (buyerNudgedAt) and cancelled
+  // after two, so the item isn't stuck as reserved (see reminders.ts).
+  viaBuyNow         Boolean         @default(false)
+  requestedDelivery DeliveryOption?
+  deliveryFee       Int             @default(0)
+  buyerNudgedAt     DateTime?
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
   // Feed, chat and notification queries (added for load).
   @@index([sellerId, status])
   @@index([buyerId, status])
+  @@index([viaBuyNow, status, createdAt])
 }
 
 model Review {

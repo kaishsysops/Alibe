@@ -159,6 +159,7 @@ export default function CategoriesScreen() {
                       name={c.name}
                       subtitle={`${c.listingCount ? `${c.listingCount.toLocaleString("en-US")} ${c.listingCount === 1 ? "item" : "items"}` : "Nothing yet"}${inside ? "  ›" : ""}`}
                       image={c.photo ?? undefined}
+                      slug={c.slug}
                       Icon={TileIcon}
                       color={color}
                       size={tileWidth}

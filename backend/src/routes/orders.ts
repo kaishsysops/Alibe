@@ -174,14 +174,34 @@ ordersRouter.post("/", async (req, res) => {
 // is away, and at most MAX_OPEN_UNPAID orders nobody has paid for yet, so
 // one account can't reserve a pile of items it never pays for.
 const MAX_OPEN_UNPAID = 3;
+// A card payment that's been started or has gone through: the buyer can no
+// longer cancel on their own.
 const PAID_CARD = ["PENDING", "HELD", "PAYOUT_DUE", "PAYOUT_SENDING", "PAID_OUT"] as const;
-const buyNowSchema = z.object({ listingId: z.string(), buyerId: z.string(), quantity: z.number().int().min(1).max(999).optional() });
+const buyNowSchema = z.object({
+  listingId: z.string(),
+  buyerId: z.string(),
+  quantity: z.number().int().min(1).max(999).optional(),
+  // Pickup, or one of the ways the seller delivers (listing.deliveryOptions).
+  delivery: z.enum(["PICKUP", "FERRY", "COURIER"]).optional(),
+});
+
+// Unpaid Buy now orders: nobody has paid, no card payment has gone through,
+// and the buyer hasn't settled on cash (cash is paid at the handover).
+const unpaidBuyNow = (extra: Prisma.OrderWhereInput = {}): Prisma.OrderWhereInput => ({
+  viaBuyNow: true,
+  status: "AWAITING_DISPATCH",
+  buyerPaidAt: null,
+  OR: [{ payWith: null }, { payWith: { not: "CASH" } }],
+  cardPayments: { none: { status: { in: ["HELD", "PAYOUT_DUE", "PAYOUT_SENDING", "PAID_OUT"] } } },
+  ...extra,
+});
 
 ordersRouter.post("/buy-now", async (req, res) => {
   const parsed = buyNowSchema.safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
   const { listingId, buyerId } = parsed.data;
   const quantity = parsed.data.quantity ?? 1;
+  const delivery = parsed.data.delivery ?? "PICKUP";
   const listing = await prisma.listing.findUnique({ where: { id: listingId }, include: { seller: true } });
   if (!listing || listing.hiddenAt) return res.status(404).json({ error: "This listing is no longer available." });
   if (listing.sellerId === buyerId) return res.status(400).json({ error: "You can't buy your own item." });
@@ -199,33 +219,83 @@ ordersRouter.post("/buy-now", async (req, res) => {
     if (live) return res.status(200).json(await serializeOrder(live, buyerId));
   }
   if (listing.status !== "ACTIVE") return res.status(409).json({ error: "This item is already reserved or sold." });
+  if (!listing.deliveryOptions.includes(delivery)) {
+    return res.status(400).json({ error: delivery === "PICKUP" ? "This seller only delivers. Pick a delivery option." : "This seller doesn't deliver that way." });
+  }
   if (!existingChat && (await chatLimitReached(buyerId))) {
     return res.status(429).json({ error: "New accounts can start 20 chats a day. Please try again tomorrow." });
   }
-  const unpaid = await prisma.order.count({
-    where: { buyerId, status: "AWAITING_DISPATCH", buyerPaidAt: null, cardPayments: { none: { status: { in: [...PAID_CARD] } } } },
-  });
+  const unpaid = await prisma.order.count({ where: unpaidBuyNow({ buyerId }) });
   if (unpaid >= MAX_OPEN_UNPAID) {
     return res.status(429).json({ error: `You have ${unpaid} orders waiting for payment. Pay for or cancel one of those first.` });
   }
 
-  const amount = listing.price * quantity;
+  // Delivery: the seller's fee when they've set one (null: not set, so it's
+  // agreed in the chat and not part of the total).
+  const deliveryFee = delivery === "PICKUP" ? 0 : (listing.deliveryFee ?? 0);
+  const amount = listing.price * quantity + deliveryFee;
+  const how =
+    delivery === "PICKUP"
+      ? "Picking it up."
+      : `Delivery by ${delivery === "FERRY" ? "ferry" : "courier"}${deliveryFee ? ` (${formatMvr(deliveryFee)} included)` : listing.deliveryFee === null ? ", cost to agree here" : ", free"}.`;
   let order: Order;
   try {
     ({ order } = await prisma.$transaction(async (tx) => {
       const conversation = await tx.conversation.upsert({ where, update: {}, create: { listingId, buyerId, sellerId: listing.sellerId } });
       const result = await createOrder(tx, { listingId, conversationId: conversation.id, buyerId, sellerId: listing.sellerId, amount, quantity });
-      if (result.created) await systemMessage(tx, result.order, buyerId, `Bought with Buy now${quantity > 1 ? ` (${quantity} of them)` : ""} for ${formatMvr(amount)}. Agree delivery here.`);
+      if (result.created) {
+        await tx.order.update({ where: { id: result.order.id }, data: { viaBuyNow: true, requestedDelivery: delivery, deliveryFee } });
+        await systemMessage(tx, result.order, buyerId, `Bought with Buy now${quantity > 1 ? ` (${quantity} of them)` : ""} for ${formatMvr(amount)}. ${how}`);
+      }
       return result;
     }));
   } catch (e) {
     if (e instanceof StockError) return res.status(409).json({ error: e.message });
     throw e;
   }
-  notifyUser(listing.sellerId, "New order with Buy now", `${listing.title} for ${formatMvr(amount)}. Agree delivery in the chat.`, { type: "order", orderId: order.id, conversationId: order.conversationId });
+  notifyUser(listing.sellerId, "New order with Buy now", `${listing.title} for ${formatMvr(amount)}. ${delivery === "PICKUP" ? "They'll pick it up." : "Send it once they've paid."}`, { type: "order", orderId: order.id, conversationId: order.conversationId });
   const full = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
   res.status(201).json(await serializeOrder(full, buyerId));
 });
+
+// Reminder job (reminders.ts): an unpaid Buy now is nudged after a day and
+// cancelled after two, so the seller's item goes back on sale. A card
+// checkout opened in the last hour is left alone: it may still go through.
+export async function chaseUnpaidBuyNow() {
+  const now = Date.now();
+  const HOUR = 3_600_000;
+  const recentCheckout = { cardPayments: { none: { status: "PENDING" as const, createdAt: { gt: new Date(now - HOUR) } } } };
+  const toNudge = await prisma.order.findMany({
+    where: unpaidBuyNow({ buyerNudgedAt: null, createdAt: { lte: new Date(now - 24 * HOUR) } }),
+    include: { listing: { select: { title: true } }, seller: { select: { name: true } } },
+    take: 100,
+  });
+  for (const o of toNudge) {
+    const won = await prisma.order.updateMany({ where: { id: o.id, buyerNudgedAt: null }, data: { buyerNudgedAt: new Date() } });
+    if (!won.count) continue;
+    notifyUser(o.buyerId, `Pay for ${o.listing.title}`, `${formatMvr(o.amount)}. If it isn't paid by tomorrow, the order is cancelled and ${o.seller.name} can sell it again.`, { type: "order", orderId: o.id, conversationId: o.conversationId });
+  }
+  const toCancel = await prisma.order.findMany({
+    where: { AND: [unpaidBuyNow({ createdAt: { lte: new Date(now - 48 * HOUR) } }), recentCheckout] },
+    include: { listing: { select: { title: true } } },
+    take: 100,
+  });
+  for (const o of toCancel) {
+    const done = await prisma.$transaction(async (tx) => {
+      const c = await tx.order.updateMany({ where: { id: o.id, status: "AWAITING_DISPATCH", buyerPaidAt: null }, data: { status: "CANCELLED" } });
+      if (!c.count) return false;
+      await restock(tx, o);
+      // A card checkout still open stays PENDING: if it goes through later,
+      // settleOrderCardPayment sees the cancelled order and marks a refund.
+      await systemMessage(tx, o, o.buyerId, "Cancelled: not paid within two days. The item is for sale again.");
+      return true;
+    });
+    if (!done) continue;
+    const data = { type: "order", orderId: o.id, conversationId: o.conversationId };
+    notifyUser(o.buyerId, "Order cancelled", `${o.listing.title} wasn't paid for within two days.`, data);
+    notifyUser(o.sellerId, "Unpaid order cancelled", `${o.listing.title} is for sale again.`, data);
+  }
+}
 
 // The seller ships the item. Ferry shipments must name the boat and its
 // departure; courier shipments name the courier.

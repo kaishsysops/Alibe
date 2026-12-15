@@ -36,6 +36,7 @@ import AvatarPhoto from "../components/AvatarPhoto";
 import ListingLocationCard from "../components/ListingLocationCard";
 import { rtlFlip } from "../utils/rtl";
 import { useAppAlert } from "../components/AppAlertProvider";
+import { BuyNowSheet } from "../components/BuyNowSheet";
 import { haptics } from "../utils/haptics";
 
 const conditionLabel = (c: string) => c.replace("_", " ").toLowerCase().replace(/^\w/, (m) => m.toUpperCase());
@@ -187,34 +188,22 @@ export default function ProductDetailScreen() {
     }
   });
 
-  // Buy now: confirm, then order at the listed price. The server opens (or
-  // reuses) the chat for delivery and reserves the item; the buyer lands on
-  // the order to pay.
-  const [buyNow, buying] = useSingleFlight(async () => {
+  // Buy now: a sheet picks how many and pickup or delivery, then the order
+  // is placed at the listed price. The server opens (or reuses) the chat for
+  // delivery and reserves the item; the buyer lands on the order to pay.
+  const [buyOpen, setBuyOpen] = useState(false);
+  const buyNow = async (quantity: number, delivery: DeliveryOption) => {
     if (!user || !listing) return;
     try {
-      const order = await api.buyNow(listing.id, user.id);
+      const order = await api.buyNow(listing.id, user.id, quantity, delivery);
       haptics.success();
+      setBuyOpen(false);
       navigation.navigate("OrderDetail", { id: order.id });
     } catch (e) {
       toast.error(errorMessage(e, "Couldn't place the order. Please try again."));
     }
-  });
-  const confirmBuyNow = () => {
-    if (!user) return openSignIn();
-    if (!listing) return;
-    showAlert({
-      title: `Buy for MVR ${listing.price.toLocaleString("en-US")}?`,
-      message: `${listing.title}. It's reserved for you straight away. ${
-        listing.acceptsCard ? "Pay with Alibe Pay, and the seller is paid only once you have it." : "Pay the seller once it's in your hands."
-      } Agree delivery with ${listing.seller.name.split(" ")[0]} in the chat.`,
-      kind: "info",
-      buttons: [
-        { text: "Not yet", style: "cancel" },
-        { text: "Buy now", onPress: () => buyNow() },
-      ],
-    });
   };
+  const confirmBuyNow = () => (user ? setBuyOpen(true) : openSignIn());
 
   const openChat = (conversationId: string) =>
     isDesktopWeb ? navigation.navigate("Tabs", { screen: "ChatsTab", params: { id: conversationId } }) : navigation.navigate("ChatThread", { id: conversationId });
@@ -259,6 +248,7 @@ export default function ProductDetailScreen() {
       storyImage={listing && listing.status === "ACTIVE" ? storyImageUrl(listing.id) : undefined}
     />
   );
+  const buySheet = listing && <BuyNowSheet visible={buyOpen} onClose={() => setBuyOpen(false)} listing={listing} onBuy={buyNow} />;
 
   const openMenu = () => {
     if (!listing) return;
@@ -371,8 +361,8 @@ export default function ProductDetailScreen() {
   // One rule for paying safely, matched to the item, so the page never gives
   // two different pieces of advice.
   const payRule = listing.acceptsCard
-    ? "Agree the price in chat. The seller sends an order you can pay with Alibe Pay, and they're paid only after you have the item."
-    : "Agree the price in chat, and pay only when the item is in your hands.";
+    ? "Buy now and pay with Alibe Pay: the seller is paid only after you have the item."
+    : "Pay only when the item is in your hands.";
 
   // What you need to decide: price, what it is, where and when.
   const headline = (
@@ -580,8 +570,8 @@ export default function ProductDetailScreen() {
               <Text style={[styles.primaryButtonText, { color: colors.primaryText }]}>Offer</Text>
             </Tap>
           )}
-          <Tap style={[styles.primaryButton, { flex: 1 }]} onPress={confirmBuyNow} disabled={buying}>
-            {buying ? <ActivityIndicator color="#fff" /> : <ShoppingBag size={18} color="#fff" />}
+          <Tap style={[styles.primaryButton, { flex: 1 }]} onPress={confirmBuyNow}>
+            <ShoppingBag size={18} color="#fff" />
             <Text style={styles.primaryButtonText} numberOfLines={1}>Buy now</Text>
           </Tap>
         </>
@@ -636,6 +626,7 @@ export default function ProductDetailScreen() {
         </ScrollView>
         <OfferSheet visible={offerOpen} onClose={() => setOfferOpen(false)} listingPrice={listing.price} title="Make an offer" onSubmit={sendOffer} />
         {shareSheet}
+        {buySheet}
       </View>
     );
   }
@@ -674,6 +665,7 @@ export default function ProductDetailScreen() {
       </View>
       <OfferSheet visible={offerOpen} onClose={() => setOfferOpen(false)} listingPrice={listing.price} title="Make an offer" onSubmit={sendOffer} />
       {shareSheet}
+      {buySheet}
     </View>
   );
 }

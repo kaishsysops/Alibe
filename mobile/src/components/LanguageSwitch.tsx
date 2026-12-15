@@ -24,7 +24,7 @@ export default function LanguageSwitch({ onBrand = false }: { onBrand?: boolean 
         const on = lang === o.key;
         return (
           <Tap key={o.key} style={[styles.option, on && (onBrand ? styles.onBrandActive : { backgroundColor: colors.primaryFill })]} onPress={() => setLang(o.key)} scaleTo={0.95} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={o.label}>
-            <RNText style={[styles.label, o.key === "dv" && styles.thaana, onBrand ? { color: on ? colors.primary : "#fff" } : { color: on ? "#fff" : colors.text }]}>{o.label}</RNText>
+            <RNText style={[styles.label, o.key === "dv" && styles.thaana, onBrand ? { color: on ? colors.primaryText : "#fff" } : { color: on ? "#fff" : colors.text }]}>{o.label}</RNText>
           </Tap>
         );
       })}

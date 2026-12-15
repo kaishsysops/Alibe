@@ -366,6 +366,11 @@ export type Offer = { id: string; conversationId: string; listingId: string; fro
 export type OrderStatus = "AWAITING_DISPATCH" | "DISPATCHED" | "DELIVERED" | "DISPUTED" | "CANCELLED";
 export type PayWith = "ALIBE_PAY" | "BANK_TRANSFER" | "CASH";
 export type Order = {
+  // Buy now: the buyer ordered themselves, with pickup or delivery picked;
+  // deliveryFee is part of amount.
+  viaBuyNow?: boolean;
+  requestedDelivery?: DeliveryOption | null;
+  deliveryFee?: number;
   // How the buyer pays, and both sides' confirmation (bank transfer and cash).
   payWith?: PayWith | null;
   buyerPaidAt?: string | null;
@@ -857,8 +862,8 @@ export const api = {
   order: (id: string, userId: string) => request<Order>(`/orders/${id}?userId=${userId}`),
   salesSummary: (userId: string) => request<{ month: { sold: number; orders: number; amount: number }; lastMonthAmount: number; toSend: number }>(`/orders/mine/${userId}/summary`),
   // Buy now: the buyer orders at the listed price (opens the chat too).
-  buyNow: (listingId: string, buyerId: string, quantity?: number) =>
-    request<Order>(`/orders/buy-now`, { method: "POST", body: JSON.stringify({ listingId, buyerId, quantity }) }),
+  buyNow: (listingId: string, buyerId: string, quantity?: number, delivery?: DeliveryOption) =>
+    request<Order>(`/orders/buy-now`, { method: "POST", body: JSON.stringify({ listingId, buyerId, quantity, delivery }) }),
   sellToBuyer: (conversationId: string, sellerId: string, amount?: number, quantity?: number) =>
     request<Order>(`/orders`, { method: "POST", body: JSON.stringify({ conversationId, sellerId, amount, quantity }) }),
   orderDispute: (id: string) => request<DisputeInfo>(`/orders/${id}/dispute`),

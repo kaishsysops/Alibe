@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Platform, ScrollView, View } from "react-native";
+import { Image } from "expo-image";
 import { Text } from "../i18n/Text";
 import { ImagePlus, Link2, Share2 } from "lucide-react-native";
 import { Sheet } from "./Sheet";
@@ -49,22 +50,38 @@ export default function ShareSheet({
   const styles = useStyles();
   const { colors } = useTheme();
   const toast = useToast();
-  const [storyFile, setStoryFile] = useState<File | null>(null);
+  // Four looks for the Story picture (backend/src/storyImage.ts), previewed
+  // small; the chosen one is shared full size.
+  const [style, setStyle] = useState<StoryStyle>("classic");
+  const styleUrl = (st: StoryStyle, w?: number) => (storyImage ? `${storyImage}?style=${st}${w ? `&w=${w}` : ""}` : "");
+  const [storyFile, setStoryFile] = useState<globalThis.File | null>(null);
   useEffect(() => {
     if (!visible || !storyImage) return;
     let live = true;
-    loadStoryFile(storyImage).then((f) => live && setStoryFile(f));
+    setStoryFile(null);
+    loadStoryFile(styleUrl(style)).then((f) => live && setStoryFile(f));
     return () => {
       live = false;
     };
-  }, [visible, storyImage]);
+  }, [visible, storyImage, style]);
 
   const postStory = () => {
     if (!payload || !storyImage) return;
-    shareStory(payload, storyImage, storyFile)
-      .then((r) => r === "saved" && toast.success("Picture saved. Post it to your WhatsApp Status or Instagram Story."))
-      .catch(() => toast.error("Couldn't make the picture. Try again."));
+    const fail = () => toast.error("Couldn't make the picture. Try again.");
+    // Web: share straight from the tap (Safari requires it). Phones: close
+    // this sheet first, so the system share menu isn't opened over it.
+    if (Platform.OS === "web") {
+      shareStory(payload, styleUrl(style), storyFile)
+        .then((r) => r === "saved" && toast.success("Picture saved. Post it to your WhatsApp Status or Instagram Story."))
+        .catch(fail);
+      onClose();
+      return;
+    }
     onClose();
+    setTimeout(() => {
+      toast.success("Link copied. Add it as a link sticker on your Story.");
+      shareStory(payload, styleUrl(style), null).catch(fail);
+    }, 350);
   };
 
   const run = (fn: (p: SharePayload) => unknown, after?: string, failApp?: string) => () => {
@@ -105,13 +122,28 @@ export default function ShareSheet({
       )}
       {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
       {!!storyImage && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.styles} accessibilityRole="radiogroup">
+          {STORY_STYLES.map((st) => {
+            const on = style === st.key;
+            return (
+              <Tap key={st.key} onPress={() => setStyle(st.key)} scaleTo={0.95} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${st.label} style`} style={styles.styleItem}>
+                <View style={[styles.styleFrame, on && { borderColor: colors.primaryFill }]}>
+                  <Image source={{ uri: styleUrl(st.key, 240) }} style={styles.stylePreview} contentFit="cover" transition={120} />
+                </View>
+                <Text style={[styles.styleLabel, on && { color: colors.text, fontWeight: fontWeight.bold }]}>{st.label}</Text>
+              </Tap>
+            );
+          })}
+        </ScrollView>
+      )}
+      {!!storyImage && (
         <Tap style={styles.story} onPress={postStory} scaleTo={0.98} accessibilityLabel="Post to your WhatsApp Status or Instagram Story">
           <View style={[styles.storyIcon, { backgroundColor: colors.primaryTint }]}>
             <ImagePlus size={22} color={colors.primaryText} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.storyTitle}>Post to your Status or Story</Text>
-            <Text style={styles.storyText}>A ready-made picture with the photo, price and link</Text>
+            <Text style={styles.storyText}>The picture above, with the price and where to find it</Text>
           </View>
         </Tap>
       )}
@@ -132,7 +164,20 @@ export default function ShareSheet({
   );
 }
 
+type StoryStyle = "classic" | "bold" | "night" | "tag";
+const STORY_STYLES: { key: StoryStyle; label: string }[] = [
+  { key: "classic", label: "Classic" },
+  { key: "bold", label: "Bold" },
+  { key: "night", label: "Night" },
+  { key: "tag", label: "Price tag" },
+];
+
 const useStyles = makeStyles((colors) => ({
+  styles: { paddingHorizontal: spacing.md, gap: spacing.sm + 4, paddingTop: spacing.xs, paddingBottom: spacing.sm },
+  styleItem: { alignItems: "center", gap: 6 },
+  styleFrame: { width: 78, height: 139, borderRadius: radius.sm + 2, borderWidth: 2, borderColor: "transparent", padding: 2 },
+  stylePreview: { flex: 1, borderRadius: radius.sm - 1, backgroundColor: colors.border },
+  styleLabel: { fontSize: fontSize.caption, color: colors.textMuted, fontWeight: fontWeight.semibold },
   subtitle: { fontSize: fontSize.sm, color: colors.textMuted, paddingHorizontal: spacing.lg, marginTop: -spacing.xs, marginBottom: spacing.sm, lineHeight: 20 },
   story: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginHorizontal: spacing.md, marginTop: spacing.xs, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
   storyIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },

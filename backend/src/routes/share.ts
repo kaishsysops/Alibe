@@ -3,7 +3,7 @@ import { safeRouter } from "../http.js";
 import { cached } from "../cache.js";
 import { categoryIndex, descendants, pathOf } from "../categories.js";
 import { sellerBadges } from "../sellers.js";
-import { renderStory } from "../storyImage.js";
+import { renderStory, STORY_STYLES, StoryStyle } from "../storyImage.js";
 import { alibePayBadges } from "../orderCard.js";
 
 // What search engines and link previews (Google, WhatsApp, Viber, Facebook,
@@ -273,31 +273,51 @@ ${itemList(more)}`,
 // A listing as a WhatsApp Status / Instagram Story picture (src/storyImage.ts).
 // Kept for a while per version of the listing: drawing one takes a moment.
 const stories = new Map<string, Buffer>();
+const DELIVERY_LINE = (options: string[], fee: number | null) => {
+  const sends = options.filter((o) => o !== "PICKUP");
+  if (!sends.length) return "Pickup only";
+  const how = sends.includes("FERRY") ? "Delivers to any island" : "Delivers";
+  return fee === 0 ? `${how}, free` : how;
+};
 shareRouter.get("/listing/:id/story.png", async (req, res) => {
+  const style: StoryStyle = (STORY_STYLES as readonly string[]).includes(String(req.query.style)) ? (req.query.style as StoryStyle) : "classic";
+  // Share-sheet previews ask for a small copy (w=270 or so).
+  const width = Math.min(1080, Math.max(180, Number(req.query.w) || 1080));
   const listing = await prisma.listing.findUnique({
     where: { id: req.params.id },
-    select: { id: true, title: true, price: true, images: true, status: true, hiddenAt: true, condition: true, sellerId: true, updatedAt: true, island: { select: { name: true } } },
+    select: {
+      id: true, title: true, price: true, images: true, status: true, hiddenAt: true, condition: true, sellerId: true, updatedAt: true,
+      deliveryOptions: true, deliveryFee: true, island: { select: { name: true } }, seller: { select: { name: true, store: { select: { name: true, status: true } } } },
+    },
   });
   if (!listing || listing.hiddenAt || !["ACTIVE", "SOLD"].includes(listing.status)) return res.status(404).json({ error: "This listing is no longer on Alibe." });
   const alibePay = listing.status === "ACTIVE" && (await alibePayBadges([listing.sellerId])).has(listing.sellerId);
-  const key = `${listing.id}:${listing.updatedAt.getTime()}:${alibePay}`;
+  const key = `${listing.id}:${listing.updatedAt.getTime()}:${alibePay}:${style}:${width}`;
   let png = stories.get(key);
   if (!png) {
-    png = await renderStory({
-      title: listing.title,
-      price: listing.price,
-      image: listing.images[0],
-      place: listing.island?.name,
-      condition: CONDITION[listing.condition],
-      alibePay,
-      sold: listing.status === "SOLD",
-    });
+    const store = listing.seller.store?.status === "APPROVED" ? listing.seller.store.name : null;
+    png = await renderStory(
+      {
+        title: listing.title,
+        price: listing.price,
+        images: listing.images,
+        place: listing.island?.name,
+        condition: CONDITION[listing.condition],
+        seller: store ?? listing.seller.name.split(" ")[0],
+        delivery: DELIVERY_LINE(listing.deliveryOptions, listing.deliveryFee),
+        alibePay,
+        sold: listing.status === "SOLD",
+      },
+      style,
+      width
+    );
     stories.set(key, png);
-    if (stories.size > 60) stories.delete(stories.keys().next().value!);
+    if (stories.size > 120) stories.delete(stories.keys().next().value!);
   }
-  res.setHeader("Content-Type", "image/png");
+  const small = width < 1080;
+  res.setHeader("Content-Type", small ? "image/jpeg" : "image/png");
   res.setHeader("Cache-Control", "public, max-age=600");
-  res.setHeader("Content-Disposition", `inline; filename="alibe-${listing.id}.png"`);
+  res.setHeader("Content-Disposition", `inline; filename="alibe-${listing.id}-${style}.${small ? "jpg" : "png"}"`);
   res.send(png);
 });
 

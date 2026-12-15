@@ -55,7 +55,8 @@
         {
           "color": "#FF6A00"
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "icon": "./assets/icon.png",
     "scheme": "alibe",

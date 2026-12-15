@@ -2,7 +2,7 @@ import { useNavigation } from "@react-navigation/native";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Image, Animated, Platform } from "react-native";
 import { Text } from "../i18n/Text";
-import { Heart, CheckCircle2, RotateCcw, ImageOff, MapPin, Pencil } from "lucide-react-native";
+import { Heart, CheckCircle2, RotateCcw, Camera, MapPin, Pencil } from "lucide-react-native";
 import { Listing, mediaUrl } from "../api/client";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
@@ -23,7 +23,7 @@ export function ListingImage({ uri, style }: { uri?: string; style: any }) {
   if (!uri || failed) {
     return (
       <View style={[style, styles.imageFallback]}>
-        <ImageOff size={22} color={colors.textMuted} strokeWidth={1.75} />
+        <Camera size={22} color={colors.primaryText} strokeWidth={1.75} style={{ opacity: 0.55 }} />
       </View>
     );
   }
@@ -148,7 +148,8 @@ const useStyles = makeStyles((colors) => ({
   cardDefaultWidth: { width: "48%" },
   imageWrap: { position: "relative", borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.skeleton },
   image: { width: "100%", aspectRatio: 1, backgroundColor: colors.skeleton },
-  imageFallback: { alignItems: "center", justifyContent: "center" },
+  // No photo: a warm tint with a camera, not a grey "broken image" box.
+  imageFallback: { alignItems: "center", justifyContent: "center", backgroundColor: colors.primaryTint },
   soldOverlay: {
     position: "absolute",
     top: 0,

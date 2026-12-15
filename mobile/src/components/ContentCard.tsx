@@ -1,3 +1,4 @@
+import { Image } from "react-native";
 import React from "react";
 import { View } from "react-native";
 import { Text } from "../i18n/Text";
@@ -19,14 +20,15 @@ export default function ContentCard({
   title: string;
   subtitle: string;
   ctaLabel?: string;
-  image?: string;
+  // A listing photo (uri) or a bundled photo (require).
+  image?: string | number | object;
   onPress?: () => void;
   horizontalPadding?: number;
 }) {
   const styles = useStyles();
   return (
     <Tap style={[styles.card, { marginHorizontal: horizontalPadding }]} onPress={onPress} disabled={!onPress} scaleTo={0.98}>
-      <ListingImage uri={image} style={styles.image} />
+      {image != null && typeof image !== "string" ? <Image source={image} style={styles.image} resizeMode="cover" /> : <ListingImage uri={image} style={styles.image} />}
       <View style={styles.scrim} pointerEvents="none" />
       <View style={styles.content} pointerEvents="none">
         <Text style={styles.title}>{title}</Text>
