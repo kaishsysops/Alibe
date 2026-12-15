@@ -159,7 +159,8 @@ HELP_TOPICS.push({
     { q: "How do I pay with Alibe Pay?", a: "Items from sellers who take it show the green Alibe Pay badge. Place the order, then tap Pay with Alibe Pay on it. You pay on BML's secure card page; Alibe never sees your card number." },
     { q: "When does the seller get the money?", a: "The moment you give them your handover code. So only give it once the item is in your hands, and don't pay the seller again." },
     { q: "How do refunds work?", a: "If the order is cancelled (by the seller, or by our team after a problem), Alibe refunds the full amount to your card. If you pay twice by mistake, the extra payment is refunded. Banks can take a few days to show it." },
-    { q: "Can I take Alibe Pay as a seller?", a: "Yes, with Premium or a Store plan (and sometimes verified sellers too). Turn it on in Profile > Seller account and add the bank account to be paid to. You're paid as soon as the buyer confirms delivery, minus Alibe's fee, which depends on the item's price." },
+    { q: "Can I take Alibe Pay as a seller?", a: "Yes, with Premium or a Store plan (and sometimes verified sellers too). Turn it on in Profile > Seller account and add the bank account to be paid to. You're paid as soon as the buyer confirms delivery, minus Alibe's fee: {ALIBE_PAY_FEES}. Before you agree a sale, the chat shows what you'll get. Cash and bank-transfer sales have no fee." },
+    { q: "Does Alibe charge buyers a fee?", a: "No. You pay the price shown and nothing more, by card with Alibe Pay or any other way. On From iBay items, the price is Alibe's own and already includes our service." },
     { q: "What if a payment is taken back later?", a: "If a buyer's bank reverses a card payment after you were paid, what you received comes out of your next Alibe Pay payouts, and Alibe Pay pauses for you until it's settled." },
   ],
 });

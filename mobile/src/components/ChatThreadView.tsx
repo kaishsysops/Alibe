@@ -28,6 +28,8 @@ import { FadeIn, Nudge } from "./Motion";
 import SafetyWarning, { shouldShowWarning } from "./SafetyWarning";
 import TrustBadge from "./TrustBadge";
 import { appIsVisible } from "../utils/visibility";
+import { useSite } from "../api/SiteContext";
+import { payoutNote, payoutShort } from "../utils/fees";
 
 // An open chat checks for new messages every 4 seconds while it's on screen.
 const POLL_INTERVAL_MS = 4000;
@@ -246,6 +248,11 @@ export default function ChatThreadView({
   // Seller sells straight to this buyer at the asking price (no offer needed).
   // With several in stock, they pick how many in a sheet first.
   const [sellSheet, setSellSheet] = useState(false);
+  // What the seller keeps if the buyer pays by Alibe Pay, so the fee is clear
+  // before they agree a sale, not only after the buyer has paid.
+  const { alibePay } = useSite();
+  const cardSale = !!conversation?.listing.acceptsCard && conversation?.sellerId === user?.id;
+  const keepNote = (amount: number) => (cardSale ? payoutNote(amount, alibePay?.feeTiers, alibePay?.feeMinimum ?? 0) : null);
   const [sellCount, setSellCount] = useState(1);
   const [sell] = useSingleFlight(async () => {
     if (!user || !conversation) return;
@@ -268,7 +275,10 @@ export default function ChatThreadView({
     const buyerName = conversation.buyer.name;
     showAlert({
       title: `Sell to ${buyerName}?`,
-      message: `${conversation.listing.title} for MVR ${conversation.listing.price.toLocaleString("en-US")}. It will be reserved for ${buyerName} and you'll arrange delivery. Agreed a different price? Use "Send a price" instead.`,
+      message: `${conversation.listing.title} for MVR ${conversation.listing.price.toLocaleString("en-US")}. It will be reserved for ${buyerName} and you'll arrange delivery. Agreed a different price? Use "Send a price" instead.${(() => {
+        const note = keepNote(conversation.listing.price);
+        return note ? `\n\n${note}` : "";
+      })()}`,
       kind: "info",
       buttons: [
         { text: "Not yet", style: "cancel" },
@@ -382,6 +392,9 @@ export default function ChatThreadView({
         </View>
         <Text style={styles.offerAmount}>MVR {offer.amount.toLocaleString("en-US")}</Text>
         <Text style={[styles.offerStatus, offer.status === "ACCEPTED" && { color: colors.success }]}>{OFFER_STATUS_LABEL[offer.status]}</Text>
+        {actionable && !mine && cardSale && !!payoutShort(offer.amount, alibePay?.feeTiers, alibePay?.feeMinimum ?? 0) && (
+          <Text style={styles.offerKeep}>{payoutShort(offer.amount, alibePay?.feeTiers, alibePay?.feeMinimum ?? 0)}</Text>
+        )}
         {actionable && !mine && (
           <View style={styles.offerActions}>
             <Tap style={[styles.offerButton, styles.offerAccept]} onPress={() => respond(offer, "ACCEPT")}>
@@ -646,12 +659,13 @@ export default function ChatThreadView({
           <Text style={styles.sellSheetText}>How many is {other?.name ?? "the buyer"} getting? You have {listing.quantity ?? 1}.</Text>
           <QuantityStepper value={sellCount} onChange={setSellCount} max={listing.quantity ?? 1} label="How many to sell" />
           <Text style={styles.sellSheetTotal}>Total MVR {(listing.price * sellCount).toLocaleString("en-US")}</Text>
+          {!!keepNote(listing.price * sellCount) && <Text style={styles.keepNote}>{keepNote(listing.price * sellCount)}</Text>}
           <Tap style={styles.sellSheetBtn} onPress={sell} scaleTo={0.98}>
             <Text style={styles.sellSheetBtnText}>Sell {sellCount}</Text>
           </Tap>
         </View>
       </Sheet>
-      <OfferSheet visible={offerSheet} onClose={() => setOfferSheet(false)} listingPrice={listing.price} title={isBuyer ? "Make an offer" : "Send a price"} onSubmit={sendOffer} />
+      <OfferSheet visible={offerSheet} onClose={() => setOfferSheet(false)} listingPrice={listing.price} title={isBuyer ? "Make an offer" : "Send a price"} onSubmit={sendOffer} note={isBuyer ? undefined : keepNote} />
       {other && <ReviewSheet visible={reviewSheet} onClose={() => setReviewSheet(false)} listingId={listing.id} sellerName={other.name} />}
       <MediaViewer uri={viewer?.uri ?? null} type={viewer?.type ?? "IMAGE"} onClose={() => setViewer(null)} />
     </View>
@@ -661,6 +675,8 @@ export default function ChatThreadView({
 const useStyles = makeStyles((colors) => ({
   sellSheetText: { fontSize: fontSize.base, color: colors.text, lineHeight: fontSize.base * 1.45 },
   sellSheetTotal: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
+  keepNote: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: fontSize.sm * 1.45 },
+  offerKeep: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
   sellSheetBtn: { height: 52, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
   sellSheetBtnText: { color: "#fff", fontSize: fontSize.base, fontWeight: fontWeight.bold },
   payTip: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, marginHorizontal: spacing.md, marginTop: spacing.sm, padding: spacing.sm + 4, borderRadius: radius.md, backgroundColor: `${colors.gold}1F` },

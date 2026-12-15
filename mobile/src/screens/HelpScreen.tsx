@@ -12,7 +12,8 @@ import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, conte
 import { useResponsive } from "../hooks/useResponsive";
 import { FAQ, HelpTopicKey, visibleHelpTopics } from "../help/topics";
 import { useAuth } from "../api/AuthContext";
-import { useAlibePayVisible } from "../api/SiteContext";
+import { useAlibePayVisible, useSite } from "../api/SiteContext";
+import { feeBandsText } from "../utils/fees";
 
 // alibe.online/help: how Alibe works, by topic, with search. Other screens
 // link straight to a topic: navigation.navigate("Help", { topic: "selling" }).
@@ -28,6 +29,10 @@ export default function HelpScreen() {
 
   const { user } = useAuth();
   const HELP_TOPICS = visibleHelpTopics(useAlibePayVisible(user));
+  // Fee bands live in Admin > Payments, so answers quote the current ones.
+  const { alibePay } = useSite();
+  const fees = alibePay?.feeTiers?.length ? feeBandsText(alibePay.feeTiers, alibePay.feeMinimum ?? 0) : "it depends on the item's price, see Profile > Seller account";
+  const withFees = (a: string) => a.replace("{ALIBE_PAY_FEES}", fees);
   const topic = HELP_TOPICS.find((t) => t.key === topicKey) ?? null;
   const q = query.trim().toLowerCase();
   const results = useMemo(
@@ -47,7 +52,7 @@ export default function HelpScreen() {
             <Text style={styles.question}>{item.q}</Text>
             <ChevronDown size={18} color={colors.textMuted} style={{ transform: [{ rotate: isOpen ? "180deg" : "0deg" }] }} />
           </View>
-          {isOpen && <Text style={styles.answer}>{item.a}</Text>}
+          {isOpen && <Text style={styles.answer}>{withFees(item.a)}</Text>}
         </Tap>
       </FadeIn>
     );

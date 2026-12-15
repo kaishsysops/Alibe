@@ -9,11 +9,13 @@ import WebNavBar from "../components/WebNavBar";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, fontSize, fontWeight, lineHeight, contentWidth, radius } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
+import { useSite } from "../api/SiteContext";
+import { feeBandsText } from "../utils/fees";
 
 // Privacy policy and terms, in plain language. Both app stores require a
 // privacy policy link; the web app serves these at /privacy and /terms.
 // Keep them in step with what the app really does.
-const UPDATED = "14 November 2026";
+const UPDATED = "15 December 2026";
 
 type Section = { title: string; body: string[] };
 
@@ -80,16 +82,29 @@ const TERMS: Section[] = [
   {
     title: "Paying and handing over",
     body: [
-      "Never pay in full before you have the item. Give the seller your handover code only when the item is in your hands.",
-      "Alibe doesn't hold money for buyers or sellers. Paid Alibe services (boosts, ads, buy-for-you) are paid to Alibe and only start once staff approve the payment.",
+      "Pay with Alibe Pay, or only once the item is in your hands. Give the seller your handover code only when you have the item.",
+      "With Alibe Pay, Alibe holds the buyer's card payment and pays the seller when the buyer gives them the handover code. If the order is cancelled, the buyer gets their money back.",
+      "Cash and bank transfers go straight between buyer and seller. Alibe doesn't hold that money and can't get it back for you.",
+      "Paid Alibe services (boosts, ads, plans, buy-for-you) are paid to Alibe and only start once staff approve the payment.",
       "If something goes wrong with an order, open a dispute on the order and add your evidence. Staff will look at both sides.",
+    ],
+  },
+  {
+    title: "What Alibe charges",
+    body: [
+      "Listing, browsing, chatting and buying are free.",
+      "Buyers never pay a fee on top of the price. Alibe Pay costs the buyer nothing extra.",
+      "Sellers pay a fee on each Alibe Pay sale, taken from what Alibe pays them. It depends on the item's price: {ALIBE_PAY_FEES}. Sellers see what they'll get before agreeing a sale. Cash and bank-transfer sales have no fee.",
+      "Boosts, ads, Premium and Store plans have fixed prices, shown before you pay.",
+      "Items marked From iBay are sold by Alibe at Alibe's price, which includes our service of buying the item for you.",
+      "If our fees change, we'll show the new ones in the app before they apply.",
     ],
   },
   {
     title: "Your content",
     body: [
       "You own what you post. You let Alibe show it in the app and on alibe.online so buyers can find it.",
-      "Items marked From iBay are shown from iBay's public pages and sold through Alibe at the price shown.",
+      "Items marked From iBay are shown from iBay's public pages.",
     ],
   },
   {
@@ -103,7 +118,10 @@ export default function LegalScreen() {
   const route = useRoute<any>();
   const { isDesktopWeb, gutter } = useResponsive();
   const privacy = route.name === "Privacy";
-  const sections = privacy ? PRIVACY : TERMS;
+  const { alibePay } = useSite();
+  // The fee bands come from Admin > Payments, so the terms always match them.
+  const fees = alibePay?.feeTiers?.length ? feeBandsText(alibePay.feeTiers, alibePay.feeMinimum ?? 0) : "shown in Profile > Seller account";
+  const sections = (privacy ? PRIVACY : TERMS).map((sec) => ({ ...sec, body: sec.body.map((p) => p.replace("{ALIBE_PAY_FEES}", fees)) }));
   const title = privacy ? "Privacy policy" : "Terms of use";
   const { colors } = useTheme();
   const goBack = useGoBack();

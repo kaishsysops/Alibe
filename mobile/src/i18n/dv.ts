@@ -489,6 +489,9 @@ export const DV: Record<string, string> = {
   "My website": "އަހަރެންގެ ވެބްސައިޓް",
   "Add my phone number": "އަހަރެންގެ ފޯނު ނަންބަރު ލާ",
   "More help": "އިތުރު އެހީ",
+  "Does Alibe charge buyers a fee?": "ގަންނަ މީހުންގެ އަތުން Alibe ފީއެއް ނަގަންތަ؟",
+  "No. You pay the price shown and nothing more, by card with Alibe Pay or any other way. On From iBay items, the price is Alibe's own and already includes our service.":
+    "ނޫން. ދައްކާނީ ފެންނަ އަގު އެކަނި، Alibe Pay އިން ކާޑުން ވިޔަސް ނުވަތަ އެހެން ގޮތަކުން ވިޔަސް. From iBay ތަކެތީގެ އަގަކީ Alibe ގެ އަގު، އަދި އެ އަގުގައި އަހަރެމެންގެ ޚިދުމަތް ހިމެނޭ.",
 
   // Screen-reader labels (spoken by VoiceOver and TalkBack)
   "Go back": "ފަހަތަށް",
@@ -554,6 +557,9 @@ export const DV_PATTERNS: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
   [/^([\d,]+\+?) items?(\s+›)?$/, (m) => `${m[1]} ތަކެތި${m[2] ?? ""}`],
   [/^Nothing yet(\s+›)?$/, (m) => `އަދި އެއްޗެއް ނެތް${m[1] ?? ""}`],
   [/^Photo (\d+) of (\d+)$/, (m) => `ފޮޓޯ ${m[1]} / ${m[2]}`],
+  [/^If they pay with Alibe Pay, you get (MVR [\d,]+) after Alibe's (MVR [\d,]+) fee\. Cash or bank transfer: you keep it all\.$/, (m) =>
+    `Alibe Pay އިން ދައްކައިފިނަމަ، Alibe ގެ ${m[2]} ފީ ކެނޑުމަށްފަހު ތިބާއަށް ${m[1]} ލިބޭނެ. ނަގުދު ނުވަތަ ބޭންކް ޓްރާންސްފަރ: ހުރިހާ ފައިސާއެއް ތިބާއަށް.`],
+  [/^With Alibe Pay you get (MVR [\d,]+)$/, (m) => `Alibe Pay އިން ތިބާއަށް ${m[1]} ލިބޭނެ`],
   [/^Delivery (MVR [\d,]+)$/, (m) => `ޑެލިވަރީ ${m[1]}`],
   [/^(?:(\d+) things? needs? you|Nothing urgent)( · pull down to refresh)?$/, (m) =>
     `${m[1] ? `${m[1]} ކަމެއް ތިބާއަށް އިންތިޒާރުގައި` : "އަވަސް ކަމެއް ނެތް"}${m[2] ? " · ތިރިއަށް ދަމާ ރިފްރެޝް ކުރޭ" : ""}`],

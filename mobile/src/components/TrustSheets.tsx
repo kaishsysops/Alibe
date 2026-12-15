@@ -72,12 +72,15 @@ export function OfferSheet({
   listingPrice,
   title,
   onSubmit,
+  note,
 }: {
   visible: boolean;
   onClose: () => void;
   listingPrice: number;
   title: string;
   onSubmit: (amount: number) => Promise<void>;
+  // A line under the amount, worked out from it (e.g. the seller's payout after Alibe's fee).
+  note?: (amount: number) => string | null;
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -101,6 +104,7 @@ export function OfferSheet({
           <TextInput style={styles.amountInput} value={amount} onChangeText={(t) => setAmount(t.replace(/\D/g, ""))} keyboardType="number-pad" autoFocus maxLength={9} placeholderTextColor={colors.textMuted} placeholder="0" accessibilityLabel="Offer amount" />
         </View>
         <Text style={styles.helper}>Asking price MVR {listingPrice.toLocaleString("en-US")}</Text>
+        {!!value && !!note?.(value) && <Text style={styles.helper}>{note(value)}</Text>}
         <View style={styles.quickRow}>
           {quick.map((q) => (
             <Tap key={q} style={[styles.quick, value === q && styles.quickActive]} onPress={() => setAmount(String(q))} scaleTo={0.92}>

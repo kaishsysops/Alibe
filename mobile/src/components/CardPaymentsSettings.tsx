@@ -10,6 +10,7 @@ import { useAlibePayVisible } from "../api/SiteContext";
 import Tap from "./Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight } from "../theme/theme";
+import { feeBandsText } from "../utils/fees";
 
 const BANKS = ["BML", "MIB", "CBM", "SBI", "HBL", "MCB"];
 const formatMvr = (n: number) => `MVR ${n.toLocaleString("en-US")}`;
@@ -37,7 +38,7 @@ export default function CardPaymentsSettings() {
 
   if (!data) return null;
   const tiers = data.feeTiers ?? [{ upTo: null, percent: data.feePercent }];
-  const feeText = tiers.length === 1 ? `${tiers[0].percent}%` : tiers.map((t, i) => `${t.percent}%${t.upTo !== null ? ` up to ${formatMvr(t.upTo)}` : i ? " above that" : ""}`).join(", ");
+  const feeText = feeBandsText(tiers, data.feeMinimum ?? 0);
   const pill = !data.eligible ? "Premium or Store" : data.on && data.payoutReady ? "On" : "Off";
   const on = pill === "On";
 
@@ -133,7 +134,7 @@ export default function CardPaymentsSettings() {
             {[
               "The buyer pays by card on the order (Alibe holds it).",
               "You send the item as usual.",
-              `They give you their handover code, and Alibe pays you straight away, minus Alibe's fee (${feeText}${data.feeMinimum ? `, at least ${formatMvr(data.feeMinimum)}` : ""}).`,
+              `They give you their handover code, and Alibe pays you straight away, minus Alibe's fee (${feeText}).`,
               "If the order is cancelled, the buyer gets their money back.",
             ].map((t, i) => (
               <View key={i} style={styles.step}>

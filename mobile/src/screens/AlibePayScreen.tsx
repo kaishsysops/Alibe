@@ -16,6 +16,7 @@ import { useAlibePayVisible, useSite } from "../api/SiteContext";
 import { useResponsive } from "../hooks/useResponsive";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow } from "../theme/theme";
+import { feeFor } from "../utils/fees";
 
 // alibe.online/alibe-pay: what Alibe Pay is, for buyers and for sellers.
 // Linked from the Alibe Pay mark, the home banner, items and Help. Before
@@ -45,13 +46,6 @@ const FAQ = [
   { q: "Is my card safe?", a: "You type your card details on BML's own page. Alibe never sees or keeps your card number." },
   { q: "When does the seller get paid?", a: "The moment you give them your handover code. So only share it once the item is in your hands." },
 ];
-
-// Mirrors alibeFee() in backend/src/money.ts.
-function feeFor(amount: number, tiers: Array<{ upTo: number | null; percent: number }>, minimum: number) {
-  const sorted = [...tiers].sort((a, b) => (a.upTo ?? Infinity) - (b.upTo ?? Infinity));
-  const tier = sorted.find((t) => t.upTo === null || amount <= t.upTo) ?? sorted[sorted.length - 1];
-  return { fee: Math.min(Math.max(Math.round((amount * (tier?.percent ?? 0)) / 100), minimum), amount), percent: tier?.percent ?? 0 };
-}
 
 export default function AlibePayScreen() {
   const styles = useStyles();
