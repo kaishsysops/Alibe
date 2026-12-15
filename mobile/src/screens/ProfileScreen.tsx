@@ -4,7 +4,7 @@ import { View, ScrollView, ActivityIndicator, Linking } from "react-native";
 import { Text } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { LogOut, Archive, Heart, Phone, Mail, Palette, HelpCircle, Info, ChevronRight, Pencil, Trash2, MessageSquareText, Package, ShieldCheck, BellRing, Bell, Ban, SunMoon, Flag, Store, Megaphone, Wallet, Landmark, Users, Scale, Activity, UserCog, FolderTree, FileText, Languages } from "lucide-react-native";
+import { LogOut, Archive, Heart, Phone, Mail, Palette, HelpCircle, Info, ChevronRight, Pencil, Trash2, MessageSquareText, Package, ShieldCheck, BellRing, Bell, Ban, SunMoon, Flag, Store, Megaphone, Wallet, Landmark, Users, Scale, Activity, UserCog, FolderTree, FileText, Languages, ShoppingBasket as StoreFront } from "lucide-react-native";
 import { api, errorMessage } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import { useFavorites } from "../api/FavoritesContext";
@@ -106,6 +106,7 @@ export default function ProfileScreen() {
           value: user?.sellerKind === "STORE" ? "Store" : user?.verificationStatus === "VERIFIED" ? "Verified" : "Get verified",
           onPress: () => navigation.navigate("SellerAccount"),
         },
+        ...(user?.sellerKind === "STORE" ? [] : [{ icon: StoreFront, label: "Open a shop", value: "For businesses", onPress: () => navigation.navigate("StoreApply") }]),
         { icon: Megaphone, label: "Advertise on Alibe", onPress: () => navigation.navigate("BuyAd") },
         { icon: Wallet, label: "Payments (boosts, ads, plans)", onPress: () => navigation.navigate("Purchases") },
       ],

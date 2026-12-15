@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { ArrowUpRight } from "lucide-react-native";
+import { ArrowUpRight, ArrowRight, BadgeCheck, Infinity as InfinityIcon, Link2 } from "lucide-react-native";
 import { Text } from "../i18n/Text";
 import Tap from "./Tap";
 import { Reveal, CountUp } from "./Motion";
 import Doodles from "./Doodles";
 import Mascot, { MascotPose } from "./Mascot";
 import MaldivesMap from "./MaldivesMap";
+import StorefrontPreview from "./StorefrontPreview";
 import { PAY_INK, PAY_MINT, PayDoodles } from "./AlibePay";
 import { api, Atoll } from "../api/client";
 import { useAuth } from "../api/AuthContext";
@@ -15,6 +16,7 @@ import { useAlibePayVisible } from "../api/SiteContext";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, fonts } from "../theme/theme";
 import { rtlFlip } from "../utils/rtl";
+import { openSignIn } from "../hooks/useSignInGate";
 
 // Content between Home's item rails, so it reads like a magazine and not
 // only a grid: price bands, places, and short guides told by the mascot.
@@ -165,7 +167,66 @@ export function Guides({ pad, cardWidth = 270 }: { pad: number; cardWidth?: numb
   );
 }
 
+// "Run a shop?": the pitch for businesses, with a small store page floating
+// beside it. Hidden from anyone who already sells as a store. Every perk named
+// here is real (store page and link, Store badge, no post limit).
+export function ShopPitch({ pad, wide = false }: { pad: number; wide?: boolean }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const navigation = useNavigation<any>();
+  const { user } = useAuth();
+  if (user?.sellerKind === "STORE") return null;
+  const open = () => (user ? navigation.navigate("StoreApply") : openSignIn());
+  const perks = [
+    { Icon: Link2, text: "Your own page and link" },
+    { Icon: BadgeCheck, text: "The Store badge on every post" },
+    { Icon: InfinityIcon, text: "No limit on posts" },
+  ];
+  return (
+    <Reveal style={{ marginHorizontal: pad, marginVertical: spacing.md }}>
+      <View style={[styles.shop, wide && styles.shopWide]}>
+        <Doodles color={colors.primaryText} opacity={0.07} cell={60} seed={21} />
+        <View style={[styles.shopCopy, wide && { flex: 1 }]}>
+          <Text style={styles.shopKicker}>For businesses</Text>
+          <Text style={[styles.shopTitle, wide && { fontSize: 34, lineHeight: 37 }]}>Run a shop?{"\n"}Open it on Alibe.</Text>
+          <Text style={styles.shopText}>Buyers on every island, a page that's yours, and one link to share everywhere.</Text>
+          <View style={{ gap: 6, marginTop: spacing.xs }}>
+            {perks.map(({ Icon, text }, i) => (
+              <Reveal key={text} delay={120 + i * 90}>
+                <View style={styles.shopPerk}>
+                  <Icon size={15} color={colors.primaryText} />
+                  <Text style={styles.shopPerkText}>{text}</Text>
+                </View>
+              </Reveal>
+            ))}
+          </View>
+          <Tap style={styles.shopCta} onPress={open} scaleTo={0.97} accessibilityLabel="Open your shop on Alibe">
+            <Text style={styles.shopCtaText}>Open your shop</Text>
+            <ArrowRight size={17} color="#fff" style={rtlFlip} />
+          </Tap>
+          <Text style={styles.shopFine}>Applying is free. You pay only once you're approved.</Text>
+        </View>
+        <View style={[styles.shopArt, wide && { width: 330 }]}>
+          <StorefrontPreview width={wide ? 290 : 260} />
+        </View>
+      </View>
+    </Reveal>
+  );
+}
+
 const useStyles = makeStyles((colors) => ({
+  shop: { borderRadius: radius.lg + 4, backgroundColor: colors.scheme === "dark" ? colors.card : colors.primaryTint, padding: spacing.lg, gap: spacing.lg, overflow: "hidden" },
+  shopWide: { flexDirection: "row", alignItems: "center", padding: spacing.xl },
+  shopCopy: { gap: spacing.xs + 2 },
+  shopKicker: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: colors.primaryText },
+  shopTitle: { fontFamily: fonts.display, fontSize: 28, lineHeight: 31, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.7 },
+  shopText: { fontSize: fontSize.base, color: colors.textMuted, lineHeight: 21, maxWidth: 420 },
+  shopPerk: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  shopPerkText: { fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.text },
+  shopCta: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", height: 46, paddingHorizontal: spacing.lg, borderRadius: 23, backgroundColor: colors.primaryFill, marginTop: spacing.sm + 2 },
+  shopCtaText: { color: "#fff", fontSize: fontSize.md, fontWeight: fontWeight.extrabold },
+  shopFine: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
+  shopArt: { alignItems: "center", justifyContent: "center", paddingVertical: spacing.xs },
   section: { marginTop: spacing.md, marginBottom: spacing.md },
   title: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   subtitle: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 },

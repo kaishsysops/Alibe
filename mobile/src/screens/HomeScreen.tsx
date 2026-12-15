@@ -40,7 +40,7 @@ import MascotPeek from "../components/MascotPeek";
 import Mascot from "../components/Mascot";
 import { FadeIn } from "../components/Motion";
 import HomeSignoff from "../components/HomeSignoff";
-import { PriceBands, ShopByIsland, Guides } from "../components/HomeContent";
+import { PriceBands, ShopByIsland, Guides, ShopPitch } from "../components/HomeContent";
 import Doodles from "../components/Doodles";
 import { EventCards, SeasonalGreeting, SeasonalMark, SiteBanners } from "../components/Seasonal";
 import { AlibePayLaunchPromo } from "../components/AlibePay";
@@ -330,6 +330,7 @@ export default function HomeScreen() {
                     ))}
                     <Text style={[styles.sectionTitle, { marginTop: spacing.md }]}>Fresh listings</Text>
                     <StaticProductGrid data={latest.slice(0, 24)} onPressItem={goToProduct} containerWidth={gridWidth} horizontalPadding={0} />
+                    <ShopPitch pad={0} wide />
                     <Guides pad={0} cardWidth={320} />
                     <HomeSignoff onSell={() => navigation.navigate("SellTab")} />
                   </>
@@ -512,6 +513,7 @@ export default function HomeScreen() {
             <Tap style={[styles.moreButton, { marginHorizontal: gutter }]} onPress={() => goToSearch({})}>
               <Text style={styles.moreButtonText}>{totalListings > 0 ? `See all ${totalListings.toLocaleString("en-US")} listings` : "See all listings"}</Text>
             </Tap>
+            <ShopPitch pad={gutter} />
             <Guides pad={gutter} />
             <HomeSignoff onSell={() => navigation.navigate("SellTab")} horizontalPadding={gutter} />
           </>
