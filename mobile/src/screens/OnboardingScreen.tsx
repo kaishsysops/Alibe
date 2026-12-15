@@ -1,6 +1,4 @@
 import { useNavigation } from "@react-navigation/native";
-import { WELCOME_PHOTOS } from "../content/photos";
-import { Image } from "expo-image";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { View, ActivityIndicator, KeyboardAvoidingView, Keyboard, Platform, Animated, Easing, StyleSheet, useWindowDimensions, ScrollView } from "react-native";
 import LanguageSwitch from "../components/LanguageSwitch";
@@ -74,6 +72,41 @@ export function AccentPicker() {
   );
 }
 
+// Soft shapes drifting slowly behind the welcome screen.
+function Drift({ size, x, y, duration, delay }: { size: number; x: number; y: number; duration: number; delay: number }) {
+  const reduceMotion = useReducedMotion();
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (reduceMotion) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(v, { toValue: 1, duration, delay, easing: Easing.inOut(Easing.sin), useNativeDriver }),
+        Animated.timing(v, { toValue: 0, duration, easing: Easing.inOut(Easing.sin), useNativeDriver }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [reduceMotion]);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: "rgba(255,255,255,0.1)",
+        transform: [
+          { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -24] }) },
+          { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, 12] }) },
+          { scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) },
+        ],
+      }}
+    />
+  );
+}
 
 type Slide = { Icon: LucideIcon; left: LucideIcon; right: LucideIcon; tag: string; title: string; text: string };
 
@@ -102,27 +135,25 @@ function SlideView({ slide, index, width, scrollX }: { slide: Slide; index: numb
   const { Icon, left: Left, right: Right } = slide;
   return (
     <View style={[styles.slide, { width }]}>
-      {/* A real photo of what the slide is about, with its icon as a badge
-          and two small tiles that move at different speeds for depth. */}
       <Animated.View style={[styles.art, { opacity }]}>
+        <Animated.View style={[styles.artSmall, { left: 0, top: 26, transform: [drift(width * 0.5), { rotate: "-10deg" }] }]}>
+          <Left size={26} color={colors.primaryText} strokeWidth={2.2} />
+        </Animated.View>
+        <Animated.View style={[styles.artSmall, { right: 0, bottom: 22, transform: [drift(width * 0.32), { rotate: "9deg" }] }]}>
+          <Right size={26} color={colors.primaryText} strokeWidth={2.2} />
+        </Animated.View>
         <Animated.View style={{ transform: [{ scale }] }}>
-          <Float distance={6}>
-            <View style={styles.artPhotoFrame}>
-              <Image source={WELCOME_PHOTOS[index]} style={styles.artPhoto} contentFit="cover" transition={150} accessible={false} />
-            </View>
-            <View style={styles.artBadge}>
-              <Icon size={26} color={colors.primaryText} strokeWidth={2.2} />
+          <Float distance={7}>
+            <View style={styles.artMain}>
+              <Icon size={58} color={colors.primaryText} strokeWidth={2} />
             </View>
           </Float>
         </Animated.View>
-        <Animated.View style={[styles.artSmall, { left: -6, top: 4, transform: [drift(width * 0.5), { rotate: "-10deg" }] }]}>
-          <Left size={22} color={colors.primaryText} strokeWidth={2.2} />
-        </Animated.View>
-        <Animated.View style={[styles.artSmall, { right: -6, bottom: 18, transform: [drift(width * 0.32), { rotate: "9deg" }] }]}>
-          <Right size={22} color={colors.primaryText} strokeWidth={2.2} />
-        </Animated.View>
       </Animated.View>
       <Animated.View style={{ opacity, alignItems: "center", transform: [drift(width * 0.18)] }}>
+        <View style={styles.slideTag}>
+          <Text style={styles.slideTagText}>{slide.tag}</Text>
+        </View>
         <Text style={styles.slideTitle}>{slide.title}</Text>
         <Text style={styles.slideText}>{slide.text}</Text>
       </Animated.View>
@@ -624,6 +655,9 @@ export default function OnboardingScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.primary }]}>
       <LinearGradient colors={["rgba(255,255,255,0.1)", "rgba(0,0,0,0.2)"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
+      <Drift size={width * 0.9} x={-width * 0.35} y={-width * 0.25} duration={5200} delay={0} />
+      <Drift size={width * 0.55} x={width * 0.62} y={height * 0.22} duration={6400} delay={600} />
+      <Drift size={width * 0.4} x={width * 0.05} y={height * 0.62} duration={5800} delay={1200} />
 
       {/* Brand at the start, language at the end of one row, so they never
           overlap on narrow phones (or swap sides in Dhivehi). */}
@@ -1098,12 +1132,9 @@ const useStyles = makeStyles((colors) => ({
   wordmark: { fontSize: 30, fontWeight: fontWeight.extrabold, color: "#fff", letterSpacing: 0.5 },
 
   slide: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.xl },
-  art: { width: 290, height: 250, alignItems: "center", justifyContent: "center", marginBottom: spacing.lg },
-  artPhotoFrame: { width: 250, height: 200, borderRadius: 30, padding: 5, backgroundColor: "#fff", shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 22, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
-  artPhoto: { flex: 1, borderRadius: 25 },
-  artBadge: { position: "absolute", left: 18, bottom: -22, width: 56, height: 56, borderRadius: 18, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
+  art: { width: 250, height: 200, alignItems: "center", justifyContent: "center", marginBottom: spacing.xl },
   artMain: { width: 124, height: 124, borderRadius: 38, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 22, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
-  artSmall: { position: "absolute", width: 48, height: 48, borderRadius: 16, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
+  artSmall: { position: "absolute", width: 58, height: 58, borderRadius: 19, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
   slideTitle: { fontSize: fontSize.display, lineHeight: 34, fontWeight: fontWeight.extrabold, color: "#fff", textAlign: "center", maxWidth: 340 },
   slideText: { fontSize: fontSize.lg, lineHeight: fontSize.lg * 1.35, color: "rgba(255,255,255,0.92)", marginTop: spacing.sm, textAlign: "center", fontWeight: fontWeight.medium, maxWidth: 320 },
   dots: { flexDirection: "row", justifyContent: "center", gap: spacing.lg, paddingVertical: spacing.lg },
@@ -1115,6 +1146,8 @@ const useStyles = makeStyles((colors) => ({
 
   card: { backgroundColor: colors.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, width: "100%", maxWidth: 520, alignSelf: "center", shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: -6 }, elevation: 16 },
   handle: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: colors.border, marginBottom: spacing.sm },
+  slideTag: { paddingHorizontal: 12, height: 26, borderRadius: 13, backgroundColor: "rgba(255,255,255,0.2)", borderWidth: 1, borderColor: "rgba(255,255,255,0.35)", justifyContent: "center", marginBottom: spacing.sm + 2 },
+  slideTagText: { color: "#fff", fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, letterSpacing: 0.6, textTransform: "uppercase" },
   haveAccount: { alignItems: "center", paddingVertical: spacing.sm + 4 },
   lookAround: { alignSelf: "center", paddingVertical: spacing.sm, paddingHorizontal: spacing.md },
   lookAroundText: { color: "rgba(255,255,255,0.85)", fontSize: fontSize.sm, fontWeight: fontWeight.bold, textDecorationLine: "underline" },

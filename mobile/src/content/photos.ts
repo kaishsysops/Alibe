@@ -29,19 +29,6 @@ export const CATEGORY_PHOTOS: Record<string, number> = {
   sports: require("../../assets/photos/cat-sports.jpg"),
 };
 
-// Welcome slides, in order.
-export const WELCOME_PHOTOS: number[] = [
-  require("../../assets/photos/welcome-islands.jpg"),
-  require("../../assets/photos/welcome-sell.jpg"),
-  require("../../assets/photos/welcome-near.jpg"),
-  require("../../assets/photos/welcome-chat.jpg"),
-  require("../../assets/photos/welcome-alerts.jpg"),
-  require("../../assets/photos/welcome-safety.jpg"),
-  require("../../assets/photos/welcome-trust.jpg"),
-  require("../../assets/photos/welcome-boost.jpg"),
-  require("../../assets/photos/welcome-premium.jpg"),
-];
-
 // Home collections: a cover photo and the category it opens.
 export type Collection = { key: string; title: string; text: string; photo: number; categorySlug: string; categoryName: string };
 export const COLLECTIONS: Collection[] = [
