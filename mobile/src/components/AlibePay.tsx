@@ -79,16 +79,17 @@ export function PaySeal({ size = 116, words = "GET THE ITEM \u2022 OR YOUR MONEY
   const r = size / 2 - 13;
   const c = size / 2;
   const ring = `M ${c - r} ${c} a ${r} ${r} 0 1 1 ${2 * r} 0 a ${r} ${r} 0 1 1 ${-2 * r} 0`;
-  const fontPx = Math.max(9, size * 0.092);
+  const fontPx = Math.max(8, size * 0.08);
   return (
     <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }} accessibilityLabel="Get the item, or your money back">
-      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] }) }] }]}>
+      {/* The ring text is English and always runs left to right, even in Dhivehi. */}
+      <Animated.View style={[StyleSheet.absoluteFill, { direction: "ltr", transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] }) }] } as any]}>
         <Svg width={size} height={size}>
           <Defs>
             <Path id="paySealRing" d={ring} />
           </Defs>
           <Circle cx={c} cy={c} r={c - 1.5} stroke="rgba(70,224,160,0.45)" strokeWidth={1.2} fill="rgba(70,224,160,0.06)" />
-          <SvgText fill={PAY_MINT} fontSize={fontPx} fontWeight="800" letterSpacing={fontPx * 0.2} fontFamily={fonts.display}>
+          <SvgText {...({ direction: "ltr" } as any)} fill={PAY_MINT} fontSize={fontPx} fontWeight="800" letterSpacing={fontPx * 0.12} fontFamily={fonts.display}>
             <TextPath href="#paySealRing" startOffset="0%">
               {words}
             </TextPath>
