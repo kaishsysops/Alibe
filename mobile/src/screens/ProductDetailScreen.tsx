@@ -573,16 +573,14 @@ export default function ProductDetailScreen() {
               <View style={styles.desktopInfo}>
                 <View style={styles.desktopInfoCard}>
                   {headline}
+                  {/* The buy action gets the full width so its label never truncates;
+                      save, share, more and the seller's other apps sit in one row below. */}
+                  <View style={{ marginTop: spacing.md }}>{primaryAction}</View>
                   <View style={styles.desktopActions}>
-                    <View style={{ flex: 1 }}>{primaryAction}</View>
                     {favoriteButton}
                     {headerActions}
+                    {!isOwner && available && <ContactIconButtons contact={{ ...listing.seller, phone: null }} listingTitle={listing.title} size={44} />}
                   </View>
-                  {!isOwner && available && (
-                    <View style={{ marginTop: spacing.sm }}>
-                      <ContactIconButtons contact={{ ...listing.seller, phone: null }} listingTitle={listing.title} size={44} />
-                    </View>
-                  )}
                   {details}
                 </View>
               </View>
@@ -658,7 +656,7 @@ const useStyles = makeStyles((colors) => ({
   specLabel: { fontSize: fontSize.caption, color: colors.textMuted, fontWeight: fontWeight.semibold },
   specValue: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text, marginTop: 2 },
   desktopInfoCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.lg, ...cardShadow },
-  desktopActions: { flexDirection: "row", gap: spacing.sm, alignItems: "center", marginTop: spacing.md },
+  desktopActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, alignItems: "center", marginTop: spacing.sm },
   dotsRow: { position: "absolute", bottom: spacing.md, left: 0, right: 0, flexDirection: "row", justifyContent: "center", gap: 5 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.6)" },
   dotActive: { backgroundColor: "#fff", width: 18 },

@@ -588,7 +588,7 @@ const useStyles = makeStyles((colors) => ({
   col: { flex: 1, minWidth: 0 },
   priceGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm + 4 },
   priceCell: { flexGrow: 1, flexBasis: 130, gap: 6 },
-  priceLabel: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.textMuted, textTransform: "uppercase", letterSpacing: 0.4 },
+  priceLabel: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.textMuted },
   moneyField: { flexDirection: "row", alignItems: "center", height: controlHeight.input, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.background, paddingHorizontal: spacing.sm + 4, gap: 6 },
   moneyPrefix: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textMuted },
   moneyInput: { flex: 1, minWidth: 0, height: "100%", fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text, outlineStyle: "none" as any },

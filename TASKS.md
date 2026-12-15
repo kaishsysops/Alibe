@@ -26,7 +26,7 @@ Built 2026-11-23: admin.alibe.online and portal.alibe.online with roles (admin, 
 - [x] Production sign-in switch is automatic: with RESEND_API_KEY in `.env` and the MAIL_FROM domain verified in Resend, `./deploy.sh` turns test mode off and codes go by email. Sign-in is email only (2026-11-14): phone sign-in, adding a phone number and the phone-before-selling rule are off until an SMS gateway is connected in `sendSmsCode` and `PHONE_SIGN_IN=true` is set. Accounts made with only a phone number during testing can't sign in until then.
 - [ ] Uploaded files live in the `alibe-uploads` Docker volume on one machine. Move to object storage (e.g. Cloudflare R2) before hosting.
 - [x] Google sign-in on the web (2026-11-15): add `GOOGLE_CLIENT_ID` to the VPS `.env` (steps in README) and deploy. Phone apps: needs iOS/Android client ids once the store builds exist.
-- [ ] Later: an SMS gateway in `backend/src/messaging.ts` + `PHONE_SIGN_IN=true` to bring phone sign-in back.
+- [x] Decided 2026-12-15: sign-in stays email-only. No SMS gateway (SMS codes aren't secure enough). The phone code paths stay switched off (`PHONE_SIGN_IN` unset).
 - [ ] Email sending: set `RESEND_API_KEY` and verify the `MAIL_FROM` domain. Never exercised against the real service yet.
 - [x] Per-IP limits (`backend/src/rateLimit.ts`): 10 code requests / 15 min, uploads, new listings, all writes. Set `TRUST_PROXY=1` once behind nginx.
 - [ ] Copy `./backups` off the VPS regularly (another machine or object storage).

@@ -34,7 +34,8 @@ export default function CategorySidebar({
             <Text style={[styles.rowText, isActive && styles.rowTextActive]} numberOfLines={1}>
               {row.name}
             </Text>
-            <Text style={[styles.count, isActive && { color: colors.primaryText }]}>{row.count}</Text>
+            {/* Empty categories show no count: a column of zeros is noise. */}
+            {row.count > 0 && <Text style={[styles.count, isActive && { color: colors.primaryText }]}>{row.count}</Text>}
           </Tap>
         );
       })}

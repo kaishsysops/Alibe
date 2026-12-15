@@ -393,7 +393,7 @@ const useStyles = makeStyles((colors) => ({
   button: { flexDirection: "row", gap: spacing.sm, height: 52, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", marginTop: spacing.sm },
   buttonDisabled: { opacity: 0.45 },
   buttonText: { color: "#fff", fontSize: fontSize.base, fontWeight: fontWeight.bold },
-  section: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textMuted, textTransform: "uppercase", letterSpacing: 0.6, marginTop: spacing.md },
+  section: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text, marginTop: spacing.md },
   memberCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.sm + 4, gap: spacing.sm + 4, ...cardShadow },
   memberRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4 },
   memberRowCard: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.sm + 4, ...cardShadow },

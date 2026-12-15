@@ -50,12 +50,10 @@ export default function Dashboard() {
     <View style={{ gap: spacing.md }}>
       {/* Hero: people */}
       <View style={styles.hero}>
-        <View style={styles.heroGlow} />
-        <View style={styles.heroGlow2} />
         <View style={{ flex: 1, minWidth: 220, gap: 4 }}>
           <View style={styles.heroLabelRow}>
             <Users size={16} color="rgba(255,255,255,0.85)" />
-            <Text style={styles.heroLabel}>PEOPLE ON ALIBE</Text>
+            <Text style={styles.heroLabel}>People on Alibe</Text>
           </View>
           <Text style={styles.heroNumber}>{n(data.users.total)}</Text>
           <View style={styles.heroRow}>
@@ -276,10 +274,8 @@ function Alert({ Icon, text, onPress }: { Icon: typeof Users; text: string; onPr
 const useStyles = makeStyles((colors) => ({
   muted: { fontSize: fontSize.sm, color: colors.textMuted },
   hero: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.primaryFill, overflow: "hidden", ...cardShadow },
-  heroGlow: { position: "absolute", right: -60, top: -90, width: 260, height: 260, borderRadius: 130, backgroundColor: "rgba(255,255,255,0.12)" },
-  heroGlow2: { position: "absolute", left: "35%", bottom: -120, width: 220, height: 220, borderRadius: 110, backgroundColor: "rgba(255,255,255,0.07)" },
   heroLabelRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  heroLabel: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, color: "rgba(255,255,255,0.85)", letterSpacing: 1.2 },
+  heroLabel: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: "rgba(255,255,255,0.92)" },
   heroNumber: { fontSize: 52, fontWeight: fontWeight.extrabold, color: "#fff", letterSpacing: -2, lineHeight: 58 },
   heroRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   heroChip: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: "rgba(255,255,255,0.18)" },

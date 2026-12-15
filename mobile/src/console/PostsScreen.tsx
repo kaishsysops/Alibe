@@ -84,7 +84,7 @@ export default function PostsScreen() {
               <Text style={styles.price}>MVR {p.price.toLocaleString("en-US")}</Text>
             </View>
             <Text style={styles.meta}>
-              {p.category?.name} · {p.condition.replace("_", " ").toLowerCase()} · sent {timeAgo(p.createdAt, true)}
+              {p.category?.name} · {p.condition.charAt(0) + p.condition.slice(1).replace("_", " ").toLowerCase()} · sent {timeAgo(p.createdAt, true)}
             </Text>
             <Text style={styles.description} numberOfLines={6}>
               {p.description}
