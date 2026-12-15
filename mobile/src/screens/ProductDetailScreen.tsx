@@ -287,7 +287,7 @@ export default function ProductDetailScreen() {
     return (
       <View style={[styles.container, { paddingTop: isDesktopWeb ? 0 : insets.top }]}>
         {isDesktopWeb ? <WebNavBar /> : <ScreenHeader />}
-        <EmptyState
+        <EmptyState mascot="oops"
           icon={PackageSearch}
           title="Listing not found"
           message="It may have been sold or removed by the seller."

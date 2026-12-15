@@ -97,7 +97,7 @@ export default function IbayItemScreen() {
     return (
       <View style={styles.container}>
         {header}
-        <EmptyState icon={PackageX} title="This item has gone" message="It may have been sold or taken down." actionLabel="See other items" onAction={() => navigation.replace("IbayBrowse")} />
+        <EmptyState mascot="oops" icon={PackageX} title="This item has gone" message="It may have been sold or taken down." actionLabel="See other items" onAction={() => navigation.replace("IbayBrowse")} />
       </View>
     );
   }

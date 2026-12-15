@@ -30,11 +30,11 @@ import { rtlFlip } from "../utils/rtl";
 
 // Searches that get a small reply on top of their results.
 // Secret searches. Some answer back, a few do something.
-type Egg = string | { say: string; act: "dark" | "light" | "party" };
+type Egg = string | { say: string; act: "dark" | "light" | "party" | "mascot" };
 const SEARCH_EGGS: Record<string, Egg> = {
   kihineh: "Rangalhu! Now, what are you looking for?",
   alibe: "That's us. Hello!",
-  mascot: "Hi, it's me. Tap me five times on any empty screen.",
+  mascot: { say: "Hi, it's me!", act: "mascot" },
   "every island": "From Haa Alifu to Addu. That's the idea.",
   hello: "Hello from every island!",
   hi: "Hi! Try a sofa. Or a bike. Or anything, really.",
@@ -141,6 +141,7 @@ export default function SearchScreen() {
     else if (egg) {
       toast.info(egg.say);
       if (egg.act === "party") confetti();
+      else if (egg.act === "mascot") navigation.navigate("Mascot");
       else setMode(egg.act);
     }
     if (user && q.trim()) addRecentSearch(user.id, q).then(setRecent);
@@ -929,6 +930,7 @@ export default function SearchScreen() {
   const emptyCategory = !query.trim() && !!categorySlug && activeFilterCount === 0;
   const empty = emptyCategory ? (
     <EmptyState
+      mascot="bag"
       icon={SearchX}
       title={`Nothing in ${activeCategory?.name ?? "this category"} yet`}
       message="Be the first to sell something here, or see everything for sale."
@@ -938,7 +940,7 @@ export default function SearchScreen() {
       onSecondary={clearAll}
     />
   ) : (
-    <EmptyState
+    <EmptyState mascot="search"
       icon={SearchX}
       title={sellers.length > 0 ? "No items match" : "No matches"}
       message={query.trim() ? `Nothing for "${query.trim()}" yet. Try another word or widen your filters.` : "Nothing matches these filters. Try widening them."}

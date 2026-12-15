@@ -187,7 +187,7 @@ export default function EditListingScreen() {
     return (
       <View style={styles.container}>
         {header}
-        <EmptyState icon={PackageSearch} title="Listing not found" message="It may already have been deleted." actionLabel="My listings" onAction={() => navigation.navigate("MyListings")} />
+        <EmptyState mascot="oops" icon={PackageSearch} title="Listing not found" message="It may already have been deleted." actionLabel="My listings" onAction={() => navigation.navigate("MyListings")} />
       </View>
     );
   }

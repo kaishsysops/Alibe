@@ -87,7 +87,7 @@ export default function StoreScreen() {
       {!page && !error ? (
         <ActivityIndicator color={colors.primaryText} style={{ marginTop: spacing.xl }} />
       ) : error ? (
-        <EmptyState icon={StoreIcon} title="This store isn't open" message={error} />
+        <EmptyState mascot="sleep" icon={StoreIcon} title="This store isn't open" message={error} />
       ) : (
         <ProductGrid
           data={page!.listings}

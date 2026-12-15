@@ -171,7 +171,7 @@ export default function SellerProfileScreen() {
   ) : null;
 
   const body = missing ? (
-    <EmptyState icon={UserX} title="Seller not found" message="This account may have been deleted." actionLabel="Back to browsing" onAction={() => navigation.navigate("Tabs", { screen: "SearchTab" })} />
+    <EmptyState mascot="oops" icon={UserX} title="Seller not found" message="This account may have been deleted." actionLabel="Back to browsing" onAction={() => navigation.navigate("Tabs", { screen: "SearchTab" })} />
   ) : (
     <ProductGrid
       data={listings}

@@ -9,13 +9,18 @@ import { haptics } from "../utils/haptics";
 // something: "wave" says hello (sign-in, empty chats), "phone" is selling and
 // staying in touch (empty listings, alerts), "bag" is an order on its way, and
 // "celebrate" is a real milestone (a first post, a finished sale).
-// Source artwork: assets/brand/mascot-*.svg.
+// Source artwork: assets/brand/mascot-*.svg (the first four). "search",
+// "oops", "sleep" and "delivery" (on a dhoni) were drawn here in the same line.
 //
 // Motion: a few gentle cycles when it appears, then it rests (no endless
 // loops). Tap it and it hops; tap it five times quickly and it celebrates.
 // Reduce Motion: it stands still and only the hop's haptic remains.
 
-export type MascotPose = "wave" | "phone" | "bag" | "celebrate";
+export type MascotPose = "wave" | "phone" | "bag" | "celebrate" | "search" | "oops" | "sleep" | "delivery";
+type Face = "happy" | "look" | "worry" | "sleep";
+const FACE: Record<MascotPose, Face> = { wave: "happy", phone: "happy", bag: "happy", celebrate: "happy", search: "look", oops: "worry", sleep: "sleep", delivery: "happy" };
+// Where the eyes sit, as a share of the drawing, so a blink squashes them in place.
+const EYES = "50% 39.7%";
 
 const VB = "-22 22 276 282";
 const RATIO = 282 / 276;
@@ -40,13 +45,32 @@ function Body({ color }: { color: string }) {
         <Path d="M54 100 H186" />
         <Path d="M87 100 Q87 50 120 50 Q153 50 153 100" />
       </G>
-      <G strokeWidth={8.5}>
-        <Path d="M89 82 Q120 92 151 82" />
-        <Path d="M103 154 Q120 170 137 154" />
-      </G>
-      <Path d="M101 134 h0 M139 134 h0" strokeWidth={11} />
+      <Path d="M89 82 Q120 92 151 82" strokeWidth={8.5} />
     </G>
   );
+}
+
+// The mouth (and brows) for each mood. Eyes are drawn separately so they can blink.
+function Mouth({ face, color }: { face: Face; color: string }) {
+  return (
+    <G fill="none" stroke={color} strokeLinecap="round" strokeLinejoin="round" strokeWidth={8.5}>
+      {face === "happy" && <Path d="M103 154 Q120 170 137 154" />}
+      {face === "look" && <Path d="M110 156 Q124 166 138 155" />}
+      {face === "worry" && (
+        <>
+          <Path d="M104 160 q8 -8 16 0 q8 8 16 0" strokeWidth={7.5} />
+          <Path d="M90 116 l14 -6 M150 116 l-14 -6" strokeWidth={7} />
+        </>
+      )}
+      {face === "sleep" && <Circle cx={120} cy={158} r={5.5} strokeWidth={6.5} />}
+    </G>
+  );
+}
+
+function Eyes({ face, color }: { face: Face; color: string }) {
+  if (face === "sleep") return <Path d="M92 133 q9 7 18 0 M130 133 q9 7 18 0" fill="none" stroke={color} strokeWidth={7} strokeLinecap="round" />;
+  const [l, r] = face === "look" ? [[109, 131], [147, 131]] : [[101, 134], [139, 134]];
+  return <Path d={`M${l[0]} ${l[1]} h0 M${r[0]} ${r[1]} h0`} stroke={color} strokeWidth={11} strokeLinecap="round" />;
 }
 
 const Arm = ({ d, hand, color }: { d: string; hand: [number, number]; color: string }) => (
@@ -78,12 +102,35 @@ export default function Mascot({ pose = "wave", size = 120, color }: { pose?: Ma
   const t = useRef(new Animated.Value(0)).current; // idle cycle, 0..1..0
   const hop = useRef(new Animated.Value(0)).current; // 0 rest, 1 top of a hop
   const taps = useRef<number[]>([]);
+  const blink = useRef(new Animated.Value(1)).current;
+  const face = FACE[shown];
+
+  // Every few seconds, a blink. Sleeping eyes stay shut; Reduce Motion, still.
+  useEffect(() => {
+    if (reduceMotion || face === "sleep") return;
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const next = () => {
+      timer = setTimeout(() => {
+        if (!alive) return;
+        Animated.sequence([
+          Animated.timing(blink, { toValue: 0.1, duration: 70, useNativeDriver }),
+          Animated.timing(blink, { toValue: 1, duration: 110, useNativeDriver }),
+        ]).start(next);
+      }, 2200 + Math.random() * 3200);
+    };
+    next();
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [reduceMotion, face, blink]);
 
   const play = useCallback(
     (cycles: number) => {
       if (reduceMotion) return;
       t.setValue(0);
-      const half = shown === "celebrate" ? 360 : 520;
+      const half = shown === "celebrate" ? 360 : shown === "sleep" ? 1400 : shown === "delivery" ? 900 : shown === "oops" ? 260 : 520;
       Animated.loop(
         Animated.sequence([
           Animated.timing(t, { toValue: 1, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver }),
@@ -96,7 +143,7 @@ export default function Mascot({ pose = "wave", size = 120, color }: { pose?: Ma
   );
 
   useEffect(() => {
-    play(shown === "celebrate" ? 4 : 3);
+    play(shown === "celebrate" ? 4 : shown === "sleep" || shown === "delivery" ? 6 : 3);
     return () => t.stopAnimation();
   }, [play, shown, t]);
 
@@ -138,15 +185,49 @@ export default function Mascot({ pose = "wave", size = 120, color }: { pose?: Ma
 
   return (
     <Pressable onPress={onPress} accessible={false} style={{ width: size, height }}>
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ scaleX: shadowScale }] }]}>
+      {shown !== "delivery" && <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ scaleX: shadowScale }] }]}>
         <Svg width={size} height={height} viewBox={VB}>
           <Ellipse cx={120} cy={246} rx={56} ry={6} fill={ink} opacity={0.16} />
         </Svg>
-      </Animated.View>
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ translateY: bodyY }] }]}>
+      </Animated.View>}
+      {shown === "delivery" && (
+        // The sea, sliding gently under the boat.
+        <Layer size={size} style={{ transform: [{ translateX: t.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.06] }) }] }}>
+          <Path d="M-10 284 q15 -9 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke={ink} strokeWidth={6} strokeLinecap="round" opacity={0.45} />
+        </Layer>
+      )}
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          shown === "delivery"
+            ? { transformOrigin: "50% 85%", transform: [rot(-2.5, 2.5), { translateY: hop.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.09] }) }] }
+            : { transform: [{ translateY: bodyY }] },
+        ]}
+      >
         <View style={StyleSheet.absoluteFill}>
           <Svg width={size} height={height} viewBox={VB}>
             <Body color={ink} />
+            <Mouth face={face} color={ink} />
+            {shown === "search" && <Arm d="M64 142 Q36 158 34 186" hand={[34, 192]} color={ink} />}
+            {shown === "oops" && <Arm d="M64 142 Q36 158 34 186" hand={[34, 192]} color={ink} />}
+            {shown === "sleep" && (
+              <>
+                <Arm d="M64 142 Q46 164 52 186" hand={[52, 190]} color={ink} />
+                <Arm d="M176 142 Q194 164 188 186" hand={[188, 190]} color={ink} />
+              </>
+            )}
+            {shown === "delivery" && (
+              <>
+                <Arm d="M64 142 Q36 158 34 186" hand={[34, 192]} color={ink} />
+                {/* A dhoni: low hull with the bow curling up at the front. */}
+                <G fill="none" stroke={ink} strokeLinecap="round" strokeLinejoin="round">
+                  <Path d="M30 242 H206 Q226 236 232 206" strokeWidth={9} />
+                  <Path d="M30 242 Q44 268 74 268 H184 Q206 266 214 240" strokeWidth={9} />
+                  <Path d="M96 254 h0 M124 254 h0 M152 254 h0" strokeWidth={9} />
+                </G>
+              </>
+            )}
             {shown === "wave" && <Arm d="M64 142 Q36 158 34 186" hand={[34, 192]} color={ink} />}
             {shown === "phone" && <Arm d="M176 142 Q204 148 190 170" hand={[188, 172]} color={ink} />}
             {shown === "bag" && <Arm d="M64 142 Q36 158 34 186" hand={[34, 192]} color={ink} />}
@@ -188,6 +269,52 @@ export default function Mascot({ pose = "wave", size = 120, color }: { pose?: Ma
               <Path d="M186 212 H224 L228 256 Q228 260 223 260 H187 Q182 260 182 256 Z" />
             </G>
             <Path d="M198 232 Q205 240 212 232" fill="none" stroke={ink} strokeWidth={6} strokeLinecap="round" />
+          </Layer>
+        )}
+
+        <Layer size={size} style={{ transformOrigin: EYES, transform: [{ scaleY: blink }] }}>
+          <Eyes face={face} color={ink} />
+        </Layer>
+
+        {shown === "search" && (
+          <Layer size={size} style={{ transformOrigin: RIGHT_SHOULDER, transform: [rot(-8, 8)] }}>
+            <Arm d="M176 142 Q204 132 200 104" hand={[200, 100]} color={ink} />
+            <G fill="none" stroke={ink} strokeLinecap="round">
+              <Path d="M203 96 L214 80" strokeWidth={10} />
+              <Circle cx={226} cy={62} r={21} strokeWidth={8} />
+              <Path d="M214 56 q4 -8 12 -9" strokeWidth={5} opacity={0.6} />
+            </G>
+          </Layer>
+        )}
+
+        {shown === "oops" && (
+          <>
+            <Layer size={size} style={{ transformOrigin: RIGHT_SHOULDER, transform: [rot(-5, 5)] }}>
+              <Arm d="M176 142 Q214 116 176 80" hand={[172, 76]} color={ink} />
+            </Layer>
+            <Layer size={size} style={twinkle}>
+              <Path d="M202 52 q0 -16 16 -16 q16 0 16 15 q0 11 -16 16 v8" fill="none" stroke={ink} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
+              <Path d="M218 92 h0" stroke={ink} strokeWidth={9} strokeLinecap="round" />
+            </Layer>
+          </>
+        )}
+
+        {shown === "sleep" && (
+          <Layer size={size} style={{ opacity: twinkle.opacity, transform: [{ translateY: t.interpolate({ inputRange: [0, 1], outputRange: [4, -6] }) }] }}>
+            <G fill="none" stroke={ink} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="M184 62 h20 l-20 22 h20" strokeWidth={7} />
+              <Path d="M214 30 h14 l-14 15 h14" strokeWidth={5.5} opacity={0.7} />
+            </G>
+          </Layer>
+        )}
+
+        {shown === "delivery" && (
+          <Layer size={size} style={{ transformOrigin: RIGHT_SHOULDER, transform: [rot(-3, 3)] }}>
+            <Arm d="M176 142 Q204 152 204 172" hand={[204, 176]} color={ink} />
+            <G fill="none" stroke={ink} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round">
+              <Rect x={192} y={140} width={42} height={36} rx={4} />
+              <Path d="M213 140 v36 M192 152 h42" strokeWidth={6} />
+            </G>
           </Layer>
         )}
 

@@ -37,6 +37,8 @@ import AvatarPhoto from "../components/AvatarPhoto";
 import PremiumPromo from "../components/PremiumPromo";
 import FirstTimeTip from "../components/FirstTimeTip";
 import MascotPeek from "../components/MascotPeek";
+import Mascot from "../components/Mascot";
+import { FadeIn } from "../components/Motion";
 import HomeSignoff from "../components/HomeSignoff";
 import { EventCards, SeasonalGreeting, SeasonalMark, SiteBanners } from "../components/Seasonal";
 import { AlibePayLaunchPromo } from "../components/AlibePay";
@@ -380,6 +382,17 @@ export default function HomeScreen() {
             )}
             </View>
           </View>
+          <FadeIn>
+            <View style={styles.greetRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.greetTitle}>{user ? `${daypart()},\n${firstName}.` : "Buy and sell\nacross every island."}</Text>
+                <Text style={styles.greetSub}>{user ? (new Date().getHours() < 5 ? "Up late? Here's what's new." : "What are you looking for today?") : "Chat, offer and pay safely."}</Text>
+              </View>
+              <View style={styles.greetMascot}>
+                <Mascot pose={new Date().getHours() < 5 ? "sleep" : "wave"} size={78} />
+              </View>
+            </View>
+          </FadeIn>
           <HomeSearchBar onSubmit={(q) => goToSearch({ q })} />
           <OrderNudge style={{ marginTop: spacing.md }} />
         </View>
@@ -473,7 +486,17 @@ export default function HomeScreen() {
   );
 }
 
+// "Good morning" and friends, by the phone's clock.
+function daypart() {
+  const h = new Date().getHours();
+  return h < 5 ? "Hello, night owl" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+}
+
 const useStyles = makeStyles((colors) => ({
+  greetRow: { flexDirection: "row", alignItems: "flex-end", gap: spacing.sm, marginTop: spacing.md, marginBottom: spacing.md },
+  greetTitle: { fontFamily: fonts.display, fontSize: 30, lineHeight: 33, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.8 },
+  greetSub: { fontSize: fontSize.base, color: colors.textMuted, marginTop: 6 },
+  greetMascot: { marginBottom: -4, marginRight: -6 },
   signIn: { height: 40, paddingHorizontal: spacing.md + 2, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   signInText: { color: "#fff", fontSize: fontSize.sm, fontWeight: fontWeight.bold },
   container: { flex: 1, backgroundColor: colors.background },

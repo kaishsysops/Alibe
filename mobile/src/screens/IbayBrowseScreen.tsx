@@ -120,7 +120,7 @@ export default function IbayBrowseScreen() {
           onEndReached={loadMore}
           onEndReachedThreshold={0.6}
           ListFooterComponent={loadingMore ? <ActivityIndicator color={colors.primaryText} style={{ margin: spacing.md }} /> : undefined}
-          ListEmptyComponent={<EmptyState icon={Store} title={query ? "No matches" : "Nothing here right now"} message={query ? "Try a different word." : "Check back soon."} />}
+          ListEmptyComponent={<EmptyState mascot="search" icon={Store} title={query ? "No matches" : "Nothing here right now"} message={query ? "Try a different word." : "Check back soon."} />}
         />
       )}
     </View>

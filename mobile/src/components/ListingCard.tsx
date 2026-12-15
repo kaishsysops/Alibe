@@ -1,7 +1,8 @@
 import { useNavigation } from "@react-navigation/native";
 import React, { useEffect, useRef, useState } from "react";
-import { View, Image, Animated, Platform } from "react-native";
+import { View, Image, Animated, Easing, Platform } from "react-native";
 import { Text } from "../i18n/Text";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import { Heart, CheckCircle2, RotateCcw, Camera, MapPin, Pencil } from "lucide-react-native";
 import { Listing, mediaUrl } from "../api/client";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
@@ -36,16 +37,43 @@ function FavoriteHeart({ listingId }: { listingId: string }) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const favorited = isFavorite(listingId);
   const pop = useRef(new Animated.Value(1)).current;
+  const burst = useRef(new Animated.Value(0)).current;
+  const reduceMotion = useReducedMotion();
 
   const onPress = () => {
     // The heart "pops" to confirm the (optimistic) save before the network replies.
     pop.setValue(0.6);
     Animated.spring(pop, { toValue: 1, friction: 3, tension: 220, useNativeDriver: Platform.OS !== "web" }).start();
+    // Saving (not unsaving) also throws a little ring of hearts.
+    if (!favorited && !reduceMotion) {
+      burst.setValue(0);
+      Animated.timing(burst, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== "web" }).start();
+    }
     toggleFavorite(listingId);
   };
 
   return (
     <Tap nested style={styles.favoriteButton} onPress={onPress} hitSlop={8} scaleTo={0.85} accessibilityLabel={favorited ? "Remove from saved" : "Save listing"}>
+      {[0, 1, 2, 3, 4, 5].map((i) => {
+        const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+        return (
+          <Animated.View
+            key={i}
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              opacity: burst.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [0, 1, 1, 0] }),
+              transform: [
+                { translateX: burst.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(a) * 22] }) },
+                { translateY: burst.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(a) * 22] }) },
+                { scale: burst.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0.2, 1, 0.5] }) },
+              ],
+            }}
+          >
+            <Heart size={7} color={colors.accent} fill={colors.accent} />
+          </Animated.View>
+        );
+      })}
       <Animated.View style={{ transform: [{ scale: pop }] }}>
         <Heart size={16} color={favorited ? colors.accent : colors.text} fill={favorited ? colors.accent : "transparent"} strokeWidth={2.2} />
       </Animated.View>

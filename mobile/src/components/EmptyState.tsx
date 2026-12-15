@@ -23,8 +23,8 @@ export default function EmptyState({
   compact,
 }: {
   icon?: LucideIcon;
-  // Welcoming, first-use moments get the Alibe mascot instead of an icon.
-  // Errors keep a plain icon.
+  // The Alibe mascot instead of an icon. Errors get its "oops" pose unless
+  // another is asked for.
   mascot?: MascotPose;
   title: string;
   message?: string;
@@ -38,13 +38,14 @@ export default function EmptyState({
   const styles = useStyles();
   const { colors } = useTheme();
   const accent = tone === "error" ? colors.danger : colors.primary;
+  const pose: MascotPose | undefined = mascot ?? (tone === "error" ? "oops" : undefined);
   // Under white text, and as small text: the readable shades (DESIGN.md Ink Rule).
   const fill = tone === "error" ? colors.danger : colors.primaryFill;
   const ink = tone === "error" ? colors.danger : colors.primaryText;
   return (
     <FadeIn style={[styles.container, !compact && styles.fill, compact && { paddingVertical: spacing.lg }]}>
-      {mascot && tone !== "error" ? (
-        <Mascot pose={mascot} size={compact ? 96 : 128} />
+      {pose ? (
+        <Mascot pose={pose} size={compact ? 96 : 128} />
       ) : Icon ? (
         <Float>
           <View style={[styles.halo, { backgroundColor: `${accent}0D` }]}>

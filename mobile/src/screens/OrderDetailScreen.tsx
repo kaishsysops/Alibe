@@ -433,13 +433,6 @@ function AfterDelivery({ order }: { order: Order }) {
   const first = order.seller.name.split(" ")[0];
   return (
     <View style={{ gap: spacing.sm }}>
-      <View style={styles.enjoy}>
-        <Mascot pose="celebrate" size={72} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={styles.enjoyTitle} numberOfLines={2}>Enjoy your {order.listing.title}!</Text>
-          <Text style={styles.enjoyText}>It's all done. Thanks for buying on Alibe.</Text>
-        </View>
-      </View>
       {again && (
         <Tap style={styles.againButton} onPress={() => navigation.push("ProductDetail", { id: order.listingId })} scaleTo={0.97}>
           <RotateCcw size={18} color={colors.primaryText} />
@@ -795,6 +788,12 @@ function BuyerOnTheWay({ order, onChange }: { order: Order; onChange: (o: Order)
 
   return (
     <>
+      {!pickup && (
+        // On the water (or the road): the mascot brings it over.
+        <View style={styles.onWay}>
+          <Mascot pose="delivery" size={110} />
+        </View>
+      )}
       <Card icon={order.deliveryMethod === "FERRY" ? Ship : order.deliveryMethod === "COURIER" ? Truck : Handshake} title={title}>
         <DeliveryDetails order={order} />
         {!pickup && (
@@ -1268,9 +1267,7 @@ function OrderSkeleton() {
 }
 
 const useStyles = makeStyles((colors) => ({
-  enjoy: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.primaryTint },
-  enjoyTitle: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
-  enjoyText: { fontSize: fontSize.sm, color: colors.textMuted },
+  onWay: { alignItems: "center", paddingTop: spacing.md, paddingBottom: spacing.xs, borderRadius: radius.lg, backgroundColor: colors.primaryTint, overflow: "hidden" },
   againButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, height: 50, borderRadius: radius.pill, backgroundColor: colors.primaryTint },
   againText: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.primaryText },
   receiptLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text, marginTop: spacing.sm },

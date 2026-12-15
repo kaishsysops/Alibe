@@ -33,6 +33,7 @@ import CategoriesScreen from "../screens/CategoriesScreen";
 import LegalScreen from "../screens/LegalScreen";
 import HelpScreen from "../screens/HelpScreen";
 import StatusScreen from "../screens/StatusScreen";
+import MascotScreen from "../screens/MascotScreen";
 import IbayBrowseScreen from "../screens/IbayBrowseScreen";
 import IbayItemScreen from "../screens/IbayItemScreen";
 import PurchasesScreen from "../screens/PurchasesScreen";
@@ -109,6 +110,7 @@ const linking = {
       IbayItem: "ibay/:id",
       Categories: "categories/:slug?",
       Status: "status",
+      Mascot: "mascot",
       Help: "help/:topic?",
       Purchases: "purchases",
       TestCheckout: "pay/bml/:id",
@@ -254,6 +256,7 @@ export default function RootNavigator() {
         )}
         {/* alibe.online/status, /privacy and /terms work signed in or out (the app stores link to them). */}
         <Stack.Screen name="Status" component={StatusScreen} />
+        <Stack.Screen name="Mascot" component={MascotScreen} />
         <Stack.Screen name="Help" component={HelpScreen} />
         <Stack.Screen name="Privacy" component={LegalScreen} />
         <Stack.Screen name="Terms" component={LegalScreen} />
