@@ -146,7 +146,7 @@ const useStyles = makeStyles((colors) => ({
   event: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md + 4, borderRadius: radius.lg, overflow: "hidden", minHeight: 110, ...cardShadow },
   eventImage: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   eventShade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.28)" },
-  eventKicker: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: "rgba(255,255,255,0.9)", textTransform: "uppercase", letterSpacing: 0.6 },
+  eventKicker: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: "rgba(255,255,255,0.92)" },
   eventTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: "#fff" },
   eventSub: { fontSize: fontSize.sm, color: "rgba(255,255,255,0.92)", lineHeight: 19 },
   eventCta: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 14, height: 40, borderRadius: 20, backgroundColor: "#fff" },

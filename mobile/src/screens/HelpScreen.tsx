@@ -159,7 +159,7 @@ const useStyles = makeStyles((colors) => ({
   lead: { fontSize: fontSize.base, color: colors.textMuted, textAlign: "center" },
   search: { flexDirection: "row", alignItems: "center", gap: spacing.sm, height: controlHeight.input, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: spacing.md },
   searchInput: { flex: 1, height: "100%", fontSize: fontSize.md, color: colors.text, outlineStyle: "none" as any },
-  section: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.textMuted, textTransform: "uppercase", letterSpacing: 0.6 },
+  section: { fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text },
   resultTopic: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.primaryText, marginTop: spacing.xs },
   faqHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sectionTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },

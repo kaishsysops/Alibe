@@ -96,7 +96,7 @@ export function ContactIconButtons({ contact, listingTitle, size = 44 }: { conta
 
 const useStyles = makeStyles((colors) => ({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm, ...cardShadow },
-  heading: { fontSize: fontSize.caption, fontWeight: fontWeight.bold, color: colors.textMuted, textTransform: "uppercase", letterSpacing: 0.5 },
+  heading: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textMuted },
   phoneRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: 2 },
   phoneIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   phoneLabel: { fontSize: fontSize.caption, color: colors.textMuted },

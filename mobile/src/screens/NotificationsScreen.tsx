@@ -223,7 +223,7 @@ const useStyles = makeStyles((colors) => ({
   desktopColumn: { maxWidth: contentWidth.list, width: "100%", alignSelf: "center", flex: 1, paddingTop: spacing.lg, paddingHorizontal: spacing.lg },
   header: { fontSize: fontSize.xxl, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: spacing.xs },
   summary: { fontSize: fontSize.sm, color: colors.textMuted, marginBottom: spacing.xs },
-  section: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.textMuted, textTransform: "uppercase", letterSpacing: 0.7, marginTop: spacing.md, marginBottom: spacing.sm },
+  section: { fontSize: fontSize.base, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.md, marginBottom: spacing.sm },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, padding: spacing.sm + 4, borderRadius: radius.lg, backgroundColor: colors.card, ...cardShadow },
   thumb: { width: 52, height: 52, borderRadius: radius.md, backgroundColor: colors.skeleton },
   iconThumb: { alignItems: "center", justifyContent: "center" },

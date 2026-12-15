@@ -235,7 +235,7 @@ const useStyles = makeStyles((colors) => ({
   statValue: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.text },
   statLabel: { fontSize: fontSize.caption, color: colors.textMuted },
   menuCard: { backgroundColor: colors.card, borderRadius: radius.lg, ...cardShadow, overflow: "hidden" },
-  groupTitle: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.textMuted, textTransform: "uppercase", letterSpacing: 0.7, marginTop: spacing.lg, marginBottom: spacing.sm, marginLeft: spacing.xs },
+  groupTitle: { fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.lg, marginBottom: spacing.sm, marginLeft: spacing.xs },
   menuRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, paddingHorizontal: spacing.md, minHeight: 56 },
   menuDivider: { height: 1, backgroundColor: colors.border, marginLeft: spacing.md + 34 + spacing.sm + 4 },
   menuIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },

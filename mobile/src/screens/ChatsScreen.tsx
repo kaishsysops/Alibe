@@ -64,7 +64,7 @@ function ConversationRow({ item, selected, onPress }: { item: Conversation; sele
         </Text>
         <View style={styles.previewRow}>
           <Text style={[styles.preview, unread > 0 && styles.previewUnread]} numberOfLines={1}>
-            {last ? `${last.senderId === user?.id ? "You: " : ""}${lastText}` : "No messages yet"}
+            {last ? `${last.senderId === user?.id && !last.clientId?.startsWith("system:") ? "You: " : ""}${lastText}` : "No messages yet"}
           </Text>
           <CountBadge count={unread} style={{ borderColor: "transparent" }} />
         </View>
