@@ -479,15 +479,11 @@ export default function ChatThreadView({
         <View style={styles.payTip} accessibilityRole="alert">
           <ShieldAlert size={18} color={colors.goldText} />
           <Text style={styles.payTipText}>
-            {listing.acceptsCard ? (
-              <>
-                <Text style={{ fontWeight: fontWeight.extrabold }}>Pay with Alibe Pay.</Text> The seller is paid only after you have the item.
-              </>
-            ) : (
-              <>
-                <Text style={{ fontWeight: fontWeight.extrabold }}>Pay only when you have the item,</Text> on pickup or when it arrives.
-              </>
-            )}
+            {/* Each piece is its own Text so the Dhivehi lookup (whole strings) finds it. */}
+            <Text style={{ fontWeight: fontWeight.extrabold }}>
+              {listing.acceptsCard ? "Pay with Alibe Pay." : "Pay only when you have the item,"}
+            </Text>
+            <Text>{listing.acceptsCard ? " The seller is paid only after you have the item." : " on pickup or when it arrives."}</Text>
           </Text>
           <Tap onPress={() => setPayTipClosed(true)} hitSlop={10} scaleTo={0.85} accessibilityLabel="Close tip">
             <X size={16} color={colors.textMuted} />

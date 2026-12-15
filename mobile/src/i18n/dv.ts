@@ -414,12 +414,91 @@ export const DV: Record<string, string> = {
   "Start exploring": "ބަލަން ފަށާ",
   "What are you into?": "ތިބާ ބޭނުން ކޮންކަހަލަ ތަކެއްޗެއް؟",
   "Your name needs at least 2 characters.": "ނަމުގައި މަދުވެގެން 2 އަކުރު ހުންނަން ޖެހޭ.",
+
+  // ---- Added in the December 2026 design pass (draft, needs a native read) ---
+  // Signed-out prompts
+  "Sign in or sign up": "ލޮގިން ނުވަތަ އެކައުންޓެއް ހަދާ",
+  "Keep looking around": "ކުރިއަށް ބަލާލާ",
+  "Sell something": "އެއްޗެއް ވިއްކާ",
+  "Your chats": "ތިބާގެ ޗެޓް",
+  "Sign in to post an item. It takes a minute, and buyers can message you straight away.":
+    "އެއްޗެއް ޖެހުމަށް ލޮގިން ކުރޭ. އެއް މިނެޓު ނަގާނެ، އަދި ގަންނަ މީހުންނަށް ވަގުތުން ތިބާއަށް މެސެޖް ކުރެވޭނެ.",
+  "Sign in to message sellers, make offers and follow your orders.":
+    "ވިއްކާ މީހުންނަށް މެސެޖް ކުރުމަށް، އޮފަރ ދިނުމަށް އަދި އޯޑަރު ބެލުމަށް ލޮގިން ކުރޭ.",
+  "Sign in to see your orders, saved items and listings.": "އޯޑަރު، ސޭވްކުރި ތަކެތި އަދި ލިސްޓިންގ ބެލުމަށް ލޮގިން ކުރޭ.",
+  "Send a new code": "އައު ކޯޑެއް ފޮނުވާ",
+
+  // Item page
+  "Chat to buy": "ގަންނަން ޗެޓް ކުރޭ",
+  "This item is sold": "މި އެއްޗެއް ވިކިއްޖެ",
+  "Also on": "މިތަންތަނުގައިވެސް",
+  "Free delivery": "ހިލޭ ޑެލިވަރީ",
+  "Pickup only": "އަމިއްލައަށް ނަގަން ޖެހޭ",
+  "Mark as sold": "ވިކިއްޖެ ކަމަށް ލާ",
+  "Mark as available": "ލިބެން ހުރި ކަމަށް ލާ",
+  "How Alibe Pay protects you": "Alibe Pay އިން ތިބާ ރައްކާތެރި ކުރާ ގޮތް",
+  "Agree the price in chat, and pay only when the item is in your hands.":
+    "ޗެޓުގައި އަގު ފައިނަލް ކުރޭ، އަދި ފައިސާ ދައްކާނީ އެއްޗެއް އަތަށް ލިބުމުން.",
+  "Agree the price in chat. The seller sends an order you can pay with Alibe Pay, and they're paid only after you have the item.":
+    "ޗެޓުގައި އަގު ފައިނަލް ކުރޭ. ވިއްކާ މީހާ ފޮނުވާ އޯޑަރު Alibe Pay އިން ދެއްކޭނެ. ވިއްކާ މީހާއަށް ފައިސާ ލިބޭނީ ތިބާއަށް އެއްޗެއް ލިބުމުން.",
+  "New accounts can be genuine, so take extra care and follow the safe way to pay below.":
+    "އައު އެކައުންޓްތައްވެސް ޙަޤީޤީ ވެދާނެ، ނަމަވެސް އިތުރަށް ސަމާލުވެ، ތިރީގައިވާ ރައްކާތެރި ގޮތަށް ފައިސާ ދައްކާ.",
+  "New accounts can be genuine, but take extra care: meet in person or pay only at handover.":
+    "އައު އެކައުންޓްތައްވެސް ޙަޤީޤީ ވެދާނެ، ނަމަވެސް އިތުރަށް ސަމާލުވޭ: ބައްދަލުވެގެން ނުވަތަ ހަވާލުކުރާ ވަގުތު އެކަނި ފައިސާ ދައްކާ.",
+
+  // Safety rules and the chat pay tip
+  "Pay with Alibe Pay, or only once the item is in your hands.": "Alibe Pay އިން ދައްކާ، ނޫނީ ފައިސާ ދައްކާނީ އެއްޗެއް އަތަށް ލިބުމުން އެކަނި.",
+  "Never share your secret code early.": "ސިއްރު ކޯޑު ވަގުތުނުވަނީސް ދީގެން ނުވާނެ.",
+  "Never pay with gift cards or crypto.": "ގިފްޓް ކާޑު ނުވަތަ ކްރިޕްޓޯއިން ފައިސާ ދީގެން ނުވާނެ.",
+  "Keep chats inside Alibe so we can warn you.": "ތިބާއަށް އިންޒާރު ދެވޭނެ ގޮތަށް ޗެޓް ކުރާނީ Alibe ތެރެއިން.",
+  "Pay with Alibe Pay.": "Alibe Pay އިން ދައްކާ.",
+  "The seller is paid only after you have the item.": "ވިއްކާ މީހާއަށް ފައިސާ ލިބޭނީ ތިބާއަށް އެއްޗެއް ލިބުމުން.",
+  "Pay only when you have the item,": "ފައިސާ ދައްކާނީ އެއްޗެއް ލިބުމުން،",
+  "on pickup or when it arrives.": "ނަގާއިރު ނުވަތަ އައުމުން.",
+
+  // Orders and chat notes
+  "Next step: send the item": "ދެން: އެއްޗެއް ފޮނުވާ",
+  "Next step: enter the buyer's code": "ދެން: ގަންނަ މީހާގެ ކޯޑު ޖަހާ",
+  "Order confirmed · Your code": "އޯޑަރު ކަށަވަރުވެއްޖެ · ތިބާގެ ކޯޑު",
+  "On its way · Your code": "ފޮނުވައިފި · ތިބާގެ ކޯޑު",
+  "On its way": "ފޮނުވައިފި",
+  "Send it now": "މިހާރު ފޮނުވާ",
+  "Being prepared": "ތައްޔާރުކުރަނީ",
+  "Enter buyer's code": "ގަންނަ މީހާގެ ކޯޑު ޖަހާ",
+  "I've received the payment": "ފައިސާ ލިބިއްޖެ",
+  "Yes, I've got the money": "އާން، ފައިސާ ލިބިއްޖެ",
+  "Marked as paid. The buyer has been told.": "ފައިސާ ލިބިއްޖެ ކަމަށް ލީ. ގަންނަ މީހާއަށް އަންގައިފި.",
+
+  // Sell form errors
+  "Add at least one photo so buyers know what they're getting.": "ގަންނަ މީހުންނަށް އެނގޭނެ ގޮތަށް މަދުވެގެން އެއް ފޮޓޯ ލާ.",
+  "Give your item a title of at least 3 characters.": "މަދުވެގެން 3 އަކުރުގެ ނަމެއް ދީ.",
+  "Add a price. Use 0 if you're giving it away.": "އަގެއް ޖަހާ. ހިލޭ ދޭނަމަ 0 ޖަހާ.",
+  "Pick a category.": "ބާވަތެއް ނަގާ.",
+  "Pick the island buyers will collect from.": "ގަންނަ މީހުން އެއްޗެއް ނަގާނެ ރަށް ނަގާ.",
+  "e.g. iPhone 13 Pro 256GB": "މިސާލަކަށް iPhone 13 Pro 256GB",
+
+  // Lists, notifications, boost, account
+  "No search alerts yet": "އަދި ހޯދުމުގެ އެލަޓެއް ނެތް",
+  "Nothing yet": "އަދި އެއްޗެއް ނެތް",
+  "Nothing urgent": "އަވަސް ކަމެއް ނެތް",
+  Featured: "ފީޗަރްޑް",
+  Free: "ހިލޭ",
+  "Boost now, free": "މިހާރު ބޫސްޓް ކުރޭ، ހިލޭ",
+  "Sell faster and stand out": "އަވަހަށް ވިއްކާ، ފާހަގަވެގެން ހުރޭ",
+  "Advertise on Alibe": "Alibe ގައި އިޝްތިހާރު ކުރޭ",
+  "My website": "އަހަރެންގެ ވެބްސައިޓް",
+  "Add my phone number": "އަހަރެންގެ ފޯނު ނަންބަރު ލާ",
+  "More help": "އިތުރު އެހީ",
 };
 
 // Sentences with a number or name in them.
 export const DV_PATTERNS: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
   [/^([\d,]+) listings?$/, (m) => `${m[1]} ލިސްޓިންގ`],
-  [/^([\d,]+\+?) items?$/, (m) => `${m[1]} ތަކެތި`],
+  [/^([\d,]+\+?) items?(\s+›)?$/, (m) => `${m[1]} ތަކެތި${m[2] ?? ""}`],
+  [/^Nothing yet(\s+›)?$/, (m) => `އަދި އެއްޗެއް ނެތް${m[1] ?? ""}`],
+  [/^Delivery (MVR [\d,]+)$/, (m) => `ޑެލިވަރީ ${m[1]}`],
+  [/^(?:(\d+) things? needs? you|Nothing urgent)( · pull down to refresh)?$/, (m) =>
+    `${m[1] ? `${m[1]} ކަމެއް ތިބާއަށް އިންތިޒާރުގައި` : "އަވަސް ކަމެއް ނެތް"}${m[2] ? " · ތިރިއަށް ދަމާ ރިފްރެޝް ކުރޭ" : ""}`],
   [/^Only ([\d,]+) left$/, (m) => `${m[1]} އެކަނި ބާކީ`],
   [/^([\d,]+) sold$/, (m) => `${m[1]} ވިކިއްޖެ`],
   [/^Pay (MVR [\d,]+) with Alibe Pay( \(test\))?$/, (m) => `Alibe Pay އިން ${m[1]} ދައްކާ${m[2] ? " (ޓެސްޓް)" : ""}`],
