@@ -116,6 +116,7 @@ export default function SearchScreen() {
   const [islandId, setIslandId] = useState<string | undefined>();
   const [postedWithin, setPostedWithin] = useState<string | undefined>();
   const [reduced, setReduced] = useState(false);
+  const [freeDelivery, setFreeDelivery] = useState(false);
   const [alibeOnly, setAlibeOnly] = useState(false);
   // "iphone under 5000 in addu" -> a one-tap filter suggestion.
   const [understanding, setUnderstanding] = useState<SearchUnderstanding | null>(null);
@@ -167,7 +168,7 @@ export default function SearchScreen() {
   const categoryAttributes = useMemo(() => tree.attributesOf(categorySlug), [tree, categorySlug]);
   const attrCount = Object.values(attrs).filter((v) => (Array.isArray(v) ? v.length : v.min !== undefined || v.max !== undefined)).length;
   const activeFilterCount =
-    (atollId ? 1 : 0) + (islandId ? 1 : 0) + (condition ? 1 : 0) + (minPrice ? 1 : 0) + (maxPrice ? 1 : 0) + (delivery ? 1 : 0) + (postedWithin ? 1 : 0) + (reduced ? 1 : 0) + (alibeOnly ? 1 : 0) + attrCount;
+    (atollId ? 1 : 0) + (islandId ? 1 : 0) + (condition ? 1 : 0) + (minPrice ? 1 : 0) + (maxPrice ? 1 : 0) + (delivery ? 1 : 0) + (postedWithin ? 1 : 0) + (reduced ? 1 : 0) + (freeDelivery ? 1 : 0) + (alibeOnly ? 1 : 0) + attrCount;
   const isBrowsing = !query.trim() && !categorySlug && activeFilterCount === 0;
 
   useEffect(() => {
@@ -197,6 +198,7 @@ export default function SearchScreen() {
       setAttrs({});
       setPostedWithin(p.postedWithin);
       setReduced(!!p.reduced);
+      setFreeDelivery(!!p.freeDelivery);
       setAlibeOnly(false);
       setSort(p.sort ?? "newest");
     }
@@ -211,6 +213,7 @@ export default function SearchScreen() {
       setIslandId(p.islandId);
       setPostedWithin(p.postedWithin);
       setReduced(!!p.reduced);
+      setFreeDelivery(!!p.freeDelivery);
       setAlibeOnly(!!p.alibeOnly);
       setQuery(p.q ?? "");
     }
@@ -241,9 +244,10 @@ export default function SearchScreen() {
       islandId,
       postedWithin,
       reduced: reduced ? "1" : undefined,
+      freeDelivery: freeDelivery ? "1" : undefined,
       alibeOnly: alibeOnly ? "1" : undefined,
     }),
-    [query, atollId, categorySlug, condition, minPrice, maxPrice, delivery, sort, attrsParam, islandId, postedWithin, reduced, alibeOnly]
+    [query, atollId, categorySlug, condition, minPrice, maxPrice, delivery, sort, attrsParam, islandId, postedWithin, reduced, freeDelivery, alibeOnly]
   );
 
   const runSearch = useCallback(async () => {
@@ -366,6 +370,7 @@ export default function SearchScreen() {
     setIslandId(undefined);
     setPostedWithin(undefined);
     setReduced(false);
+    setFreeDelivery(false);
     setAlibeOnly(false);
     setUnderstanding(null);
     setSort("newest");
@@ -384,6 +389,7 @@ export default function SearchScreen() {
     islandId,
     postedWithin,
     reduced: reduced ? "1" : undefined,
+    freeDelivery: freeDelivery ? "1" : undefined,
     alibeOnly: alibeOnly ? "1" : undefined,
   };
   const filtersKey = JSON.stringify(currentFilters);
@@ -643,6 +649,7 @@ export default function SearchScreen() {
           {DELIVERIES.map((d) => (
             <Chip key={d.key} label={d.label} active={delivery === d.key} onPress={() => setDelivery(delivery === d.key ? undefined : d.key)} />
           ))}
+          <Chip label="Free delivery" active={freeDelivery} onPress={() => setFreeDelivery(!freeDelivery)} />
         </View>
       </View>
       {(activeFilterCount > 0 || sort !== "newest") && (
@@ -660,6 +667,7 @@ export default function SearchScreen() {
     ...(islandId ? [{ key: "island", label: atolls.flatMap((a) => a.islands).find((i) => i.id === islandId)?.name ?? "Island", clear: () => setIslandId(undefined) }] : []),
     ...(postedWithin ? [{ key: "posted", label: POSTED.find((p) => p.days === postedWithin)!.label, clear: () => setPostedWithin(undefined) }] : []),
     ...(reduced ? [{ key: "reduced", label: "Price dropped", clear: () => setReduced(false) }] : []),
+    ...(freeDelivery ? [{ key: "free", label: "Free delivery", clear: () => setFreeDelivery(false) }] : []),
     ...(alibeOnly ? [{ key: "alibeOnly", label: "Alibe sellers only", clear: () => setAlibeOnly(false) }] : []),
     ...(condition ? [{ key: "condition", label: conditionLabel(condition), clear: () => setCondition(undefined) }] : []),
     ...(minPrice ? [{ key: "min", label: `From MVR ${Number(minPrice).toLocaleString("en-US")}`, clear: () => setMinPrice("") }] : []),

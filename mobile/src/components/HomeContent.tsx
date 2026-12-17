@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { ArrowUpRight, ArrowRight, BadgeCheck, Infinity as InfinityIcon, Link2, Ship, Truck, Handshake, TrendingDown, Sunrise, PackageCheck, Sparkles, ThumbsUp, Wrench, LucideIcon } from "lucide-react-native";
+import { ArrowUpRight, ArrowRight, BadgeCheck, Infinity as InfinityIcon, Link2, Ship, Truck, Handshake, TrendingDown, Sunrise, PackageCheck, Sparkles, ThumbsUp, Wrench, Gift, LucideIcon } from "lucide-react-native";
 import { Text } from "../i18n/Text";
 import Tap from "./Tap";
 import { Reveal, CountUp, Float, Pop } from "./Motion";
@@ -11,7 +11,9 @@ import Mascot, { MascotPose } from "./Mascot";
 import MaldivesMap from "./MaldivesMap";
 import StorefrontPreview from "./StorefrontPreview";
 import { PAY_INK, PAY_MINT, PayDoodles } from "./AlibePay";
-import { api, Atoll } from "../api/client";
+import { api, Atoll, Category } from "../api/client";
+import { categoryLook } from "../theme/categoryIcons";
+import type { CategoryTree } from "../utils/categoryTree";
 import { useAuth } from "../api/AuthContext";
 import { useAlibePayVisible } from "../api/SiteContext";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
@@ -122,7 +124,7 @@ function BoldBlocks({ blocks, width, pad, seed }: { blocks: Block[]; width: numb
 
 // "Shop by condition": one block per condition, each in its own colour (the
 // same colours as the condition labels on items).
-export type HomeFilter = { condition?: string; postedWithin?: string; reduced?: boolean; delivery?: string; sort?: string };
+export type HomeFilter = { condition?: string; postedWithin?: string; reduced?: boolean; freeDelivery?: boolean; delivery?: string; sort?: string };
 export function ConditionBlocks({ pad, onOpen, cardWidth = 160 }: { pad: number; onOpen: (f: HomeFilter) => void; cardWidth?: number }) {
   const fill = (c: string) => readableOn(conditionColors[c], "#FFFFFF");
   const blocks: Block[] = [
@@ -148,10 +150,12 @@ export function WaysToShop({ pad, onOpen, cardWidth = 160 }: { pad: number; onOp
     { bg: colors.scheme === "dark" ? "#0F2230" : "#E3F1F6", ink: colors.scheme === "dark" ? "#8FD3EA" : "#0B5A74" },
     { bg: colors.gold, ink: colors.onGold },
     { bg: colors.primaryTint, ink: colors.primaryText },
+    { bg: colors.scheme === "dark" ? "#12291F" : "#E2F5EA", ink: colors.scheme === "dark" ? "#7FDCA8" : "#14683D" },
   ];
   const blocks: Block[] = [
     { key: "today", kicker: "Just posted", big: "Today", line: "Listed in the last 24 hours", Icon: Sunrise, f: { postedWithin: "1" } },
     { key: "drop", kicker: "Price dropped", big: "Cheaper", line: "Sellers lowered the price", Icon: TrendingDown, f: { reduced: true } },
+    { key: "free", kicker: "Sent for", big: "Free", line: "Free delivery by ferry or courier", Icon: Gift, f: { freeDelivery: true } },
     { key: "ferry", kicker: "Sent by", big: "Ferry", line: "Shop from any island", Icon: Ship, f: { delivery: "FERRY" } },
     { key: "courier", kicker: "Brought by", big: "Courier", line: "Delivered to your door", Icon: Truck, f: { delivery: "COURIER" } },
     { key: "pickup", kicker: "Meet up for", big: "Pickup", line: "See it before you pay", Icon: Handshake, f: { delivery: "PICKUP" } },
@@ -159,6 +163,53 @@ export function WaysToShop({ pad, onOpen, cardWidth = 160 }: { pad: number; onOp
   return (
     <Section title="Ways to shop" subtitle="Fresh, cheaper, or brought to you." pad={pad}>
       <BoldBlocks blocks={blocks} width={cardWidth} pad={pad} seed={80} />
+    </Section>
+  );
+}
+
+// "Popular right now": the subcategories with the most for sale, each a bold
+// block in its branch's colour with the real count counting up.
+export function PopularCategories({ pad, categories, tree, onOpen, cardWidth = 160 }: { pad: number; categories: Category[]; tree: CategoryTree; onOpen: (c: Category) => void; cardWidth?: number }) {
+  const styles = useStyles();
+  const top = categories
+    .filter((c) => c.parentId && (c.listingCount ?? 0) >= 3)
+    .sort((a, b) => (b.listingCount ?? 0) - (a.listingCount ?? 0))
+    .slice(0, 6);
+  if (top.length < 3) return null;
+  return (
+    <Section title="Popular right now" subtitle="Where the most is for sale this week." pad={pad}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: pad, gap: spacing.sm + 4 }}>
+        {top.map((c, i) => {
+          const look = categoryLook(c, tree);
+          const bg = readableOn(look.color, "#FFFFFF");
+          return (
+            <Reveal key={c.id} from="right" delay={i * 70}>
+              <Tap style={[styles.band, styles.block, { width: cardWidth, backgroundColor: bg }]} onPress={() => onOpen(c)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`${c.name}, ${c.listingCount} for sale`}>
+                <Doodles color="#FFFFFF" opacity={0.1} cell={50} seed={100 + i} />
+                <View style={styles.blockIcon} pointerEvents="none">
+                  <Pop delay={200 + i * 90} from={0.3}>
+                    <Float distance={4 + (i % 2) * 2}>
+                      <look.Icon size={34} color="#FFFFFF" strokeWidth={2.2} />
+                    </Float>
+                  </Pop>
+                </View>
+                <Text style={[styles.bandKicker, { color: "#FFFFFF" }]}>{i === 0 ? "Most listed" : `No. ${i + 1}`}</Text>
+                <View style={{ gap: 2 }}>
+                  <CountUp to={c.listingCount ?? 0} style={[styles.blockBig, { color: "#FFFFFF", fontVariant: ["tabular-nums"] }]} duration={700 + i * 120} />
+                  <View style={styles.bandFoot}>
+                    <Text style={[styles.blockLine, { color: "#FFFFFF" }]} numberOfLines={2}>
+                      {c.name}
+                    </Text>
+                    <View style={[styles.bandArrow, { borderColor: "#FFFFFF" }]}>
+                      <ArrowUpRight size={15} color="#FFFFFF" strokeWidth={2.6} style={rtlFlip} />
+                    </View>
+                  </View>
+                </View>
+              </Tap>
+            </Reveal>
+          );
+        })}
+      </ScrollView>
     </Section>
   );
 }

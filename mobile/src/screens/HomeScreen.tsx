@@ -42,7 +42,7 @@ import MascotPeek from "../components/MascotPeek";
 import Mascot from "../components/Mascot";
 import { FadeIn } from "../components/Motion";
 import HomeSignoff from "../components/HomeSignoff";
-import { PriceBands, ShopByIsland, Guides, ShopPitch, ConditionBlocks, WaysToShop, HomeFilter } from "../components/HomeContent";
+import { PriceBands, ShopByIsland, Guides, ShopPitch, ConditionBlocks, WaysToShop, PopularCategories, HomeFilter } from "../components/HomeContent";
 import Doodles from "../components/Doodles";
 import { EventCards, SeasonalGreeting, SeasonalMark, SeasonalSky, SiteBanners } from "../components/Seasonal";
 import { AlibePayLaunchPromo } from "../components/AlibePay";
@@ -292,6 +292,8 @@ export default function HomeScreen() {
               horizontalPadding={pad}
             />
           ) : null;
+        case "popular":
+          return <PopularCategories pad={pad} categories={allCategories} tree={tree} onOpen={(c) => seeAllInCategory(c)} {...(desktop ? { cardWidth: 190 } : {})} />;
         case "condition":
           return <ConditionBlocks pad={pad} onOpen={openQuickPick} {...(desktop ? { cardWidth: 200 } : {})} />;
         case "sellCard":

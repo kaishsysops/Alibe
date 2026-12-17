@@ -20,6 +20,7 @@ export const HOME_SECTIONS = [
   "rail3",
   "priceBands",
   "rail4",
+  "popular",
   "islands",
   "spotlight",
   "rail5",

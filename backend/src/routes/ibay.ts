@@ -118,7 +118,7 @@ ibayRouter.get("/items", async (req, res) => {
   res.json({ items: rows.filter((r) => !prohibitedReason(r.title) && withinPrice(m, r.price, minPrice, maxPrice)).map((r) => summary(m, r)), hasMore: rows.length === take });
 });
 
-type MixFilters = { attrs?: object; postedWithin?: number; reduced?: string; alibeOnly?: string; q?: string; categorySlug?: string; condition?: "NEW" | "LIKE_NEW" | "GOOD" | "FAIR"; minPrice?: number; maxPrice?: number; islandId?: string; atollId?: string; delivery?: string };
+type MixFilters = { attrs?: object; postedWithin?: number; reduced?: string; freeDelivery?: string; alibeOnly?: string; q?: string; categorySlug?: string; condition?: "NEW" | "LIKE_NEW" | "GOOD" | "FAIR"; minPrice?: number; maxPrice?: number; islandId?: string; atollId?: string; delivery?: string };
 
 // iBay items in the shape the app's listing cards use, for feeds that mix them
 // with Alibe's own, at Alibe's price. `ibayItemId` is what keeps them identifiable:
@@ -127,7 +127,7 @@ type MixFilters = { attrs?: object; postedWithin?: number; reduced?: string; ali
 export async function mixedIbayListings(f: MixFilters, sort?: string) {
   // iBay's cards don't say where an item is, how it ships, or its details.
   // Nor do they have price-drop history; and some searches ask for Alibe sellers only.
-  if (f.islandId || f.atollId || f.delivery || f.reduced || f.alibeOnly || (f.attrs && Object.keys(f.attrs).length) || !(await isShowcaseOn())) return [];
+  if (f.islandId || f.atollId || f.delivery || f.reduced || f.freeDelivery || f.alibeOnly || (f.attrs && Object.keys(f.attrs).length) || !(await isShowcaseOn())) return [];
   const [m, index] = await Promise.all([moneySettings(), categoryIndex()]);
   const bySlug = new Map(index.rows.map((c) => [c.slug, { id: c.id, name: c.name, slug: c.slug, icon: c.icon, parentId: c.parentId }]));
   const under = (slug: string) => descendants(index, slug).map((c) => c.slug);

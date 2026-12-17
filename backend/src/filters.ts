@@ -33,6 +33,8 @@ export const listingFiltersSchema = z.object({
   postedWithin: z.coerce.number().int().refine((d) => [1, 7, 30].includes(d)).optional(),
   // Only listings whose price has come down.
   reduced: z.enum(["1"]).optional(),
+  // Only items the seller sends for free (ferry or courier, fee 0).
+  freeDelivery: z.enum(["1"]).optional(),
   // Alibe's own sellers only (leaves iBay items out of mixed feeds).
   alibeOnly: z.enum(["1"]).optional(),
   // Saved searches keep the parsed object; requests send it as a JSON string.
@@ -148,7 +150,8 @@ export async function listingWhere(f: ListingFilters, hidden: string[] = []): Pr
     const [ids, fromCategories] = [await listingIdsForText(words.length ? words : [f.q.toLowerCase()]), categoryIdsForQuery(index, f.q)];
     text = { OR: [{ id: { in: ids } }, ...(fromCategories.length ? [{ categoryId: { in: fromCategories } }] : [])] };
   }
-  const and = [...attributeWhere(f.attrs), ...(text ? [text] : [])];
+  const and: Prisma.ListingWhereInput[] = [...attributeWhere(f.attrs), ...(text ? [text] : [])];
+  if (f.freeDelivery) and.push({ deliveryFee: 0, deliveryOptions: { hasSome: ["FERRY", "COURIER"] } });
   return {
     status: "ACTIVE",
     hiddenAt: null,
