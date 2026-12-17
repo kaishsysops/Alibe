@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { ArrowUpRight, ArrowRight, BadgeCheck, Infinity as InfinityIcon, Link2 } from "lucide-react-native";
+import { ArrowUpRight, ArrowRight, BadgeCheck, Infinity as InfinityIcon, Link2, Ship, Truck, Handshake, TrendingDown, Sunrise, PackageCheck, Sparkles, ThumbsUp, Wrench, LucideIcon } from "lucide-react-native";
 import { Text } from "../i18n/Text";
 import Tap from "./Tap";
-import { Reveal, CountUp } from "./Motion";
+import { Reveal, CountUp, Float, Pop } from "./Motion";
+import { useSeasonLook } from "./Seasonal";
 import Doodles from "./Doodles";
 import Mascot, { MascotPose } from "./Mascot";
 import MaldivesMap from "./MaldivesMap";
@@ -14,7 +15,7 @@ import { api, Atoll } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import { useAlibePayVisible } from "../api/SiteContext";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, fonts } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, fonts, conditionColors, readableOn } from "../theme/theme";
 import { rtlFlip } from "../utils/rtl";
 import { openSignIn } from "../hooks/useSignInGate";
 
@@ -34,28 +35,35 @@ function Section({ title, subtitle, pad, children }: { title: string; subtitle?:
   );
 }
 
-// "Great finds under": four bold blocks, each a price cap for search.
+// "Great finds under": four bold blocks, each a price cap for search. During
+// Eid and New Year it becomes "Gifts under", led by the season's colour.
 const BANDS = [250, 500, 1000, 5000];
 export function PriceBands({ pad, onOpen, cardWidth = 150 }: { pad: number; onOpen: (maxPrice: number) => void; cardWidth?: number }) {
   const styles = useStyles();
   const { colors } = useTheme();
+  const season = useSeasonLook();
+  const gifting = season && (season.theme === "EID" || season.theme === "NEW_YEAR");
   // Each block in a different weight of the person's own colour, plus gold
   // and ink, so the row has rhythm but still feels like their app.
   const looks = [
-    { bg: colors.primaryFill, ink: "#FFFFFF", doodle: "#FFFFFF" },
+    { bg: season ? season.fill : colors.primaryFill, ink: "#FFFFFF", doodle: "#FFFFFF" },
     { bg: colors.gold, ink: colors.onGold, doodle: colors.onGold },
     { bg: colors.text, ink: colors.inverseText, doodle: colors.inverseText },
     { bg: colors.primaryTint, ink: colors.primaryText, doodle: colors.primaryText },
   ];
   return (
-    <Section title="Great finds under" subtitle="Good things don't have to cost much." pad={pad}>
+    <Section
+      title={gifting ? `${season!.name} gifts under` : "Great finds under"}
+      subtitle={gifting ? "Something for everyone, at every budget." : "Good things don't have to cost much."}
+      pad={pad}
+    >
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: pad, gap: spacing.sm + 4 }}>
         {BANDS.map((n, i) => {
           const look = looks[i % looks.length];
           return (
             <Reveal key={n} from="right" delay={i * 70}>
             <Tap style={[styles.band, { width: cardWidth, backgroundColor: look.bg }]} onPress={() => onOpen(n)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`Things under MVR ${n.toLocaleString("en-US")}`}>
-              <Doodles color={look.doodle} opacity={0.12} cell={48} seed={30 + i} />
+              <Doodles color={look.doodle} opacity={0.12} cell={48} seed={30 + i} icons={i === 0 && season ? season.motifs : undefined} sparks={!(i === 0 && season)} twinkle={i === 0 && !!season} />
               <Text style={[styles.bandKicker, { color: look.ink }]}>Under</Text>
               <CountUp to={n} style={[styles.bandPrice, { color: look.ink }]} duration={700 + i * 150} />
               <View style={styles.bandFoot}>
@@ -69,6 +77,88 @@ export function PriceBands({ pad, onOpen, cardWidth = 150 }: { pad: number; onOp
           );
         })}
       </ScrollView>
+    </Section>
+  );
+}
+
+// One bold block in the "Great finds under" family: a short kicker, a big
+// word, a line under it, and an icon that floats in the corner.
+type Block = { key: string; kicker: string; big: string; line: string; Icon: LucideIcon; bg: string; ink: string; onPress: () => void };
+function BoldBlocks({ blocks, width, pad, seed }: { blocks: Block[]; width: number; pad: number; seed: number }) {
+  const styles = useStyles();
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: pad, gap: spacing.sm + 4 }}>
+      {blocks.map((b, i) => (
+        <Reveal key={b.key} from="right" delay={i * 70}>
+          <Tap style={[styles.band, styles.block, { width, backgroundColor: b.bg }]} onPress={b.onPress} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`${b.big}. ${b.line}`}>
+            <Doodles color={b.ink} opacity={0.1} cell={50} seed={seed + i} />
+            <View style={styles.blockIcon} pointerEvents="none">
+              <Pop delay={200 + i * 90} from={0.3}>
+                <Float distance={4 + (i % 2) * 2}>
+                  <b.Icon size={34} color={b.ink} strokeWidth={2.2} />
+                </Float>
+              </Pop>
+            </View>
+            <Text style={[styles.bandKicker, { color: b.ink }]}>{b.kicker}</Text>
+            <View style={{ gap: 2 }}>
+              <Text style={[styles.blockBig, { color: b.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+                {b.big}
+              </Text>
+              <View style={styles.bandFoot}>
+                <Text style={[styles.blockLine, { color: b.ink }]} numberOfLines={2}>
+                  {b.line}
+                </Text>
+                <View style={[styles.bandArrow, { borderColor: b.ink }]}>
+                  <ArrowUpRight size={15} color={b.ink} strokeWidth={2.6} style={rtlFlip} />
+                </View>
+              </View>
+            </View>
+          </Tap>
+        </Reveal>
+      ))}
+    </ScrollView>
+  );
+}
+
+// "Shop by condition": one block per condition, each in its own colour (the
+// same colours as the condition labels on items).
+export type HomeFilter = { condition?: string; postedWithin?: string; reduced?: boolean; delivery?: string; sort?: string };
+export function ConditionBlocks({ pad, onOpen, cardWidth = 160 }: { pad: number; onOpen: (f: HomeFilter) => void; cardWidth?: number }) {
+  const fill = (c: string) => readableOn(conditionColors[c], "#FFFFFF");
+  const blocks: Block[] = [
+    { key: "NEW", kicker: "Brand", big: "New", line: "Still in the box", Icon: PackageCheck },
+    { key: "LIKE_NEW", kicker: "Barely used", big: "Like new", line: "Hard to tell apart", Icon: Sparkles },
+    { key: "GOOD", kicker: "Works great", big: "Good", line: "A little wear, a lot less", Icon: ThumbsUp },
+    { key: "FAIR", kicker: "Fixer-uppers", big: "Fair", line: "Lowest prices", Icon: Wrench },
+  ].map((b) => ({ ...b, bg: fill(b.key), ink: "#FFFFFF", onPress: () => onOpen({ condition: b.key }) }));
+  return (
+    <Section title="Shop by condition" subtitle="From still-in-the-box to fixer-upper." pad={pad}>
+      <BoldBlocks blocks={blocks} width={cardWidth} pad={pad} seed={60} />
+    </Section>
+  );
+}
+
+// "Ways to shop": just posted, price dropped, and the three ways things get
+// from seller to buyer.
+export function WaysToShop({ pad, onOpen, cardWidth = 160 }: { pad: number; onOpen: (f: HomeFilter) => void; cardWidth?: number }) {
+  const { colors } = useTheme();
+  const looks = [
+    { bg: colors.text, ink: colors.inverseText },
+    { bg: colors.primaryFill, ink: "#FFFFFF" },
+    { bg: colors.scheme === "dark" ? "#0F2230" : "#E3F1F6", ink: colors.scheme === "dark" ? "#8FD3EA" : "#0B5A74" },
+    { bg: colors.gold, ink: colors.onGold },
+    { bg: colors.primaryTint, ink: colors.primaryText },
+  ];
+  const blocks: Block[] = [
+    { key: "today", kicker: "Just posted", big: "Today", line: "Listed in the last 24 hours", Icon: Sunrise, f: { postedWithin: "1" } },
+    { key: "drop", kicker: "Price dropped", big: "Cheaper", line: "Sellers lowered the price", Icon: TrendingDown, f: { reduced: true } },
+    { key: "ferry", kicker: "Sent by", big: "Ferry", line: "Shop from any island", Icon: Ship, f: { delivery: "FERRY" } },
+    { key: "courier", kicker: "Brought by", big: "Courier", line: "Delivered to your door", Icon: Truck, f: { delivery: "COURIER" } },
+    { key: "pickup", kicker: "Meet up for", big: "Pickup", line: "See it before you pay", Icon: Handshake, f: { delivery: "PICKUP" } },
+  ].map(({ f, ...b }, i) => ({ ...b, ...looks[i % looks.length], onPress: () => onOpen(f) }));
+  return (
+    <Section title="Ways to shop" subtitle="Fresh, cheaper, or brought to you." pad={pad}>
+      <BoldBlocks blocks={blocks} width={cardWidth} pad={pad} seed={80} />
     </Section>
   );
 }
@@ -235,6 +325,10 @@ const useStyles = makeStyles((colors) => ({
   bandPrice: { fontFamily: fonts.display, fontSize: 40, lineHeight: 44, fontWeight: fontWeight.extrabold, letterSpacing: -1.2, fontVariant: ["tabular-nums"] },
   bandFoot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   bandCurrency: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, letterSpacing: 0.5 },
+  block: { height: 168 },
+  blockIcon: { position: "absolute", top: spacing.md, right: spacing.md },
+  blockBig: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36, fontWeight: fontWeight.extrabold, letterSpacing: -1 },
+  blockLine: { flex: 1, fontSize: fontSize.caption, fontWeight: fontWeight.semibold, opacity: 0.9, lineHeight: fontSize.caption * 1.3, marginRight: spacing.xs },
   bandArrow: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   island: { borderRadius: radius.lg, backgroundColor: colors.card, padding: spacing.sm, paddingBottom: spacing.sm + 4 },
   islandMap: { borderRadius: radius.md, backgroundColor: colors.scheme === "dark" ? "#0F2230" : "#E8F3F7", alignItems: "center", justifyContent: "center", overflow: "hidden", marginBottom: spacing.sm },

@@ -185,6 +185,21 @@ export default function SearchScreen() {
     // Home's price-band and island cards open search with one filter set.
     if ("maxPrice" in p && !p.fromSaved) setMaxPrice(p.maxPrice ?? "");
     if ("atollId" in p && !p.fromSaved) setAtollId(p.atollId);
+    // Home's quick-pick blocks (condition, just posted, price dropped, ferry...)
+    // open search with exactly that one filter on.
+    if (p.fromHome) {
+      setAtollId(p.atollId);
+      setIslandId(undefined);
+      setCondition(p.condition);
+      setMinPrice("");
+      setMaxPrice(p.maxPrice ?? "");
+      setDelivery(p.delivery);
+      setAttrs({});
+      setPostedWithin(p.postedWithin);
+      setReduced(!!p.reduced);
+      setAlibeOnly(false);
+      setSort(p.sort ?? "newest");
+    }
     // Opening a saved search restores every filter it was saved with.
     if (p.fromSaved) {
       setAtollId(p.atollId);

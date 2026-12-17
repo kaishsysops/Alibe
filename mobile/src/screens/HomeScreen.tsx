@@ -40,7 +40,7 @@ import MascotPeek from "../components/MascotPeek";
 import Mascot from "../components/Mascot";
 import { FadeIn } from "../components/Motion";
 import HomeSignoff from "../components/HomeSignoff";
-import { PriceBands, ShopByIsland, Guides, ShopPitch } from "../components/HomeContent";
+import { PriceBands, ShopByIsland, Guides, ShopPitch, ConditionBlocks, WaysToShop, HomeFilter } from "../components/HomeContent";
 import Doodles from "../components/Doodles";
 import { EventCards, SeasonalGreeting, SeasonalMark, SeasonalSky, SiteBanners } from "../components/Seasonal";
 import { AlibePayLaunchPromo } from "../components/AlibePay";
@@ -136,6 +136,8 @@ export default function HomeScreen() {
   const seeAllInCategory = (c: Category) => goToSearch({ categorySlug: c.slug, categoryName: c.name });
   const openPriceBand = (n: number) => goToSearch({ maxPrice: String(n), q: "" });
   const openAtoll = (a: { id: string }) => goToSearch({ atollId: a.id, q: "" });
+  // Quick-pick blocks: search with just that one filter on.
+  const openQuickPick = (f: HomeFilter) => navigation.navigate("SearchTab", { ...f, q: "", categorySlug: undefined, fromHome: Date.now() });
   const openCollection = (c: { categorySlug: string; categoryName: string }) => goToSearch({ categorySlug: c.categorySlug, categoryName: c.categoryName });
 
   // Categories the person follows lead, in the order the server ranked them.
@@ -325,11 +327,13 @@ export default function HomeScreen() {
                       {i === 0 && <Collections onOpen={openCollection} horizontalPadding={0} cardWidth={180} />}
                       {i === 1 && <PremiumPromo variant="banner" style={{ marginBottom: spacing.md }} />}
                       {i === 1 && <PriceBands pad={0} onOpen={openPriceBand} cardWidth={200} />}
+                      {i === 0 && <WaysToShop pad={0} onOpen={openQuickPick} cardWidth={190} />}
                       {i === 2 && <ShopByIsland pad={0} onOpen={openAtoll} cardWidth={150} />}
                       </React.Fragment>
                     ))}
                     <Text style={[styles.sectionTitle, { marginTop: spacing.md }]}>Fresh listings</Text>
                     <StaticProductGrid data={latest.slice(0, 24)} onPressItem={goToProduct} containerWidth={gridWidth} horizontalPadding={0} />
+                    <ConditionBlocks pad={0} onOpen={openQuickPick} cardWidth={200} />
                     <ShopPitch pad={0} wide />
                     <Guides pad={0} cardWidth={320} />
                     <HomeSignoff onSell={() => navigation.navigate("SellTab")} />
@@ -371,7 +375,7 @@ export default function HomeScreen() {
               <Pressable onPress={tapWordmark} accessible={false}>
                 <Text style={styles.wordmark}>Alibe</Text>
               </Pressable>
-              <SeasonalMark size={14} />
+              <SeasonalMark size={14} celebrate />
             </View>
             <View style={styles.heroActions}>
             {!user ? (
@@ -487,6 +491,7 @@ export default function HomeScreen() {
                 {i === 1 && <PremiumPromo variant="banner" style={{ marginHorizontal: gutter, marginBottom: spacing.md }} />}
                 {i === 1 && <PriceBands pad={gutter} onOpen={openPriceBand} />}
                 {i === 2 && <ShopByIsland pad={gutter} onOpen={openAtoll} />}
+                {i === Math.min(3, railsByCategory.length - 1) && i !== 1 && <WaysToShop pad={gutter} onOpen={openQuickPick} />}
                 {i === 0 && (
                   <ContentCard
                     title="Sell it this afternoon"
@@ -514,6 +519,7 @@ export default function HomeScreen() {
             <Tap style={[styles.moreButton, { marginHorizontal: gutter }]} onPress={() => goToSearch({})}>
               <Text style={styles.moreButtonText}>{totalListings > 0 ? `See all ${totalListings.toLocaleString("en-US")} listings` : "See all listings"}</Text>
             </Tap>
+            <ConditionBlocks pad={gutter} onOpen={openQuickPick} />
             <ShopPitch pad={gutter} />
             <Guides pad={gutter} />
             <HomeSignoff onSell={() => navigation.navigate("SellTab")} horizontalPadding={gutter} />

@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from "react";
-import { View, StyleSheet, LayoutChangeEvent } from "react-native";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Animated, Easing, Platform, View, StyleSheet, LayoutChangeEvent } from "react-native";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import type { LucideIcon } from "lucide-react-native";
 import {
   Bike, Sofa, Smartphone, Fish, Shirt, Guitar, Sailboat, TreePalm, Camera, Watch, Headphones,
@@ -36,10 +37,36 @@ type Props = {
   seed?: number;
   /** Mix in the small generic sparks (stars, suns, hearts). Off when `icons` is already a themed set. */
   sparks?: boolean;
+  /** Some of the shapes slowly glow and fade, like stars (season skies). Off under Reduce Motion. */
+  twinkle?: boolean;
   style?: object;
 };
 
-export default function Doodles({ color, opacity = 0.09, cell = 74, icons = MARKET_DOODLES, seed = 7, sparks = true, style }: Props) {
+// One shape breathing between dim and bright, each on its own beat.
+function Twinkle({ phase, children }: { phase: number; children: React.ReactNode }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const beat = 1800 + phase * 1400;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(phase * 1600),
+        Animated.timing(v, { toValue: 1, duration: beat, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== "web" }),
+        Animated.timing(v, { toValue: 0, duration: beat, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== "web" }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, []);
+  return (
+    <Animated.View style={{ opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.25, 1] }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.12] }) }] }}>
+      {children}
+    </Animated.View>
+  );
+}
+
+export default function Doodles({ color, opacity = 0.09, cell = 74, icons = MARKET_DOODLES, seed = 7, sparks = true, twinkle = false, style }: Props)
+ {
+  const reduceMotion = useReducedMotion();
   const [box, setBox] = useState({ w: 0, h: 0 });
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -73,7 +100,13 @@ export default function Doodles({ color, opacity = 0.09, cell = 74, icons = MARK
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden", opacity }, style]} onLayout={onLayout} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       {items.map(({ Icon, x, y, size, rot, spark }, i) => (
         <View key={i} style={{ position: "absolute", left: x, top: y, transform: [{ rotate: `${rot}deg` }] }}>
-          <Icon size={size} color={color} strokeWidth={spark ? 2.2 : 1.8} />
+          {twinkle && !reduceMotion && i % 3 === 0 ? (
+            <Twinkle phase={(i * 0.37) % 1}>
+              <Icon size={size} color={color} strokeWidth={spark ? 2.2 : 1.8} />
+            </Twinkle>
+          ) : (
+            <Icon size={size} color={color} strokeWidth={spark ? 2.2 : 1.8} />
+          )}
         </View>
       ))}
     </View>

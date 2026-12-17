@@ -9,22 +9,23 @@ const useNativeDriver = Platform.OS !== "web";
 // A short shower of confetti over the whole app, for the moments worth it:
 // an item sold, an order received, a first post. `useConfetti()()` fires it.
 // With Reduce Motion on it is just the success haptic.
-const ConfettiContext = createContext<() => void>(() => {});
+// Pass `palette` to shower in other colours (a season's, say).
+const ConfettiContext = createContext<(palette?: string[]) => void>(() => {});
 export const useConfetti = () => useContext(ConfettiContext);
 
 export function ConfettiProvider({ children }: { children: React.ReactNode }) {
-  const [shots, setShots] = useState<number[]>([]);
+  const [shots, setShots] = useState<{ id: number; palette?: string[] }[]>([]);
   const reduceMotion = useReducedMotion();
-  const burst = useCallback(() => {
+  const burst = useCallback((palette?: string[]) => {
     haptics.success();
     if (reduceMotion) return;
-    setShots((s) => (s.length > 2 ? s : [...s, Date.now() + Math.random()]));
+    setShots((s) => (s.length > 2 ? s : [...s, { id: Date.now() + Math.random(), palette: Array.isArray(palette) ? palette : undefined }]));
   }, [reduceMotion]);
   return (
     <ConfettiContext.Provider value={burst}>
       {children}
-      {shots.map((id) => (
-        <Shower key={id} onDone={() => setShots((s) => s.filter((x) => x !== id))} />
+      {shots.map(({ id, palette }) => (
+        <Shower key={id} palette={palette} onDone={() => setShots((s) => s.filter((x) => x.id !== id))} />
       ))}
     </ConfettiContext.Provider>
   );
@@ -32,12 +33,12 @@ export function ConfettiProvider({ children }: { children: React.ReactNode }) {
 
 const COUNT = 42;
 
-function Shower({ onDone }: { onDone: () => void }) {
+function Shower({ palette: custom, onDone }: { palette?: string[]; onDone: () => void }) {
   const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
   const t = useRef(new Animated.Value(0)).current;
   const pieces = useMemo(() => {
-    const palette = [colors.primary, colors.gold, "#46E0A0", "#1D9BF0", "#FF3D55", colors.primaryLight];
+    const palette = custom ?? [colors.primary, colors.gold, "#46E0A0", "#1D9BF0", "#FF3D55", colors.primaryLight];
     return Array.from({ length: COUNT }, (_, i) => ({
       x: Math.random() * width,
       drift: (Math.random() - 0.5) * 180,
