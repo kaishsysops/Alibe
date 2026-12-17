@@ -24,7 +24,7 @@ function useOpen() {
 
 // Full contact card for a listing / seller: the phone number plus one-tap
 // Call, WhatsApp and Viber buttons (each only if the seller enabled it).
-export function ContactCard({ contact, listingTitle, greeting: customGreeting }: { contact: Contact; listingTitle?: string; greeting?: string }) {
+export function ContactCard({ contact, listingTitle, greeting: customGreeting, heading = "Contact seller" }: { contact: Contact; listingTitle?: string; greeting?: string; heading?: string }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const open = useOpen();
@@ -33,7 +33,7 @@ export function ContactCard({ contact, listingTitle, greeting: customGreeting }:
 
   return (
     <View style={styles.card}>
-      <Text style={styles.heading}>Contact seller</Text>
+      <Text style={styles.heading}>{heading}</Text>
       {contact.phone && (
         <Tap style={styles.phoneRow} onPress={() => open(telUrl(contact.phone!), "your phone app")} scaleTo={0.98}>
           <View style={[styles.phoneIcon, { backgroundColor: colors.primaryTint }]}>

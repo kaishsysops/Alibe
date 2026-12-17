@@ -20,6 +20,7 @@ export default function PhotoSlot({
   Icon = ImagePlus,
   camera,
   square,
+  aspect,
   style,
 }: {
   label: string;
@@ -30,6 +31,8 @@ export default function PhotoSlot({
   // Offer the camera first, on phones.
   camera?: boolean;
   square?: boolean;
+  // Crop to this shape on phones (e.g. [3, 1] for a banner).
+  aspect?: [number, number];
   // The slot's outer box; by default it shares a row with other slots.
   style?: object;
 }) {
@@ -44,7 +47,7 @@ export default function PhotoSlot({
       const useCamera = camera && Platform.OS !== "web";
       const perm = useCamera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!perm.granted) return toast.error(useCamera ? "Allow camera access to take the photo." : "Allow photo access to choose a picture.");
-      const opts = { mediaTypes: ImagePicker.MediaTypeOptions.Images, quality: 0.85, ...(square ? { allowsEditing: true, aspect: [1, 1] as [number, number] } : {}) };
+      const opts = { mediaTypes: ImagePicker.MediaTypeOptions.Images, quality: 0.85, ...(square || aspect ? { allowsEditing: true, aspect: aspect ?? ([1, 1] as [number, number]) } : {}) };
       const result = useCamera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
       if (result.canceled || !result.assets[0]) return;
       setBusy(true);
@@ -61,7 +64,7 @@ export default function PhotoSlot({
 
   return (
     <View style={[{ flexGrow: 1, flexBasis: 140, minWidth: 120, gap: 6 }, style]}>
-      <Tap style={[styles.box, square && { aspectRatio: 1 }, !!value && styles.boxDone]} onPress={pick} disabled={busy} scaleTo={0.98} accessibilityLabel={value ? `Replace ${label}` : `Add ${label}`}>
+      <Tap style={[styles.box, square && { aspectRatio: 1 }, aspect && { aspectRatio: aspect[0] / aspect[1] }, !!value && styles.boxDone]} onPress={pick} disabled={busy} scaleTo={0.98} accessibilityLabel={value ? `Replace ${label}` : `Add ${label}`}>
         {value ? (
           <>
             <Image source={{ uri: mediaUrl(value) }} style={styles.image} contentFit="cover" />

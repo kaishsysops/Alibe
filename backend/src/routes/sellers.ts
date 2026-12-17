@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { prisma } from "../db.js";
-import { safeRouter } from "../http.js";
+import { safeRouter, normalizePhone, PHONE_REGEX } from "../http.js";
 import { moneySettings } from "../money.js";
 import { serializeListings, listingInclude, publicUser, ratingsFor } from "../serializers.js";
 import { sellerBadges, standing, uniqueStoreSlug } from "../sellers.js";
@@ -212,6 +212,50 @@ sellersRouter.post("/apply/store", async (req, res) => {
   res.status(201).json({ ok: true, slug });
 });
 
+// ---- the store's own profile (Seller account > Edit store) ----------------------
+
+// Empty text clears a field; numbers are stored without spaces or dashes.
+const optionalText = (max: number) => z.string().trim().max(max).nullable().optional().transform((v) => (v ? v : null));
+const optionalPhone = z
+  .string()
+  .nullable()
+  .optional()
+  .transform((v) => (v ? normalizePhone(v) : null))
+  .refine((v) => v === null || PHONE_REGEX.test(v), "phone");
+const storeProfileSchema = z.object({
+  // A store always keeps a logo: null or missing leaves the current one.
+  logoUrl: uploadPath.nullable().optional(),
+  bannerUrl: uploadPath.nullable().optional(),
+  about: optionalText(400),
+  address: optionalText(100),
+  phone: optionalPhone,
+  whatsapp: optionalPhone,
+  viber: optionalPhone,
+});
+
+sellersRouter.put("/store", async (req, res) => {
+  const parsed = storeProfileSchema.safeParse(req.body);
+  if (!parsed.success) {
+    const field = String(parsed.error.issues[0]?.path[0] ?? "");
+    const messages: Record<string, string> = {
+      about: "Keep the About text under 400 characters.",
+      address: "Keep the address under 100 characters.",
+      phone: "Check the phone number: digits only, like 7771234.",
+      whatsapp: "Check the WhatsApp number: digits only, like 7771234.",
+      viber: "Check the Viber number: digits only, like 7771234.",
+    };
+    return res.status(400).json({ error: messages[field] ?? "Please check the details and try again." });
+  }
+  const store = await prisma.store.findUnique({ where: { userId: req.userId! } });
+  if (!store) return res.status(404).json({ error: "Register your store first." });
+  const { logoUrl, ...rest } = parsed.data;
+  const updated = await prisma.store.update({
+    where: { id: store.id },
+    data: { ...rest, ...(logoUrl ? { logoUrl } : {}), ...(parsed.data.bannerUrl === undefined ? { bannerUrl: store.bannerUrl } : {}) },
+  });
+  res.json(updated);
+});
+
 // ---- public store pages: alibe.online/store/<slug> ----------------------------
 
 storesRouter.get("/:slug", async (req, res) => {
@@ -226,8 +270,20 @@ storesRouter.get("/:slug", async (req, res) => {
     prisma.listing.count({ where: { storeId: store.id, status: "ACTIVE", hiddenAt: null } }),
   ]);
   res.json({
-    store: { name: store.name, slug: store.slug, logoUrl: store.logoUrl, since: store.approvedAt ?? store.createdAt },
-    owner: { ...publicUser(store.user), badge: badges!.get(store.userId)!.badge, rating: ratings.get(store.userId) ?? { average: 0, count: 0 } },
+    store: {
+      name: store.name,
+      slug: store.slug,
+      logoUrl: store.logoUrl,
+      bannerUrl: store.bannerUrl,
+      about: store.about,
+      address: store.address,
+      since: store.approvedAt ?? store.createdAt,
+      // The store's own numbers; the owner's personal ones are never shown here.
+      contact: { phone: store.phone, whatsapp: store.whatsapp, viber: store.viber },
+    },
+    // The person behind the store, for following and ratings. Their personal
+    // numbers stay off the store page.
+    owner: { ...publicUser(store.user), phone: null, whatsapp: null, viber: null, badge: badges!.get(store.userId)!.badge, rating: ratings.get(store.userId) ?? { average: 0, count: 0 } },
     listingCount: count,
     listings: await serializeListings(listings),
   });

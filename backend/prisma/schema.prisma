@@ -722,6 +722,14 @@ model Store {
   name               String
   slug               String      @unique
   logoUrl            String?
+  // The store's own profile, edited by the owner (Seller account > Edit store).
+  // Contacts are the store's, never the owner's personal ones.
+  bannerUrl          String?
+  about              String?
+  address            String?
+  phone              String?
+  whatsapp           String?
+  viber              String?
   registrationNumber String
   status             StoreStatus @default(PENDING)
   rejectReason       String?

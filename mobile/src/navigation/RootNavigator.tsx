@@ -47,6 +47,7 @@ import BlockedUsersScreen from "../screens/BlockedUsersScreen";
 import VerifyScreen from "../screens/VerifyScreen";
 import SellerAccountScreen from "../screens/SellerAccountScreen";
 import StoreApplyScreen from "../screens/StoreApplyScreen";
+import EditStoreScreen from "../screens/EditStoreScreen";
 import StoreScreen from "../screens/StoreScreen";
 import TestCheckoutScreen from "../screens/TestCheckoutScreen";
 import OrdersScreen from "../screens/OrdersScreen";
@@ -94,6 +95,7 @@ const linking = {
       SellerAccount: "seller-account",
       Verify: "verify",
       StoreApply: "register-store",
+      EditStore: "edit-store",
       ChatThread: "chat/:id",
       OrderDetail: "order/:id",
       Safety: "safety",
@@ -246,6 +248,7 @@ export default function RootNavigator() {
             <Stack.Screen name="Verify" component={VerifyScreen} />
             <Stack.Screen name="SellerAccount" component={SellerAccountScreen} />
             <Stack.Screen name="StoreApply" component={StoreApplyScreen} />
+            <Stack.Screen name="EditStore" component={EditStoreScreen} />
             <Stack.Screen name="Store" component={StoreScreen} />
             <Stack.Screen name="TestCheckout" component={TestCheckoutScreen} options={{ animation: "fade" }} />
             <Stack.Screen name="Orders" component={OrdersScreen} />
