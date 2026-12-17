@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>%WEB_TITLE%</title>
+    <!--
+      Home-screen app on iPhone: iOS picks the status bar style once, at launch,
+      and its default is a white bar. In dark mode (the app's saved choice, else
+      the phone's) the page runs under a translucent bar with white text instead;
+      the screens already pad for the safe area. Light mode keeps the white bar,
+      which matches the light page. Also paints the page colour before the app
+      loads, so dark mode doesn't flash white.
+    -->
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem("alibe.themeMode");
+          var dark = mode === "dark" || (mode !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.style.backgroundColor = dark ? "#121214" : "#F7F7F5";
+          if (!dark) return;
+          var bar = document.createElement("meta");
+          bar.name = "apple-mobile-web-app-status-bar-style";
+          bar.content = "black-translucent";
+          document.head.appendChild(bar);
+          var viewport = document.querySelector('meta[name="viewport"]');
+          if (viewport) viewport.content += ", viewport-fit=cover";
+        } catch (e) {}
+      })();
+    </script>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <div id="root"></div>
+  </body>
+</html>
