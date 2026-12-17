@@ -150,6 +150,16 @@ if [ -z "$(env_get POSTGRES_PASSWORD)" ]; then
 fi
 # Signs staff links to payment slips; shared by every API replica.
 [ -n "$(env_get SLIP_LINK_SECRET)" ] || env_set SLIP_LINK_SECRET "$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
+# Web push (notifications in the home-screen web app): a VAPID key pair made
+# once and kept, since changing it cuts off every browser already signed up.
+if [ -z "$(env_get VAPID_PRIVATE_KEY)" ] && command -v openssl >/dev/null 2>&1; then
+  vapid_pem=$(openssl ecparam -name prime256v1 -genkey -noout 2>/dev/null)
+  b64url() { base64 | tr '+/' '-_' | tr -d '=\n'; }
+  env_set VAPID_PRIVATE_KEY "$(printf '%s\n' "$vapid_pem" | openssl ec -outform DER 2>/dev/null | tail -c +8 | head -c 32 | b64url)"
+  env_set VAPID_PUBLIC_KEY "$(printf '%s\n' "$vapid_pem" | openssl ec -pubout -outform DER 2>/dev/null | tail -c 65 | b64url)"
+  unset vapid_pem
+  info "Generated web push keys (kept in .env)"
+fi
 [ -n "$(env_get MAIL_FROM)" ] || env_set MAIL_FROM "Alibe <no-reply@$first_domain>"
 chmod 600 .env
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, SectionList, RefreshControl, Platform } from "react-native";
 import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -18,6 +18,7 @@ import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow, contentWidth, fonts } from "../theme/theme";
 import { useResponsive } from "../hooks/useResponsive";
 import { timeAgo } from "../utils/time";
+import { askNotificationPermission, notificationPermissionState } from "../api/push";
 
 type Meta = { Icon: LucideIcon; tint: string; title: string; body: string; sub: string | null; action?: string };
 
@@ -42,6 +43,16 @@ export default function NotificationsScreen() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(!data.items.length);
   const [refreshing, setRefreshing] = useState(false);
+  // Web (the home-screen app on iPhone): the browser may only ask after a tap,
+  // so offer a button while notifications are still undecided.
+  const [askWeb, setAskWeb] = useState(false);
+  useEffect(() => {
+    if (Platform.OS === "web") notificationPermissionState().then((p) => setAskWeb(p === "undecided")).catch(() => {});
+  }, []);
+  const turnOnWeb = async () => {
+    await askNotificationPermission().catch(() => false);
+    setAskWeb(false);
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -169,10 +180,23 @@ export default function NotificationsScreen() {
       contentContainerStyle={{ paddingHorizontal: isDesktopWeb ? 0 : gutter, paddingBottom: spacing.xl, flexGrow: 1 }}
       ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
       ListHeaderComponent={
-        data.items.length ? (
-          <Text style={styles.summary}>
-            {data.total ? `${data.total} ${data.total === 1 ? "thing needs" : "things need"} you` : "Nothing urgent"}{Platform.OS === "web" ? "" : " · pull down to refresh"}
-          </Text>
+        askWeb || data.items.length ? (
+          <>
+            {askWeb ? (
+              <View style={styles.askRow}>
+                <BellRing size={20} color={colors.primary} />
+                <Text style={styles.askText}>Get told about new messages and offers, even when Alibe is closed.</Text>
+                <Tap style={[styles.action, { backgroundColor: colors.primaryFill }]} onPress={turnOnWeb} accessibilityLabel="Turn on notifications">
+                  <Text style={[styles.actionText, { color: "#FFFFFF" }]}>Turn on</Text>
+                </Tap>
+              </View>
+            ) : null}
+            {data.items.length ? (
+              <Text style={styles.summary}>
+                {data.total ? `${data.total} ${data.total === 1 ? "thing needs" : "things need"} you` : "Nothing urgent"}{Platform.OS === "web" ? "" : " · pull down to refresh"}
+              </Text>
+            ) : null}
+          </>
         ) : undefined
       }
       ListEmptyComponent={
@@ -233,4 +257,6 @@ const useStyles = makeStyles((colors) => ({
   sub: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 3 },
   action: { paddingHorizontal: 12, height: 30, borderRadius: 15, justifyContent: "center" },
   actionText: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold },
+  askRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 4, padding: spacing.sm + 4, borderRadius: radius.lg, backgroundColor: colors.primaryTint, marginBottom: spacing.sm },
+  askText: { flex: 1, fontSize: fontSize.sm, color: colors.text, lineHeight: 18 },
 }));

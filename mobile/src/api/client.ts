@@ -983,6 +983,8 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ senderId, text, clientId, mediaUrl: media?.url, mediaType: media?.type }),
     }),
+  // The server's web push key (null when web push is off).
+  webPushKey: () => request<{ key: string | null }>("/push/web-key"),
   registerPushToken: (userId: string, token: string) => {
     devicePushToken = token;
     return request<void>(`/users/${userId}/push-tokens`, { method: "POST", body: JSON.stringify({ token }) });

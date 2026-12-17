@@ -3,6 +3,7 @@ import * as Notifications from "./expoNotifications";
 import * as Device from "expo-device";
 import Constants from "expo-constants";
 import { api } from "./client";
+import { WEB_PUSH_GRANTED_EVENT } from "./webPush";
 
 // Which chat is on screen right now; set by the open chat so its own
 // messages don't buzz the phone while you're reading them.
@@ -38,7 +39,10 @@ export async function askNotificationPermission() {
   if (Platform.OS === "web") {
     const N = typeof window !== "undefined" ? (window as any).Notification : undefined;
     if (!N) return false;
-    return (await N.requestPermission().catch(() => "denied")) === "granted";
+    const granted = (await N.requestPermission().catch(() => "denied")) === "granted";
+    // The signed-in app signs this browser up for web push (NotificationsContext).
+    if (granted) window.dispatchEvent(new Event(WEB_PUSH_GRANTED_EVENT));
+    return granted;
   }
   return ensureNotificationPermission();
 }

@@ -7,6 +7,7 @@ import { useToast } from "../components/Toast";
 import { navigationRef } from "../navigation/navigationRef";
 import { ensureNotificationPermission, registerForPush, setActivePushConversation, setAppBadge, showLocalNotification } from "./push";
 import { appIsVisible } from "../utils/visibility";
+import { listenForNotificationOpens, registerWebPush, WEB_PUSH_GRANTED_EVENT } from "./webPush";
 
 type NotificationsState = {
   data: NotificationsData;
@@ -33,6 +34,28 @@ const openOrder = (orderId: string) => {
 const openListing = (id: string) => {
   if (navigationRef.isReady()) (navigationRef as any).navigate("ProductDetail", { id });
 };
+
+// Tapping a system notification (phone or web push) opens what it's about.
+function openFromNotification(data: Record<string, unknown>) {
+  const { orderId, conversationId, listingId, type, focus } = data;
+  // Seller decisions and plan reminders open the seller account,
+  // scrolled to the plan when there's one to choose.
+  if (type === "purchase") {
+    if (navigationRef.isReady()) (navigationRef as any).navigate("Purchases");
+  } else if (type === "seller") {
+    if (navigationRef.isReady()) (navigationRef as any).navigate("SellerAccount", typeof focus === "string" ? { focus } : undefined);
+  } else if (type === "mylistings") {
+    if (navigationRef.isReady()) (navigationRef as any).navigate("MyListings");
+  } else if (typeof listingId === "string") openListing(listingId);
+  else if (typeof orderId === "string") openOrder(orderId);
+  else if (typeof conversationId === "string") openChat(conversationId);
+}
+
+// A tap that started the app can arrive before navigation is ready.
+function openWhenReady(data: Record<string, unknown>, tries = 0) {
+  if (navigationRef.isReady()) openFromNotification(data);
+  else if (tries < 40) setTimeout(() => openWhenReady(data, tries + 1), 250);
+}
 
 // Desktop web: browser notification when the Alibe tab is in the background.
 function webNotify(title: string, body: string) {
@@ -95,7 +118,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
             // No server push configured: raise a local system notification instead.
             showLocalNotification(title, body, item.type === "price_drop" ? { type: "price_drop", listingId: item.listingId } : { conversationId: item.conversationId });
           }
-          webNotify(title, body);
+          if (!hasRemotePush.current) webNotify(title, body);
         }
       }
       seen.current = new Set(alertable.map((i) => i.id));
@@ -115,9 +138,18 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     const sub = AppState.addEventListener("change", (s) => s === "active" && refresh());
 
     let pushToken: string | null = null;
+    let stopWeb = () => {};
     if (Platform.OS === "web") {
-      const N = typeof window !== "undefined" ? (window as any).Notification : undefined;
-      if (N?.permission === "default") N.requestPermission().catch(() => {});
+      // Web push once notifications are allowed. Asking needs a tap on iPhone
+      // (onboarding, or the Notifications screen), which fires this event.
+      const signUp = () => registerWebPush(user.id).then((ok) => (hasRemotePush.current = ok));
+      signUp();
+      window.addEventListener(WEB_PUSH_GRANTED_EVENT, signUp);
+      const stopOpens = listenForNotificationOpens(openWhenReady);
+      stopWeb = () => {
+        window.removeEventListener(WEB_PUSH_GRANTED_EVENT, signUp);
+        stopOpens();
+      };
     } else {
       registerForPush(user.id).then((token) => {
         pushToken = token;
@@ -128,26 +160,14 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     // Tapping a system notification opens that conversation.
     const tapSub =
       Platform.OS !== "web"
-        ? Notifications.addNotificationResponseReceivedListener((r) => {
-            const { orderId, conversationId, listingId, type, focus } = r.notification.request.content.data ?? {};
-            // Seller decisions and plan reminders open the seller account,
-            // scrolled to the plan when there's one to choose.
-            if (type === "purchase") {
-              if (navigationRef.isReady()) (navigationRef as any).navigate("Purchases");
-            } else if (type === "seller") {
-              if (navigationRef.isReady()) (navigationRef as any).navigate("SellerAccount", typeof focus === "string" ? { focus } : undefined);
-            } else if (type === "mylistings") {
-              if (navigationRef.isReady()) (navigationRef as any).navigate("MyListings");
-            } else if (typeof listingId === "string") openListing(listingId);
-            else if (typeof orderId === "string") openOrder(orderId);
-            else if (typeof conversationId === "string") openChat(conversationId);
-          })
+        ? Notifications.addNotificationResponseReceivedListener((r) => openFromNotification(r.notification.request.content.data ?? {}))
         : null;
 
     return () => {
       clearInterval(interval);
       sub.remove();
       tapSub?.remove();
+      stopWeb();
     };
   }, [user, refresh]);
 

@@ -10,6 +10,7 @@ import { sellerBadges } from "../sellers.js";
 import { trustFor } from "../trust.js";
 import { CLOSED_ACCOUNT_ERROR, isBannedContact } from "../moderation.js";
 import { deleteAccount } from "../accounts.js";
+import { WEB_PUSH_PREFIX } from "../push.js";
 
 export const usersRouter = safeRouter();
 
@@ -207,7 +208,19 @@ usersRouter.get("/:id/verification", async (req, res) => {
   res.json({ ...user, delivered: await deliveredCount(req.params.id), required: DELIVERIES_TO_VERIFY });
 });
 
-const pushTokenSchema = z.object({ token: z.string().min(10).max(200) });
+// An Expo token, or a browser's web push subscription ("webpush:" + its JSON).
+const isWebPushToken = (t: string) => {
+  if (!t.startsWith(WEB_PUSH_PREFIX)) return false;
+  try {
+    const sub = JSON.parse(t.slice(WEB_PUSH_PREFIX.length));
+    return typeof sub?.endpoint === "string" && sub.endpoint.startsWith("https://") && typeof sub?.keys?.p256dh === "string" && typeof sub?.keys?.auth === "string";
+  } catch {
+    return false;
+  }
+};
+const pushTokenSchema = z.object({
+  token: z.string().min(10).max(2000).refine((t) => t.length <= 200 || isWebPushToken(t), "That notification token isn't valid."),
+});
 
 usersRouter.post("/:id/push-tokens", async (req, res) => {
   const parsed = pushTokenSchema.safeParse(req.body);

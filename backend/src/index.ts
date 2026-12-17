@@ -2,6 +2,7 @@ import express from "express";
 import os from "node:os";
 import path from "node:path";
 import { prisma } from "./db.js";
+import { webPushPublicKey } from "./push.js";
 import { deliveryMethods } from "./messaging.js";
 import cors from "cors";
 import { categoriesRouter } from "./routes/categories.js";
@@ -56,6 +57,9 @@ app.use(authenticate);
 app.use(accountLimits);
 
 app.get("/health", (_req, res) => res.json({ ok: true, service: "alibe-backend" }));
+
+// The key browsers need to sign up for web push (null = web push is off).
+app.get("/push/web-key", (_req, res) => res.json({ key: webPushPublicKey }));
 
 // Public status for alibe.online/status. Nothing secret: whether each part is
 // working, how fast the database answers, and which version is running.
