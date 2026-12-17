@@ -4,7 +4,7 @@ import React, { useCallback, useRef, useState } from "react";
 import { View, ScrollView, ActivityIndicator, RefreshControl } from "react-native";
 import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
-import { User, Store, Crown, Check, ChevronRight, Clock, Rocket, LayoutGrid, Sparkles, AlertTriangle, ExternalLink } from "lucide-react-native";
+import { User, Store, Crown, Check, ChevronRight, ChevronDown, Clock, Sparkles, AlertTriangle, ExternalLink, Pencil } from "lucide-react-native";
 import { api, errorMessage, newClientId, SellerMe } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import { useToast } from "../components/Toast";
@@ -51,6 +51,7 @@ export default function SellerAccountScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [period, setPeriod] = useState<Period>("MONTHLY");
   const [buying, setBuying] = useState<string | null>(null);
+  const [rulesOpen, setRulesOpen] = useState(false);
   const clientId = useRef(newClientId());
 
   const load = useCallback(async () => {
@@ -194,31 +195,6 @@ export default function SellerAccountScreen() {
           </View>
         </View>
 
-        {/* Individual / Store */}
-        <View style={styles.kindRow}>
-          {(
-            [
-              ["INDIVIDUAL", "Individual", "Personal items", User],
-              ["STORE", "Store", "Business · paid plan", Store],
-            ] as const
-          ).map(([k, label, sub, Icon]) => {
-            const on = me.kind === k;
-            return (
-              <Tap key={k} style={[styles.kind, on && styles.kindOn]} onPress={() => switchKind(k)} scaleTo={0.97} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-                <Icon size={20} color={on ? colors.primaryText : colors.textMuted} />
-                <Text style={[styles.kindLabel, on && { color: colors.primaryText }]}>{label}</Text>
-                <Text style={styles.kindSub}>{sub}</Text>
-              </Tap>
-            );
-          })}
-        </View>
-        {!isStore && (
-          <View style={styles.note}>
-            <AlertTriangle size={15} color={colors.gold} />
-            <Text style={styles.noteText}>Selling for a business? Register as a store. Staff ban shops that sell as individuals.</Text>
-          </View>
-        )}
-
         {/* Verification / store status */}
         {!isStore ? (
           <Tap style={styles.row} onPress={() => navigation.navigate("Verify")} scaleTo={0.98}>
@@ -262,6 +238,23 @@ export default function SellerAccountScreen() {
           </Tap>
         )}
 
+        {/* The store's own face and numbers. */}
+        {isStore && storeApproved && (
+          <Tap style={styles.row} onPress={() => navigation.navigate("EditStore")} scaleTo={0.98}>
+            <View style={[styles.rowIcon, { backgroundColor: colors.primaryTint }]}>
+              <Pencil size={19} color={colors.primaryText} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rowTitle}>Edit store</Text>
+              <Text style={styles.rowText}>
+                {me.store?.phone || me.store?.whatsapp ? "Logo, banner, about and the store's numbers." : "Add the store's phone or WhatsApp, a banner and an about."}
+              </Text>
+            </View>
+            <ChevronRight size={18} color={colors.textMuted} style={rtlFlip} />
+          </Tap>
+        )}
+
+        <Text style={styles.groupTitle}>Tools</Text>
         {/* Their link for an Instagram or Facebook bio. */}
         {!!user && <ShopLinkCard userId={user.id} name={user.name} store={me.storeLive && me.store ? me.store : null} />}
 
@@ -269,29 +262,31 @@ export default function SellerAccountScreen() {
         <AwayModeCard />
         <CardPaymentsSettings />
 
-        <View style={styles.rules}>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm }}>
-            <Text style={styles.rulesTitle}>How selling on Alibe works</Text>
-            <Tap onPress={() => navigation.navigate("Help", { topic: "selling" })} scaleTo={0.96}>
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText }}>More help</Text>
-            </Tap>
-          </View>
-          {[
-            ["1", "Your posts go live straight away."],
-            ["2", "Now and then our team checks a post first (for example a link, a bank number or a very new account selling phones). It's usually done within a few hours, and you'll be told either way. Verified sellers and stores never wait."],
-            ["3", "Getting verified is free and optional: send photos of both sides of your ID card, and it also unlocks boosts and the blue tick."],
-            ["4", "Up to 30 new posts a month. Premium and Store plans have no limit."],
-            ["5", "Businesses must sell as a store (a paid plan). Staff ban shops posing as individuals."],
-            ["6", "Premium sellers and stores can take Alibe Pay. Alibe holds the buyer's card payment until they give you their handover code, then pays you straight away, minus Alibe's fee. Cancelled orders are refunded to the buyer."],
-          ].map(([n, text]) => (
-            <View key={n} style={styles.rule}>
-              <View style={styles.ruleNum}>
-                <Text style={styles.ruleNumText}>{n}</Text>
-              </View>
-              <Text style={styles.ruleText}>{text}</Text>
-            </View>
-          ))}
+        <Text style={styles.groupTitle}>How you sell</Text>
+        {/* Individual / Store */}
+        <View style={styles.kindRow}>
+          {(
+            [
+              ["INDIVIDUAL", "Individual", "Personal items", User],
+              ["STORE", "Store", "Business · paid plan", Store],
+            ] as const
+          ).map(([k, label, sub, Icon]) => {
+            const on = me.kind === k;
+            return (
+              <Tap key={k} style={[styles.kind, on && styles.kindOn]} onPress={() => switchKind(k)} scaleTo={0.97} accessibilityRole="radio" accessibilityState={{ selected: on }}>
+                <Icon size={20} color={on ? colors.primaryText : colors.textMuted} />
+                <Text style={[styles.kindLabel, on && { color: colors.primaryText }]}>{label}</Text>
+                <Text style={styles.kindSub}>{sub}</Text>
+              </Tap>
+            );
+          })}
         </View>
+        {!isStore && (
+          <View style={styles.note}>
+            <AlertTriangle size={15} color={colors.gold} />
+            <Text style={styles.noteText}>Selling for a business? Register as a store. Staff ban shops that sell as individuals.</Text>
+          </View>
+        )}
 
           </View>
           <View style={[styles.column, wide && styles.plansColumn]}>
@@ -358,6 +353,33 @@ export default function SellerAccountScreen() {
           <Sparkles size={14} color={colors.textMuted} />
           <Text style={styles.footerText}>Plans start once we've confirmed your bank transfer. Renewing early adds to the time you have left.</Text>
         </View>
+        <View style={styles.rules}>
+          <Tap style={styles.rulesHead} onPress={() => setRulesOpen((v) => !v)} scaleTo={0.99} accessibilityRole="button" accessibilityState={{ expanded: rulesOpen }}>
+            <Text style={styles.rulesTitle}>How selling on Alibe works</Text>
+            <ChevronDown size={18} color={colors.textMuted} style={rulesOpen ? { transform: [{ rotate: "180deg" }] } : undefined} />
+          </Tap>
+          {rulesOpen && [
+            ["1", "Your posts go live straight away."],
+            ["2", "Now and then our team checks a post first (for example a link, a bank number or a very new account selling phones). It's usually done within a few hours, and you'll be told either way. Verified sellers and stores never wait."],
+            ["3", "Getting verified is free and optional: send photos of both sides of your ID card, and it also unlocks boosts and the blue tick."],
+            ["4", "Up to 30 new posts a month. Premium and Store plans have no limit."],
+            ["5", "Businesses must sell as a store (a paid plan). Staff ban shops posing as individuals."],
+            ["6", "Premium sellers and stores can take Alibe Pay. Alibe holds the buyer's card payment until they give you their handover code, then pays you straight away, minus Alibe's fee. Cancelled orders are refunded to the buyer."],
+          ].map(([n, text]) => (
+            <View key={n} style={styles.rule}>
+              <View style={styles.ruleNum}>
+                <Text style={styles.ruleNumText}>{n}</Text>
+              </View>
+              <Text style={styles.ruleText}>{text}</Text>
+            </View>
+          ))}
+          {rulesOpen && (
+            <Tap onPress={() => navigation.navigate("Help", { topic: "selling" })} scaleTo={0.96} style={{ alignSelf: "flex-start" }}>
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primaryText }}>More help with selling</Text>
+            </Tap>
+          )}
+        </View>
+
           </View>
         </View>
       </ScrollView>
@@ -402,6 +424,8 @@ function PlanCard({
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
+  // Never white on gold: gold buttons carry On Gold text.
+  const onTint = tint === colors.gold ? colors.onGold : "#fff";
   return (
     <View style={[styles.plan, activeUntil && { borderColor: tint }, highlight && { borderColor: tint, borderWidth: 2.5 }]}>
       {highlight && (
@@ -441,7 +465,7 @@ function PlanCard({
         </View>
       ) : (
         <Tap style={[styles.planButton, { backgroundColor: tint }]} onPress={onBuy} disabled={busy} scaleTo={0.97}>
-          {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.planButtonText}>{activeUntil ? "Renew" : `Get ${name}`}</Text>}
+          {busy ? <ActivityIndicator color={onTint} /> : <Text style={[styles.planButtonText, { color: onTint }]}>{activeUntil ? "Renew" : `Get ${name}`}</Text>}
         </Tap>
       )}
     </View>
@@ -506,7 +530,9 @@ const useStyles = makeStyles((colors) => ({
   locked: { height: 48, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border },
   lockedText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textMuted },
   rules: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md + 4, gap: spacing.sm + 2, ...cardShadow },
-  rulesTitle: { fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text, marginBottom: 2 },
+  rulesTitle: { fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text },
+  rulesHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, minHeight: 28 },
+  groupTitle: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: spacing.sm, marginBottom: -4 },
   rule: { flexDirection: "row", gap: spacing.sm + 2, alignItems: "flex-start" },
   ruleNum: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primaryTint, alignItems: "center", justifyContent: "center", marginTop: 1 },
   ruleNumText: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: colors.primaryText },

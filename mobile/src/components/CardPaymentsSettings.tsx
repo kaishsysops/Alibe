@@ -29,6 +29,8 @@ export default function CardPaymentsSettings() {
   const [accountName, setAccountName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [saving, setSaving] = useState(false);
+  // Not set up yet: one short row until the seller opens it.
+  const [expanded, setExpanded] = useState(false);
   const { user } = useAuth();
   const visible = useAlibePayVisible(user);
 
@@ -108,6 +110,25 @@ export default function CardPaymentsSettings() {
             </Tap>
           </View>
         )}
+      </View>
+    );
+  }
+
+  if (data.eligible && !data.on && !data.account && !expanded) {
+    return (
+      <View style={styles.card}>
+        <View style={styles.head}>
+          <View style={{ flex: 1 }}>
+            <AlibePayMark size={17} />
+          </View>
+          <View style={[styles.pill, { backgroundColor: `${colors.textMuted}1A` }]}>
+            <Text style={[styles.pillText, { color: colors.textMuted }]}>Off</Text>
+          </View>
+        </View>
+        <Text style={styles.body}>Let buyers pay you by card. Alibe holds the money until they confirm delivery, then pays you straight away.</Text>
+        <Tap style={[styles.button, styles.secondary]} onPress={() => setExpanded(true)} scaleTo={0.97}>
+          <Text style={[styles.buttonText, { color: colors.text }]}>Set up Alibe Pay</Text>
+        </Tap>
       </View>
     );
   }
