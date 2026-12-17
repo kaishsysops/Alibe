@@ -4,46 +4,98 @@ import { Text } from "../i18n/Text";
 import { useLinkTo, useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Image } from "expo-image";
-import { Moon, Star, Flag, PartyPopper, Info, CheckCircle2, AlertTriangle, Sparkles, X, ArrowRight, LucideIcon } from "lucide-react-native";
+import { Moon, Star, Flag, PartyPopper, Info, CheckCircle2, AlertTriangle, Sparkles, Sparkle, Gift, Waves, X, ArrowRight, LucideIcon } from "lucide-react-native";
 import { Banner, mediaUrl, SeasonTheme } from "../api/client";
 import { useSite } from "../api/SiteContext";
 import Tap from "./Tap";
+import Doodles from "./Doodles";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, fonts } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, fonts, mix, readableOn, readableOnAll } from "../theme/theme";
 import { rtlFlip } from "../utils/rtl";
 
-// Seasonal looks admins switch on by date (Admin > Promotions > Season).
-export const SEASON_LOOK: Record<SeasonTheme, { Icon: LucideIcon; color: string; greeting: string; name: string }> = {
-  RAMADAN: { Icon: Moon, color: "#C9A227", greeting: "Ramadan Mubarak", name: "Ramadan" },
-  EID: { Icon: Star, color: "#2E9D6E", greeting: "Eid Mubarak", name: "Eid" },
-  INDEPENDENCE: { Icon: Flag, color: "#D21034", greeting: "Happy Independence Day", name: "Independence Day" },
-  NEW_YEAR: { Icon: PartyPopper, color: "#7B5CF5", greeting: "Happy New Year", name: "New Year" },
+type Look = {
+  Icon: LucideIcon;
+  /** The season's colour, for icons and large marks. */
+  color: string;
+  /** A second colour for the stripe on cards (Independence: the flag's green). */
+  second: string;
+  /** Draw the icon filled (a solid crescent or star reads better than an outline). */
+  filled: boolean;
+  /** Little shapes scattered behind Home's greeting while the season is on. */
+  motifs: LucideIcon[];
+  greeting: string;
+  name: string;
 };
+
+// Seasonal looks admins switch on by date (Admin > Promotions > Season).
+export const SEASON_LOOK: Record<SeasonTheme, Look> = {
+  RAMADAN: { Icon: Moon, color: "#C9A227", second: "#1F3A5F", filled: true, motifs: [Moon, Star, Sparkle], greeting: "Ramadan Mubarak", name: "Ramadan" },
+  EID: { Icon: Star, color: "#2E9D6E", second: "#C9A227", filled: true, motifs: [Star, Moon, Gift, Sparkle], greeting: "Eid Mubarak", name: "Eid" },
+  INDEPENDENCE: { Icon: Flag, color: "#D21034", second: "#007E3A", filled: false, motifs: [Flag, Moon, Waves, Star], greeting: "Happy Independence Day", name: "Independence Day" },
+  NEW_YEAR: { Icon: PartyPopper, color: "#7B5CF5", second: "#F2A93B", filled: false, motifs: [PartyPopper, Sparkles, Star, Sparkle], greeting: "Happy New Year", name: "New Year" },
+};
+
+// The season's colours worked out for the current theme, so its text passes
+// contrast on the page, on cards and on its own tint (raw Ramadan gold is
+// about 2.3:1 on white; it needs darkening to be read).
+export function useSeasonLook() {
+  const { season } = useSite();
+  const { colors } = useTheme();
+  if (!season) return null;
+  const look = SEASON_LOOK[season.theme];
+  const dark = colors.scheme === "dark";
+  const tint = dark ? mix(look.color, colors.card, 0.84) : mix(look.color, "#FFFFFF", 0.88);
+  return {
+    ...look,
+    theme: season.theme,
+    greetingText: season.greeting || look.greeting,
+    tint,
+    border: dark ? mix(look.color, colors.card, 0.6) : mix(look.color, "#FFFFFF", 0.6),
+    // Text and small icons in the season colour.
+    ink: readableOnAll(look.color, [colors.background, colors.card, tint]),
+    // The season colour under white text (event cards).
+    fill: readableOn(look.color, "#FFFFFF"),
+  };
+}
 
 // A small seasonal mark that sits next to the Alibe logo (nothing when no season is on).
 export function SeasonalMark({ size = 16 }: { size?: number }) {
-  const { season } = useSite();
-  if (!season) return null;
-  const look = SEASON_LOOK[season.theme];
+  const look = useSeasonLook();
+  if (!look) return null;
+  const box = size + 10;
   return (
-    <View style={{ width: size + 8, height: size + 8, borderRadius: (size + 8) / 2, backgroundColor: `${look.color}22`, alignItems: "center", justifyContent: "center" }} accessibilityLabel={look.name}>
-      <look.Icon size={size} color={look.color} fill={season.theme === "RAMADAN" || season.theme === "EID" ? look.color : "transparent"} />
+    <View
+      style={{ width: box, height: box, borderRadius: box / 2, backgroundColor: look.tint, borderWidth: 1, borderColor: look.border, alignItems: "center", justifyContent: "center" }}
+      accessible
+      accessibilityLabel={look.name}
+    >
+      <look.Icon size={size} color={look.ink} fill={look.filled ? look.ink : "transparent"} />
     </View>
   );
 }
 
-// "Ramadan Mubarak" style greeting chip (Home).
+// "Ramadan Mubarak" style greeting chip (Home, above the big hello).
 export function SeasonalGreeting({ style }: { style?: object }) {
   const styles = useStyles();
-  const { season } = useSite();
-  if (!season) return null;
-  const look = SEASON_LOOK[season.theme];
+  const look = useSeasonLook();
+  if (!look) return null;
   return (
-    <View style={[styles.greeting, { backgroundColor: `${look.color}1C`, borderColor: `${look.color}55` }, style]}>
-      <look.Icon size={15} color={look.color} fill={season.theme === "RAMADAN" || season.theme === "EID" ? look.color : "transparent"} />
-      <Text style={[styles.greetingText, { color: look.color }]}>{season.greeting || look.greeting}</Text>
+    <View style={[styles.greeting, { backgroundColor: look.tint, borderColor: look.border }, style]} accessible accessibilityLabel={look.greetingText}>
+      <look.Icon size={14} color={look.ink} fill={look.filled ? look.ink : "transparent"} />
+      <Text style={[styles.greetingText, { color: look.ink }]} numberOfLines={1}>
+        {look.greetingText}
+      </Text>
     </View>
   );
+}
+
+// The season's shapes scattered faintly behind a surface (Home's greeting).
+// Returns `fallback` (or nothing) when no season is on.
+export function SeasonalSky({ seed = 5, cell = 70, fallback = null }: { seed?: number; cell?: number; fallback?: React.ReactNode }) {
+  const look = useSeasonLook();
+  const { colors } = useTheme();
+  if (!look) return <>{fallback}</>;
+  return <Doodles color={look.ink} icons={look.motifs} sparks={false} opacity={colors.scheme === "dark" ? 0.12 : 0.09} cell={cell} seed={seed} />;
 }
 
 const TONE = { INFO: Info, SUCCESS: CheckCircle2, WARNING: AlertTriangle, CELEBRATE: Sparkles } as const;
@@ -105,10 +157,12 @@ export function SiteBanners({ place, style }: { place: "home" | "seller"; style?
 export function EventCards({ style }: { style?: object }) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const { events, season } = useSite();
+  const { events } = useSite();
+  const look = useSeasonLook();
   const navigation = useNavigation<any>();
   if (!events.length) return null;
-  const accent = season ? SEASON_LOOK[season.theme].color : colors.primary;
+  // White text sits on this, so it uses the contrast-safe fill, not the raw colour.
+  const accent = look ? look.fill : colors.primaryFill;
   return (
     <View style={[{ gap: spacing.sm + 4 }, style]}>
       {events.map((e) => (
@@ -119,8 +173,15 @@ export function EventCards({ style }: { style?: object }) {
           scaleTo={0.98}
           accessibilityLabel={`${e.title}. Shop now`}
         >
-          {e.image && <Image source={{ uri: mediaUrl(e.image) }} style={styles.eventImage} contentFit="cover" />}
-          <View style={styles.eventShade} />
+          {e.image ? (
+            <>
+              <Image source={{ uri: mediaUrl(e.image) }} style={styles.eventImage} contentFit="cover" />
+              <View style={styles.eventShade} />
+            </>
+          ) : (
+            look && <Doodles color="#FFFFFF" icons={look.motifs} sparks={false} opacity={0.14} cell={62} seed={e.id.length + 3} />
+          )}
+          {look && <View style={[styles.eventStripe, { backgroundColor: look.second }]} />}
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={styles.eventKicker}>On now · until {new Date(`${e.endsOn}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</Text>
             <Text style={styles.eventTitle}>{e.title}</Text>
@@ -137,7 +198,7 @@ export function EventCards({ style }: { style?: object }) {
 }
 
 const useStyles = makeStyles((colors) => ({
-  greeting: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", paddingHorizontal: 12, height: 30, borderRadius: 15, borderWidth: 1 },
+  greeting: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", maxWidth: "100%", paddingHorizontal: 12, height: 30, borderRadius: 15, borderWidth: 1 },
   greetingText: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold },
   banner: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm + 2, padding: spacing.sm + 4, borderRadius: radius.lg, borderWidth: 1 },
   bannerText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text, lineHeight: 19 },
@@ -145,7 +206,8 @@ const useStyles = makeStyles((colors) => ({
   bannerLinkText: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold },
   event: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md + 4, borderRadius: radius.lg, overflow: "hidden", minHeight: 110, ...cardShadow },
   eventImage: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
-  eventShade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.28)" },
+  eventShade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.38)" },
+  eventStripe: { position: "absolute", left: 0, right: 0, bottom: 0, height: 4 },
   eventKicker: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: "rgba(255,255,255,0.92)" },
   eventTitle: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: "#fff" },
   eventSub: { fontSize: fontSize.sm, color: "rgba(255,255,255,0.92)", lineHeight: 19 },

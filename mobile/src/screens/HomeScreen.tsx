@@ -42,7 +42,7 @@ import { FadeIn } from "../components/Motion";
 import HomeSignoff from "../components/HomeSignoff";
 import { PriceBands, ShopByIsland, Guides, ShopPitch } from "../components/HomeContent";
 import Doodles from "../components/Doodles";
-import { EventCards, SeasonalGreeting, SeasonalMark, SiteBanners } from "../components/Seasonal";
+import { EventCards, SeasonalGreeting, SeasonalMark, SeasonalSky, SiteBanners } from "../components/Seasonal";
 import { AlibePayLaunchPromo } from "../components/AlibePay";
 
 const SELL_IMAGE = require("../../assets/photos/home-sell.jpg");
@@ -230,7 +230,7 @@ export default function HomeScreen() {
         <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}>
           <View style={[styles.desktopColumn, { paddingHorizontal: gutter }]}>
             <View style={styles.banner}>
-              <Doodles color={colors.primaryText} opacity={colors.scheme === "dark" ? 0.08 : 0.06} cell={84} seed={11} />
+              <SeasonalSky cell={84} seed={11} fallback={<Doodles color={colors.primaryText} opacity={colors.scheme === "dark" ? 0.08 : 0.06} cell={84} seed={11} />} />
               <View style={styles.bannerText}>
                 <SeasonalGreeting style={{ marginBottom: spacing.sm }} />
                 <Text style={styles.bannerTitle}>{firstName ? `Welcome back, ${firstName}.` : "Buy and sell across every atoll."}</Text>
@@ -365,6 +365,7 @@ export default function HomeScreen() {
         contentContainerStyle={{ paddingBottom: tabBarClearance }}
       >
         <View style={[styles.hero, { paddingTop: insets.top + spacing.sm, paddingHorizontal: gutter }]}>
+          <SeasonalSky seed={9} />
           <View style={styles.heroTopRow}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Pressable onPress={tapWordmark} accessible={false}>
@@ -409,6 +410,7 @@ export default function HomeScreen() {
               ]}
             >
               <View style={{ flex: 1 }}>
+                <SeasonalGreeting style={{ marginBottom: spacing.sm + 2 }} />
                 <Text style={styles.greetTitle}>{user ? `${daypart()},\n${firstName}.` : "Buy and sell\nacross every island."}</Text>
                 <Text style={styles.greetSub}>{user ? (new Date().getHours() < 5 ? "Up late? Here's what's new." : "What are you looking for today?") : "Chat, offer and pay safely."}</Text>
               </View>
@@ -473,7 +475,6 @@ export default function HomeScreen() {
             )}
             <AdBanner horizontalPadding={gutter} />
             <SiteBanners place="home" style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
-            <SeasonalGreeting style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
             <EventCards style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
             <AlibePayLaunchPromo style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
             <FirstTimeTip id="home" title="New to Alibe?" text="Find something you like, message the seller, and pay when it's in your hands." topic="start" style={{ marginHorizontal: gutter, marginTop: spacing.md }} />

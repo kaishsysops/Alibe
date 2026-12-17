@@ -17,7 +17,7 @@ function hexToRgb(hex: string) {
 }
 
 // Linear mix of `hex` toward `target` by `amount` (0 = hex, 1 = target).
-function mix(hex: string, target: string, amount: number) {
+export function mix(hex: string, target: string, amount: number) {
   const a = hexToRgb(hex);
   const b = hexToRgb(target);
   const out = a.map((v, i) => Math.round(v + (b[i] - v) * amount));

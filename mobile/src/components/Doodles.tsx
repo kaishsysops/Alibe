@@ -34,10 +34,12 @@ type Props = {
   cell?: number;
   icons?: LucideIcon[];
   seed?: number;
+  /** Mix in the small generic sparks (stars, suns, hearts). Off when `icons` is already a themed set. */
+  sparks?: boolean;
   style?: object;
 };
 
-export default function Doodles({ color, opacity = 0.09, cell = 74, icons = MARKET_DOODLES, seed = 7, style }: Props) {
+export default function Doodles({ color, opacity = 0.09, cell = 74, icons = MARKET_DOODLES, seed = 7, sparks = true, style }: Props) {
   const [box, setBox] = useState({ w: 0, h: 0 });
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -52,7 +54,7 @@ export default function Doodles({ color, opacity = 0.09, cell = 74, icons = MARK
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {
         // Offset every other row so the scatter doesn't read as a grid.
-        const spark = r() < 0.28;
+        const spark = sparks && r() < 0.28;
         const set = spark ? SPARKS : icons;
         out.push({
           Icon: set[Math.floor(r() * set.length)],
@@ -65,7 +67,7 @@ export default function Doodles({ color, opacity = 0.09, cell = 74, icons = MARK
       }
     }
     return out;
-  }, [box.w, box.h, cell, icons, seed]);
+  }, [box.w, box.h, cell, icons, seed, sparks]);
 
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden", opacity }, style]} onLayout={onLayout} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
