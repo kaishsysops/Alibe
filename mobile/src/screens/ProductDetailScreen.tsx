@@ -142,6 +142,7 @@ export default function ProductDetailScreen() {
   const [listing, setListing] = useState<Listing | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [similar, setSimilar] = useState<Listing[]>([]);
+  const [fromSeller, setFromSeller] = useState<Listing[]>([]);
   const heartPop = useRef(new Animated.Value(1)).current;
   // Drives the solid header bar that fades in once the photo scrolls away.
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -160,6 +161,7 @@ export default function ProductDetailScreen() {
     setNotFound(false);
     setListing(null);
     setSimilar([]);
+    setFromSeller([]);
     api
       .listing(id)
       .then((l) => {
@@ -172,11 +174,29 @@ export default function ProductDetailScreen() {
 
   useEffect(() => {
     if (!listing) return;
+    // Similar items: the same subcategory first; with fewer than four there,
+    // fill up from the branch above it (Rice cookers -> Kitchen appliances).
+    const slug = listing.category.slug;
+    const parentSlug = tree.pathOf(slug).slice(-2, -1)[0]?.slug;
+    const notThis = (items: Listing[]) => items.filter((l) => l.id !== listing.id && l.seller.id !== listing.seller.id);
     api
-      .listingsPage({ categorySlug: listing.category.slug, viewerId: user?.id }, 0, 13)
-      .then((page) => setSimilar(page.items.filter((l) => l.id !== listing.id).slice(0, 12)))
+      .listingsPage({ categorySlug: slug, viewerId: user?.id }, 0, 13)
+      .then(async (page) => {
+        let items = notThis(page.items);
+        if (items.length < 4 && parentSlug) {
+          const wider = await api.listingsPage({ categorySlug: parentSlug, viewerId: user?.id }, 0, 13).catch(() => null);
+          if (wider) items = [...items, ...notThis(wider.items).filter((l) => !items.some((i) => i.id === l.id))];
+        }
+        setSimilar(items.slice(0, 12));
+      })
       .catch(() => {});
-  }, [listing?.id]);
+    // The seller's other things for sale.
+    api
+      .sellerListings(listing.seller.id)
+      .then((page) => setFromSeller(page.items.filter((l) => l.id !== listing.id && l.status === "ACTIVE").slice(0, 12)))
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listing?.id, tree]);
 
   const [messageSeller, startingChat] = useSingleFlight(async () => {
     if (!user) return openSignIn();
@@ -598,6 +618,17 @@ export default function ProductDetailScreen() {
     </View>
   );
 
+  const sellerFirst = listing.seller.name.split(" ")[0];
+  const sellerRail = !isOwner && fromSeller.length > 0 && (
+    <HomeRail
+      title={`More from ${sellerFirst}`}
+      data={fromSeller}
+      onPressItem={(l) => navigation.push("ProductDetail", { id: l.id })}
+      onSeeAll={() => navigation.navigate("SellerProfile", { id: listing.seller.id })}
+      horizontalPadding={isDesktopWeb ? 0 : gutter}
+      cardWidth={isDesktopWeb ? 190 : 164}
+    />
+  );
   const similarRail = similar.length > 0 && (
     <HomeRail
       title="Similar items"
@@ -635,7 +666,8 @@ export default function ProductDetailScreen() {
                 </View>
               </View>
             </View>
-            {similarRail && <View style={{ marginTop: spacing.xl }}>{similarRail}</View>}
+            {sellerRail && <View style={{ marginTop: spacing.xl }}>{sellerRail}</View>}
+            {similarRail && <View style={{ marginTop: sellerRail ? 0 : spacing.xl }}>{similarRail}</View>}
           </View>
         </ScrollView>
         <OfferSheet visible={offerOpen} onClose={() => setOfferOpen(false)} listingPrice={listing.price} title="Make an offer" onSubmit={sendOffer} />
@@ -672,7 +704,8 @@ export default function ProductDetailScreen() {
           {headline}
           {details}
         </View>
-        {similarRail && <View style={{ marginTop: spacing.lg }}>{similarRail}</View>}
+        {sellerRail && <View style={{ marginTop: spacing.lg }}>{sellerRail}</View>}
+        {similarRail && <View style={{ marginTop: sellerRail ? 0 : spacing.lg }}>{similarRail}</View>}
       </Animated.ScrollView>
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.sm) + spacing.xs, paddingHorizontal: gutter }]}>
         <View style={{ flex: 1 }}>{primaryAction}</View>

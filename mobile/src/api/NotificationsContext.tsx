@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { AppState, Platform } from "react-native";
-import * as Notifications from "expo-notifications";
+import * as Notifications from "./expoNotifications";
 import { api, Notifications as NotificationsData } from "./client";
 import { useAuth } from "./AuthContext";
 import { useToast } from "../components/Toast";

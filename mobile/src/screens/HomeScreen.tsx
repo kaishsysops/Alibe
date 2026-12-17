@@ -285,7 +285,10 @@ export default function HomeScreen() {
           return spot ? (
             <ContentCard
               title={spot.category.name}
-              subtitle={`${spot.items.length}+ listings across the islands`}
+              subtitle={(() => {
+                const n = spot.category.listingCount ?? spot.items.length;
+                return n === 1 ? "1 listing across the islands" : `${n.toLocaleString("en-US")} listings across the islands`;
+              })()}
               ctaLabel="Explore"
               image={spot.items.find((l) => l.images[0])?.images[0] ?? CATEGORY_PHOTOS[spot.category.slug]}
               onPress={() => seeAllInCategory(spot.category)}

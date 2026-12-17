@@ -83,7 +83,7 @@ export function PaySeal({ size = 116, words = "GET THE ITEM \u2022 OR YOUR MONEY
   return (
     <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }} accessibilityLabel="Get the item, or your money back">
       {/* The ring text is English and always runs left to right, even in Dhivehi. */}
-      <Animated.View style={[StyleSheet.absoluteFill, { direction: "ltr", transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] }) }] } as any]}>
+      <Animated.View style={[StyleSheet.absoluteFill, { ...(Platform.OS !== "web" ? { direction: "ltr" } : {}), transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] }) }] } as any]}>
         <Svg width={size} height={size}>
           <Defs>
             <Path id="paySealRing" d={ring} />

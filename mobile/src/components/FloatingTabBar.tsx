@@ -167,7 +167,8 @@ export default function FloatingTabBar({ state, descriptors, navigation }: Botto
 
 const styles = StyleSheet.create({
   bar: {
-    direction: "ltr",
+    // Phones: keep the tab order fixed in Dhivehi (the web ignores this style).
+    ...(Platform.OS !== "web" ? { direction: "ltr" as const } : {}),
     position: "absolute",
     left: MARGIN,
     right: MARGIN,

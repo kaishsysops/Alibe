@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import * as Notifications from "expo-notifications";
+import * as Notifications from "./expoNotifications";
 import * as Device from "expo-device";
 import Constants from "expo-constants";
 import { api } from "./client";

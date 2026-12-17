@@ -70,6 +70,9 @@ const PUBLIC: Array<[string, RegExp]> = [
   // BML Connect's payment notifications (verified by looking them up).
   ["POST", /^\/payments\/bml\/webhook$/],
   ["GET", /^\/site\/now$/],
+  // Paid ads show to guests too (and a guest's tap counts as a click).
+  ["GET", /^\/ads\/?$/],
+  ["POST", /^\/ads\/[^/]+\/click$/],
   ["POST", /^\/auth\/(otp|email)\/(request|verify)$/],
   ["POST", /^\/auth\/create$/],
   ["POST", /^\/auth\/google$/],

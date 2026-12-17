@@ -88,6 +88,7 @@ export function PriceBands({ pad, onOpen, cardWidth = 150 }: { pad: number; onOp
 type Block = { key: string; kicker: string; big: string; line: string; Icon: LucideIcon; bg: string; ink: string; onPress: () => void };
 function BoldBlocks({ blocks, width, pad, seed }: { blocks: Block[]; width: number; pad: number; seed: number }) {
   const styles = useStyles();
+  const long = blocks.some((b) => b.big.length > 7) && width < 200;
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: pad, gap: spacing.sm + 4 }}>
       {blocks.map((b, i) => (
@@ -103,7 +104,10 @@ function BoldBlocks({ blocks, width, pad, seed }: { blocks: Block[]; width: numb
             </View>
             <Text style={[styles.bandKicker, { color: b.ink }]}>{b.kicker}</Text>
             <View style={{ gap: 2 }}>
-              <Text style={[styles.blockBig, { color: b.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+              {/* A row with a long word ("Like new") steps down a size together, so
+                  it fits and the row stays even; adjustsFontSizeToFit doesn't
+                  work on the web. */}
+              <Text style={[styles.blockBig, long && styles.blockBigLong, { color: b.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
                 {b.big}
               </Text>
               <View style={styles.bandFoot}>
@@ -379,6 +383,7 @@ const useStyles = makeStyles((colors) => ({
   block: { height: 168 },
   blockIcon: { position: "absolute", top: spacing.md, right: spacing.md },
   blockBig: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36, fontWeight: fontWeight.extrabold, letterSpacing: -1 },
+  blockBigLong: { fontSize: 25, lineHeight: 30, letterSpacing: -0.6 },
   blockLine: { flex: 1, fontSize: fontSize.caption, fontWeight: fontWeight.semibold, opacity: 0.9, lineHeight: fontSize.caption * 1.3, marginRight: spacing.xs },
   bandArrow: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   island: { borderRadius: radius.lg, backgroundColor: colors.card, padding: spacing.sm, paddingBottom: spacing.sm + 4 },
