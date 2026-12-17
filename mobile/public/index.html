@@ -3,14 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
     <title>%WEB_TITLE%</title>
     <!--
       Home-screen app on iPhone: iOS picks the status bar style once, at launch,
       and its default is a white bar. In dark mode (the app's saved choice, else
-      the phone's) the page runs under a translucent bar with white text instead;
-      the screens already pad for the safe area. Light mode keeps the white bar,
-      which matches the light page. Also paints the page colour before the app
+      the phone's) the page runs under a translucent bar with white text instead.
+      Light mode keeps the white bar, which matches the light page.
+      viewport-fit=cover makes iOS report the safe-area insets (the home bar at
+      the bottom, the clock under a translucent bar), which the screens and the
+      floating tab bar already pad for. Also paints the page colour before the app
       loads, so dark mode doesn't flash white.
     -->
     <script>
@@ -24,8 +26,6 @@
           bar.name = "apple-mobile-web-app-status-bar-style";
           bar.content = "black-translucent";
           document.head.appendChild(bar);
-          var viewport = document.querySelector('meta[name="viewport"]');
-          if (viewport) viewport.content += ", viewport-fit=cover";
         } catch (e) {}
       })();
     </script>
