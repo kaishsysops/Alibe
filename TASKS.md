@@ -75,3 +75,9 @@ Built 2026-11-23: admin.alibe.online and portal.alibe.online with roles (admin, 
 
 ## Parked (decided 2026-11-02: not needed before there are real users)
 Alibe Pay and escrow (licensing, holding other people's money), Stories, atoll map, bundles, seller dashboard, offer from card, confetti and other delight effects, morphing icons, parallax, collapsing headers, optional ID check, price anomaly flags, delivery deadlines, simulator tap control.
+
+## Maybe (ideas to weigh later, nothing decided)
+- [ ] **Ferry timetables and live boat tracking** (raised 2026-12-17), to improve ferry delivery later.
+  - Timetables: there's no official API. RTL publishes its schedule at rtl.mv (schedule details) and the RTL Travel app; Southern Transport Link is at stl.mtcc.mv; the older routes (301–309, Maafushi area) only exist as MTCC PDFs and blog copies. Best path: ask MTCC for an official feed or export. Meanwhile, a staff-managed timetable in the console (routes, stops, days, times, "last checked"), seeded from RTL and the MTCC PDFs. Remember: most ferries don't run on Fridays, and times change in Ramadan and bad weather.
+  - Live tracking: FollowMe Maldives (FollowMe Vessel Tracker app) does GPS tracking of boats that carry its device, with no public API we could find. It would need a partnership plus boat owners opting in. That would give "your parcel's boat is 20 minutes away" updates, especially useful for cargo boats and launches that aren't on RTL.
+  - In the app: when a seller picks Ferry, suggest the next sailing from their island to the buyer's, and show the buyer an estimated arrival and sailing-day reminders.
