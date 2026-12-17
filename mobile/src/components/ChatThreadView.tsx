@@ -428,7 +428,7 @@ export default function ChatThreadView({
     <View style={{ flex: 1 }}>
       {isBuyer && other && <AwayNotice seller={other} style={{ marginHorizontal: spacing.md, marginTop: spacing.sm }} />}
       <Tap style={styles.listingBanner} onPress={() => navigation.navigate("ProductDetail", { id: listing.id })} scaleTo={0.98}>
-        <ListingImage uri={mediaUrl(listing.images[0])} style={styles.listingThumb} />
+        <ListingImage uri={listing.images[0]} style={styles.listingThumb} width={200} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.listingTitle} numberOfLines={1}>
             {listing.title}

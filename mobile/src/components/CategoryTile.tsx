@@ -4,7 +4,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Image, View } from "react-native";
 import { Text } from "../i18n/Text";
 import { LucideIcon } from "lucide-react-native";
-import { mediaUrl } from "../api/client";
+import { mediaUrl, thumbUrl } from "../api/client";
 import { makeStyles } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
 import Tap from "./Tap";
@@ -55,7 +55,7 @@ export default function CategoryTile({
   const styles = useStyles();
   const [failed, setFailed] = useState(false);
   const stock = slug ? CATEGORY_PHOTOS[slug] : undefined;
-  const source = image && !failed ? { uri: mediaUrl(image) } : stock;
+  const source = image && !failed ? { uri: thumbUrl(image, 400) } : stock;
   const hasPhoto = !!source;
   return (
     <Tap style={[styles.tile, { width: size, height: height ?? size, backgroundColor: color }]} onPress={onPress} scaleTo={0.93} accessibilityLabel={name}>

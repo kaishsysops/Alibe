@@ -347,7 +347,7 @@ export default function HomeScreen() {
                     <View key={ci} style={[styles.mosaicCol, ci === 0 && { flex: 1.35 }]}>
                       {(Array.isArray(col) ? col : [col]).map((l) => (
                         <Tap key={l.id} style={styles.mosaicTile} onPress={() => goToProduct(l)} scaleTo={0.97} accessibilityLabel={`${l.title}, MVR ${l.price.toLocaleString("en-US")}`}>
-                          <ListingImage uri={l.images[0]} style={styles.mosaicPhoto} />
+                          <ListingImage uri={l.images[0]} style={styles.mosaicPhoto} width={800} />
                           <View style={styles.mosaicPrice}>
                             <Text style={styles.mosaicPriceText}>MVR {l.price.toLocaleString("en-US")}</Text>
                           </View>

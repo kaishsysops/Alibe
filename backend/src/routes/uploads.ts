@@ -70,3 +70,44 @@ uploadsRouter.post("/", (req, res) => {
     res.status(201).json({ url: `/uploads/${filename}`, type, size: req.file.size });
   });
 });
+
+// Small copies of listing photos for cards and lists: /uploads/w/400/<file>.
+// A card is ~170pt wide, so it needs ~400px, not the 1600px original (often
+// a tenth of the bytes on mobile data). Made on first ask with sharp, kept on
+// disk next to the originals, then served like any upload (cached 30 days).
+const THUMB_WIDTHS = new Set([200, 400, 800]);
+const THUMB_DIR = path.join(UPLOAD_DIR, ".thumbs");
+fs.mkdirSync(THUMB_DIR, { recursive: true });
+const making = new Map<string, Promise<void>>();
+
+uploadsRouter.get("/w/:width/:name", async (req, res, next) => {
+  const width = Number(req.params.width);
+  const name = req.params.name;
+  // Only plain upload names (no paths) and only still images.
+  if (!THUMB_WIDTHS.has(width) || !/^[\w-]+\.(jpg|jpeg|png|webp)$/i.test(name)) return next();
+  const source = path.join(UPLOAD_DIR, name);
+  const out = path.join(THUMB_DIR, `${width}-${name.replace(/\.\w+$/, "")}.webp`);
+  try {
+    if (!fs.existsSync(out)) {
+      if (!fs.existsSync(source)) return next();
+      let job = making.get(out);
+      if (!job) {
+        job = sharp(source)
+          .rotate()
+          .resize({ width, height: Math.round(width * 1.5), fit: "inside", withoutEnlargement: true })
+          .webp({ quality: 74 })
+          .toFile(`${out}.tmp`)
+          .then(() => fs.promises.rename(`${out}.tmp`, out))
+          .finally(() => making.delete(out));
+        making.set(out, job);
+      }
+      await job;
+    }
+    res.set("Cache-Control", "public, max-age=2592000, immutable");
+    res.type("image/webp").sendFile(out);
+  } catch (e) {
+    console.warn("Couldn't make a thumbnail, sending the original:", (e as Error).message);
+    if (fs.existsSync(source)) return res.sendFile(source);
+    next();
+  }
+});

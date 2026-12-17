@@ -5,7 +5,7 @@ import { Text } from "../i18n/Text";
 import { Image } from "expo-image";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Store as StoreIcon, MessageCircle, Share2, Calendar } from "lucide-react-native";
-import { api, errorMessage, mediaUrl, StorePage } from "../api/client";
+import { api, errorMessage, mediaUrl, thumbUrl, StorePage } from "../api/client";
 import ScreenHeader from "../components/ScreenHeader";
 import WebNavBar from "../components/WebNavBar";
 import ProductGrid from "../components/ProductGrid";
@@ -52,7 +52,7 @@ export default function StoreScreen() {
       <View style={styles.cover} />
       <View style={styles.headCard}>
         <View style={styles.logoWrap}>
-          {page.store.logoUrl ? <Image source={{ uri: mediaUrl(page.store.logoUrl) }} style={styles.logo} contentFit="cover" /> : <StoreIcon size={34} color={colors.primaryText} />}
+          {page.store.logoUrl ? <Image source={{ uri: thumbUrl(page.store.logoUrl, 200) }} style={styles.logo} contentFit="cover" /> : <StoreIcon size={34} color={colors.primaryText} />}
         </View>
         <View style={styles.nameRow}>
           <Text style={styles.name}>{page.store.name}</Text>

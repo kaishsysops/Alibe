@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { Text } from "../i18n/Text";
 import { Image } from "expo-image";
 import { Store, User, Check } from "lucide-react-native";
-import { mediaUrl } from "../api/client";
+import { mediaUrl, thumbUrl } from "../api/client";
 import { useSellerStanding } from "./PremiumPromo";
 import Tap from "./Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
@@ -30,7 +30,7 @@ export default function PostAsPicker({ asStore, onChange, style }: { asStore: bo
           return (
             <Tap key={String(o.value)} style={[styles.option, on && styles.optionOn]} onPress={() => onChange(o.value)} scaleTo={0.97} accessibilityRole="radio" accessibilityState={{ selected: on }}>
               {o.logo ? (
-                <Image source={{ uri: mediaUrl(o.logo) }} style={styles.logo} contentFit="cover" />
+                <Image source={{ uri: thumbUrl(o.logo, 200) }} style={styles.logo} contentFit="cover" />
               ) : (
                 <View style={[styles.icon, on && { backgroundColor: colors.primaryFill }]}>
                   <o.Icon size={18} color={on ? "#fff" : colors.primaryText} />

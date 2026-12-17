@@ -139,6 +139,15 @@ export function mediaUrl(uri: string | null | undefined) {
   return API_FILE_PATHS.some((p) => uri.startsWith(p)) ? `${BASE_URL}${uri}` : uri;
 }
 
+// A small copy of an uploaded photo, for cards, lists and avatars: the server
+// makes it on first ask (backend/src/routes/uploads.ts). Widths: 200, 400, 800.
+// Anything else (videos, other hosts, private files) gets the normal URL.
+export function thumbUrl(uri: string | null | undefined, width: 200 | 400 | 800 = 400) {
+  if (!uri) return undefined;
+  const m = /^\/uploads\/([\w-]+\.(?:jpe?g|png|webp))$/i.exec(uri);
+  return m ? `${BASE_URL}/uploads/w/${width}/${m[1]}` : mediaUrl(uri);
+}
+
 // A listing drawn as a 1080x1920 picture for WhatsApp Status / Instagram Stories.
 export const storyImageUrl = (listingId: string) => `${BASE_URL}/share/listing/${encodeURIComponent(listingId)}/story.png`;
 

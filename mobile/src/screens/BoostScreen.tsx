@@ -4,7 +4,7 @@ import { Text } from "../i18n/Text";
 import { Image } from "expo-image";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Rocket, TrendingUp, Search, Home, Crown, Gift, ShieldCheck, Check, Sparkles } from "lucide-react-native";
-import { api, errorMessage, Listing, mediaUrl, MoneyConfig, newClientId, PlanPrices, SellerMe } from "../api/client";
+import { api, errorMessage, Listing, mediaUrl, thumbUrl, MoneyConfig, newClientId, PlanPrices, SellerMe } from "../api/client";
 import { useToast } from "../components/Toast";
 import ScreenHeader from "../components/ScreenHeader";
 import WebNavBar from "../components/WebNavBar";
@@ -87,7 +87,7 @@ export default function BoostScreen() {
         {/* The item, as it'll look boosted */}
         <View style={styles.hero}>
           <View style={styles.preview}>
-            {listing?.images[0] ? <Image source={{ uri: mediaUrl(listing.images[0]) }} style={styles.previewImage} contentFit="cover" /> : <View style={[styles.previewImage, { backgroundColor: colors.skeleton }]} />}
+            {listing?.images[0] ? <Image source={{ uri: thumbUrl(listing.images[0], 400) }} style={styles.previewImage} contentFit="cover" /> : <View style={[styles.previewImage, { backgroundColor: colors.skeleton }]} />}
             <View style={styles.featured}>
               <Sparkles size={11} color={colors.onGold} />
               <Text style={styles.featuredText}>Featured</Text>

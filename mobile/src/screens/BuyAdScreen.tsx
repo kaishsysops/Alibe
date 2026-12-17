@@ -4,7 +4,7 @@ import { Text, TextInput } from "../i18n/Text";
 import { useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import { ImagePlus, Megaphone, Check, Globe } from "lucide-react-native";
-import { api, errorMessage, Listing, mediaUrl, MoneyConfig, newClientId, uploadMedia } from "../api/client";
+import { api, errorMessage, Listing, mediaUrl, thumbUrl, MoneyConfig, newClientId, uploadMedia } from "../api/client";
 import { useAuth, DRAFT_PREFIX } from "../api/AuthContext";
 import { useToast } from "../components/Toast";
 import ScreenHeader from "../components/ScreenHeader";
@@ -136,7 +136,7 @@ export default function BuyAdScreen() {
                 const on = draft.target === l.id;
                 return (
                   <Tap key={l.id} style={[styles.target, on && styles.targetOn]} onPress={() => set({ target: l.id })} scaleTo={0.97}>
-                    <Image source={{ uri: mediaUrl(l.images[0]) }} style={styles.targetThumb} />
+                    <Image source={{ uri: thumbUrl(l.images[0], 200) }} style={styles.targetThumb} />
                     <Text style={[styles.targetText, on && { color: colors.primaryText }]} numberOfLines={1}>
                       {l.title}
                     </Text>

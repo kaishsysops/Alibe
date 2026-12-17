@@ -1,10 +1,11 @@
 import { useNavigation } from "@react-navigation/native";
 import React, { useEffect, useRef, useState } from "react";
-import { View, Image, Animated, Easing, Platform } from "react-native";
+import { View, Animated, Easing, Platform } from "react-native";
+import { Image } from "expo-image";
 import { Text } from "../i18n/Text";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { Heart, CheckCircle2, RotateCcw, Camera, MapPin, Pencil } from "lucide-react-native";
-import { Listing, mediaUrl } from "../api/client";
+import { Listing, mediaUrl, thumbUrl } from "../api/client";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, fonts } from "../theme/theme";
 import { useFavorites } from "../api/FavoritesContext";
@@ -16,7 +17,8 @@ import { SellerBadgeIcon } from "./Badges";
 
 // Photo with a graceful fallback: listings created on another device can
 // carry image URIs this device can't load (e.g. a simulator file:// path).
-export function ListingImage({ uri, style }: { uri?: string; style: any }) {
+// `width` picks the size of the copy fetched (cards: 400, big tiles: 800).
+export function ListingImage({ uri, style, width = 400 }: { uri?: string; style: any; width?: 200 | 400 | 800 }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const [failed, setFailed] = useState(false);
@@ -28,7 +30,7 @@ export function ListingImage({ uri, style }: { uri?: string; style: any }) {
       </View>
     );
   }
-  return <Image source={{ uri: mediaUrl(uri) }} style={style} onError={() => setFailed(true)} />;
+  return <Image source={{ uri: thumbUrl(uri, width) }} style={style} contentFit="cover" onError={() => setFailed(true)} transition={140} recyclingKey={uri} cachePolicy="memory-disk" />;
 }
 
 function FavoriteHeart({ listingId }: { listingId: string }) {
