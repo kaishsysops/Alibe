@@ -57,7 +57,7 @@ export default function PullRefreshBadge({ scrollY, refreshing }: { scrollY: Ani
       hold.setValue(0.85);
       Animated.spring(hold, { toValue: 1, friction: 4, tension: 120, useNativeDriver: false }).start();
       spin.setValue(0);
-      loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 800, easing: Easing.linear, useNativeDriver: true }));
+      loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 800, easing: Easing.linear, useNativeDriver: Platform.OS !== "web" }));
       loop.start();
     } else if (holding) {
       // Retract back into the island.

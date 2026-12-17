@@ -1,5 +1,6 @@
 import React from "react";
 import { Animated, StyleProp, View, ViewStyle } from "react-native";
+import { ltrStyle, ltrProps } from "../utils/rtl";
 import { Text, TextInput } from "../i18n/Text";
 import * as Clipboard from "expo-clipboard";
 import { ClipboardPaste } from "lucide-react-native";
@@ -48,7 +49,7 @@ export default function CodeBoxes({ value, onChange, inputRef, animatedStyle }: 
 
   return (
     <Animated.View style={animatedStyle}>
-      <Tap style={styles.row} onPress={() => inputRef.current?.focus()} scaleTo={1} accessibilityLabel="Enter your code">
+      <Tap style={styles.row} onPress={() => inputRef.current?.focus()} scaleTo={1} accessibilityLabel="Enter your code" {...ltrProps}>
         {Array.from({ length: CODE_LENGTH }).map((_, i) => (
           <View key={i} style={[styles.box, i === value.length && styles.boxActive, i < value.length && styles.boxFilled]}>
             {value[i] ? (
@@ -86,7 +87,7 @@ export default function CodeBoxes({ value, onChange, inputRef, animatedStyle }: 
 
 const useStyles = makeStyles((colors) => ({
   // Codes read left to right even when the app is in Dhivehi.
-  row: { flexDirection: "row", gap: spacing.sm, justifyContent: "center", direction: "ltr" } as any,
+  row: { flexDirection: "row", gap: spacing.sm, justifyContent: "center", ...ltrStyle } as any,
   box: { flex: 1, maxWidth: 56, height: 62, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
   boxActive: { borderColor: colors.primary },
   boxFilled: { backgroundColor: colors.primaryTint, borderColor: colors.primaryLight },

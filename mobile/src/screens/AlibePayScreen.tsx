@@ -19,7 +19,7 @@ import { useResponsive } from "../hooks/useResponsive";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow, fonts } from "../theme/theme";
 import { feeFor } from "../utils/fees";
-import { rtlFlip } from "../utils/rtl";
+import { rtlFlip, ltrStyle, ltrProps } from "../utils/rtl";
 
 // alibe.online/alibe-pay: what Alibe Pay is, for buyers and for sellers.
 // Linked from the Alibe Pay mark, the home banner, items and Help. Before
@@ -129,7 +129,7 @@ export default function AlibePayScreen() {
                 <View style={[styles.notch, styles.notchLeft]} />
                 <View style={[styles.notch, styles.notchRight]} />
                 <Text style={styles.codeLabel}>Your handover code</Text>
-                <View style={styles.codeRow}>
+                <View style={styles.codeRow} {...ltrProps}>
                   {["4", "8", "2", "7"].map((d, i) => (
                     <View key={i} style={styles.codeBox}>
                       <Text style={styles.codeDigit}>{d}</Text>
@@ -284,7 +284,7 @@ const useStyles = makeStyles((colors) => ({
   perforation: { borderTopWidth: 1.5, borderStyle: "dashed", borderColor: "rgba(70,224,160,0.35)", marginHorizontal: -spacing.lg + 14 },
   codePanel: { padding: spacing.lg, borderRadius: radius.md, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", gap: spacing.md },
   codeLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: "rgba(255,255,255,0.7)" },
-  codeRow: { flexDirection: "row", gap: spacing.sm, direction: "ltr" } as any,
+  codeRow: { flexDirection: "row", gap: spacing.sm, ...ltrStyle } as any,
   codeBox: { flex: 1, maxWidth: 72, aspectRatio: 0.85, borderRadius: radius.sm + 2, backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "rgba(70,224,160,0.35)", alignItems: "center", justifyContent: "center" },
   codeDigit: { fontFamily: fonts.display, fontSize: 34, fontWeight: fontWeight.extrabold, color: PAY_MINT, fontVariant: ["tabular-nums"] },
   codeText: { fontSize: fontSize.sm, color: "rgba(255,255,255,0.72)", lineHeight: fontSize.sm * 1.5 },

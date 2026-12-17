@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { I18nManager, LayoutChangeEvent, Platform, Pressable, StyleSheet, View } from "react-native";
+import { ltrStyle, ltrProps } from "../utils/rtl";
 import { Text } from "../i18n/Text";
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming, ZoomIn } from "react-native-reanimated";
 import { BlurView } from "expo-blur";
@@ -139,7 +140,7 @@ export default function FloatingTabBar({ state, descriptors, navigation }: Botto
     >
       {GLASS && <BlurView intensity={70} tint={dark ? "dark" : "light"} style={StyleSheet.absoluteFill} />}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.card, opacity: GLASS ? 0.74 : 0.98 }]} />
-      <View style={styles.row} onLayout={onLayout}>
+      <View style={styles.row} onLayout={onLayout} {...ltrProps}>
         {width > 0 && <Animated.View style={[styles.bubble, { backgroundColor: colors.primary + (dark ? "40" : "1F") }, bubbleStyle]} />}
         {(rtl ? [...state.routes].reverse() : state.routes).map((route) => {
           const i = state.routes.indexOf(route);
@@ -167,8 +168,8 @@ export default function FloatingTabBar({ state, descriptors, navigation }: Botto
 
 const styles = StyleSheet.create({
   bar: {
-    // Phones: keep the tab order fixed in Dhivehi (the web ignores this style).
-    ...(Platform.OS !== "web" ? { direction: "ltr" as const } : {}),
+    // The tab order stays fixed in Dhivehi (see ltrStyle / ltrProps).
+    ...ltrStyle,
     position: "absolute",
     left: MARGIN,
     right: MARGIN,
@@ -181,7 +182,7 @@ const styles = StyleSheet.create({
       default: { shadowColor: "#14141E", shadowOpacity: 0.16, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 10 },
     }),
   },
-  row: { flex: 1, flexDirection: "row", alignItems: "center", direction: "ltr" },
+  row: { flex: 1, flexDirection: "row", alignItems: "center", ...ltrStyle },
   bubble: { position: "absolute", left: 0, top: (TAB_BAR_HEIGHT - BUBBLE) / 2, width: BUBBLE, height: BUBBLE, borderRadius: BUBBLE / 2 },
   slot: { flex: 1, height: TAB_BAR_HEIGHT, alignItems: "center", justifyContent: "center" },
   sell: {

@@ -89,7 +89,7 @@ export function PaySeal({ size = 116, words = "GET THE ITEM \u2022 OR YOUR MONEY
             <Path id="paySealRing" d={ring} />
           </Defs>
           <Circle cx={c} cy={c} r={c - 1.5} stroke="rgba(70,224,160,0.45)" strokeWidth={1.2} fill="rgba(70,224,160,0.06)" />
-          <SvgText {...({ direction: "ltr" } as any)} fill={PAY_MINT} fontSize={fontPx} fontWeight="800" letterSpacing={fontPx * 0.12} fontFamily={fonts.display}>
+          <SvgText {...((Platform.OS !== "web" ? { direction: "ltr" } : {}) as any)} fill={PAY_MINT} fontSize={fontPx} fontWeight="800" letterSpacing={fontPx * 0.12} fontFamily={fonts.display}>
             <TextPath href="#paySealRing" startOffset="0%">
               {words}
             </TextPath>

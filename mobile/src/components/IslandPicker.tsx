@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, ScrollView, LayoutChangeEvent, Animated } from "react-native";
+import { View, ScrollView, LayoutChangeEvent, Animated, Platform } from "react-native";
 import { Text, TextInput } from "../i18n/Text";
 import * as Haptics from "expo-haptics";
 import { Search, X, Check, ChevronUp, ChevronDown, ChevronRight, MapPin, Globe2, Maximize2 } from "lucide-react-native";
@@ -293,7 +293,7 @@ export function AtollFilter({ atolls: unsorted, value, onChange }: { atolls: Ato
     lastTap.current = now;
     // One tap: a quick nudge of the expand button says "there's more here".
     hint.setValue(0);
-    Animated.sequence([Animated.timing(hint, { toValue: 1, duration: 140, useNativeDriver: true }), Animated.spring(hint, { toValue: 0, friction: 4, useNativeDriver: true })]).start();
+    Animated.sequence([Animated.timing(hint, { toValue: 1, duration: 140, useNativeDriver: Platform.OS !== "web" }), Animated.spring(hint, { toValue: 0, friction: 4, useNativeDriver: Platform.OS !== "web" })]).start();
   };
   const hintScale = hint.interpolate({ inputRange: [0, 1], outputRange: [1, 1.35] });
   return (

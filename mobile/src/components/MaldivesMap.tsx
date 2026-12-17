@@ -105,7 +105,7 @@ export default function MaldivesMap({ width, height, codes, selected, pin, onSel
   useEffect(() => {
     if (!pin) return;
     drop.setValue(0);
-    Animated.spring(drop, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true }).start();
+    Animated.spring(drop, { toValue: 1, friction: 5, tension: 120, useNativeDriver: Platform.OS !== "web" }).start();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pinKey]);
 

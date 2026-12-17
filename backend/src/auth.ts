@@ -72,6 +72,8 @@ const PUBLIC: Array<[string, RegExp]> = [
   ["GET", /^\/site\/now$/],
   // Paid ads show to guests too (and a guest's tap counts as a click).
   ["GET", /^\/ads\/?$/],
+  // The search page's suggestions (terms several people searched, no one's own).
+  ["GET", /^\/search\/popular$/],
   ["POST", /^\/ads\/[^/]+\/click$/],
   ["POST", /^\/auth\/(otp|email)\/(request|verify)$/],
   ["POST", /^\/auth\/create$/],
