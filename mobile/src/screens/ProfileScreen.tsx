@@ -106,7 +106,9 @@ export default function ProfileScreen() {
           value: user?.sellerKind === "STORE" ? "Store" : user?.verificationStatus === "VERIFIED" ? "Verified" : "Get verified",
           onPress: () => navigation.navigate("SellerAccount"),
         },
-        ...(user?.sellerKind === "STORE" ? [] : [{ icon: StoreFront, label: "Open a shop", value: "For businesses", onPress: () => navigation.navigate("StoreApply") }]),
+        ...(user?.sellerKind === "STORE"
+          ? [{ icon: StoreFront, label: "Edit store", value: "Logo, banner, numbers", onPress: () => navigation.navigate("EditStore") }]
+          : [{ icon: StoreFront, label: "Open a shop", value: "For businesses", onPress: () => navigation.navigate("StoreApply") }]),
         { icon: Megaphone, label: "Advertise on Alibe", onPress: () => navigation.navigate("BuyAd") },
         { icon: Wallet, label: "Payments (boosts, ads, plans)", onPress: () => navigation.navigate("Purchases") },
       ],
@@ -172,9 +174,6 @@ export default function ProfileScreen() {
         ))}
       </View>
 
-      {/* The Premium pitch is for sellers; buyers aren't sold to here. */}
-      {!!counts && counts.active + counts.sold > 0 && <PremiumPromo style={{ marginTop: spacing.md }} />}
-
       {groups.map(({ title, items }, gi) => (
         <FadeIn key={title} delay={80 + gi * 70}>
         <Text style={styles.groupTitle}>{title}</Text>
@@ -194,6 +193,8 @@ export default function ProfileScreen() {
             </React.Fragment>
           ))}
         </View>
+        {/* The Premium pitch belongs with selling, and only for people who sell. */}
+        {title === "Selling" && !!counts && counts.active + counts.sold > 0 && <PremiumPromo style={{ marginTop: spacing.md }} />}
         </FadeIn>
       ))}
 
