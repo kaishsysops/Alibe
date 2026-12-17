@@ -208,5 +208,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  badgeText: { color: "#fff", fontSize: fontSize.micro, fontWeight: "800" },
+  badgeText: { color: "#fff", fontSize: 10, fontWeight: "800" }, // the tab bar is fixed as designed
 });

@@ -151,9 +151,6 @@ function SlideView({ slide, index, width, scrollX }: { slide: Slide; index: numb
         </Animated.View>
       </Animated.View>
       <Animated.View style={{ opacity, alignItems: "center", transform: [drift(width * 0.18)] }}>
-        <View style={styles.slideTag}>
-          <Text style={styles.slideTagText}>{slide.tag}</Text>
-        </View>
         <Text style={styles.slideTitle}>{slide.title}</Text>
         <Text style={styles.slideText}>{slide.text}</Text>
       </Animated.View>
@@ -1146,8 +1143,6 @@ const useStyles = makeStyles((colors) => ({
 
   card: { backgroundColor: colors.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, width: "100%", maxWidth: 520, alignSelf: "center", shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: -6 }, elevation: 16 },
   handle: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: colors.border, marginBottom: spacing.sm },
-  slideTag: { paddingHorizontal: 12, height: 26, borderRadius: 13, backgroundColor: "rgba(255,255,255,0.2)", borderWidth: 1, borderColor: "rgba(255,255,255,0.35)", justifyContent: "center", marginBottom: spacing.sm + 2 },
-  slideTagText: { color: "#fff", fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, letterSpacing: 0.6, textTransform: "uppercase" },
   haveAccount: { alignItems: "center", paddingVertical: spacing.sm + 4 },
   lookAround: { alignSelf: "center", paddingVertical: spacing.sm, paddingHorizontal: spacing.md },
   lookAroundText: { color: "rgba(255,255,255,0.85)", fontSize: fontSize.sm, fontWeight: fontWeight.bold, textDecorationLine: "underline" },

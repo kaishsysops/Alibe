@@ -3,7 +3,7 @@ import { View, ScrollView, RefreshControl } from "react-native";
 import { Text, TextInput } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { Search as SearchIcon, X, ChevronLeft, SlidersHorizontal, SearchX, BellPlus, BellRing, Clock, TrendingUp, ArrowUpDown, Star, ChevronRight, Sparkles, LayoutGrid } from "lucide-react-native";
+import { Search as SearchIcon, X, ChevronLeft, SlidersHorizontal, SearchX, BellPlus, BellRing, Clock, TrendingUp, ArrowUpDown, Star, ChevronRight, Sparkles, LayoutGrid, Check } from "lucide-react-native";
 import { api, Atoll, AttrFilters, AttributeDef, Category, DeliveryOption, errorMessage, Listing, ListingSort, SearchUnderstanding, SellerSearchResult } from "../api/client";
 import { buildCategoryTree, matchCategories } from "../utils/categoryTree";
 import { VerifiedBadge, SellerBadgeIcon } from "../components/Badges";
@@ -698,7 +698,7 @@ export default function SearchScreen() {
     <Tap
       style={styles.sortPill}
       scaleTo={0.94}
-      onPress={() => showSheet({ title: "Sort by", actions: SORTS.map((x) => ({ label: x.key === sort ? `${x.label}  ✓` : x.label, onPress: () => setSort(x.key) })) })}
+      onPress={() => showSheet({ title: "Sort by", actions: SORTS.map((x) => ({ label: x.label, icon: x.key === sort ? Check : undefined, onPress: () => setSort(x.key) })) })}
       accessibilityLabel={`Sort: ${sortLabel}`}
     >
       <ArrowUpDown size={14} color={colors.text} />

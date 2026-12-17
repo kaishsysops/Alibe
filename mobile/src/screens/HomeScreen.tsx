@@ -233,6 +233,10 @@ export default function HomeScreen() {
   const renderSections = (desktop: boolean, gridW: number) => {
     const pad = desktop ? 0 : gutter;
     const m = desktop ? {} : { marginHorizontal: gutter };
+    // Desktop rows fit a whole number of cards across the column, so the last
+    // one isn't cut off at the edge.
+    const perRow = Math.max(2, Math.round((gridW + spacing.md) / (180 + spacing.md)));
+    const railW = Math.floor((gridW - spacing.md * (perRow - 1)) / perRow);
     const rail = (r: (typeof railsByCategory)[number] | undefined) =>
       r ? (
         <HomeRail
@@ -242,7 +246,7 @@ export default function HomeScreen() {
           onPressItem={goToProduct}
           onSeeAll={() => seeAllInCategory(r.category)}
           horizontalPadding={pad}
-          {...(desktop ? { cardWidth: 180 } : {})}
+          {...(desktop ? { cardWidth: railW } : {})}
         />
       ) : null;
     const spot = railsByCategory[3];
@@ -259,9 +263,9 @@ export default function HomeScreen() {
         case "tip":
           return <FirstTimeTip id="home" title="New to Alibe?" text="Find something you like, message the seller, and pay when it's in your hands." topic="start" style={[m, { marginTop: spacing.md }]} />;
         case "followed":
-          return fromFollowed.length > 0 ? <HomeRail title="From sellers you follow" data={fromFollowed.slice(0, 12)} onPressItem={goToProduct} horizontalPadding={pad} {...(desktop ? { cardWidth: 180 } : {})} /> : null;
+          return fromFollowed.length > 0 ? <HomeRail title="From sellers you follow" data={fromFollowed.slice(0, 12)} onPressItem={goToProduct} horizontalPadding={pad} {...(desktop ? { cardWidth: railW } : {})} /> : null;
         case "recent":
-          return recentlyViewed.length >= 2 ? <HomeRail title="Recently viewed" data={recentlyViewed.slice(0, 12)} onPressItem={goToProduct} horizontalPadding={pad} {...(desktop ? { cardWidth: 180 } : {})} /> : null;
+          return recentlyViewed.length >= 2 ? <HomeRail title="Recently viewed" data={recentlyViewed.slice(0, 12)} onPressItem={goToProduct} horizontalPadding={pad} {...(desktop ? { cardWidth: railW } : {})} /> : null;
         case "rail1":
         case "rail2":
         case "rail3":
@@ -274,13 +278,13 @@ export default function HomeScreen() {
         case "ad":
           return <AdBanner horizontalPadding={pad} />;
         case "ways":
-          return <WaysToShop pad={pad} onOpen={openQuickPick} {...(desktop ? { cardWidth: 190 } : {})} />;
+          return <WaysToShop pad={pad} onOpen={openQuickPick} grid={desktop} />;
         case "moments":
-          return <Collections onOpen={openCollection} horizontalPadding={pad} {...(desktop ? { cardWidth: 180 } : {})} />;
+          return <Collections onOpen={openCollection} horizontalPadding={pad} grid={desktop} />;
         case "priceBands":
-          return <PriceBands pad={pad} onOpen={openPriceBand} {...(desktop ? { cardWidth: 200 } : {})} />;
+          return <PriceBands pad={pad} onOpen={openPriceBand} grid={desktop} />;
         case "islands":
-          return <ShopByIsland pad={pad} onOpen={openAtoll} {...(desktop ? { cardWidth: 150 } : {})} />;
+          return <ShopByIsland pad={pad} onOpen={openAtoll} grid={desktop} />;
         case "spotlight":
           return spot ? (
             <ContentCard
@@ -296,9 +300,9 @@ export default function HomeScreen() {
             />
           ) : null;
         case "popular":
-          return <PopularCategories pad={pad} categories={allCategories} tree={tree} onOpen={(c) => seeAllInCategory(c)} {...(desktop ? { cardWidth: 190 } : {})} />;
+          return <PopularCategories pad={pad} categories={allCategories} tree={tree} onOpen={(c) => seeAllInCategory(c)} grid={desktop} />;
         case "condition":
-          return <ConditionBlocks pad={pad} onOpen={openQuickPick} {...(desktop ? { cardWidth: 200 } : {})} />;
+          return <ConditionBlocks pad={pad} onOpen={openQuickPick} grid={desktop} />;
         case "sellCard":
           return <ContentCard title="Sell it this afternoon" subtitle="Add a photo and a price. Buyers can reach you right away." ctaLabel="Start selling" image={SELL_IMAGE} onPress={() => navigation.navigate("SellTab")} horizontalPadding={pad} />;
         case "fresh":

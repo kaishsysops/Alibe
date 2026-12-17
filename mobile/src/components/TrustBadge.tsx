@@ -58,7 +58,7 @@ function replyText(min: number) {
 export function trustFacts(t: TrustSummary) {
   const facts: string[] = [];
   facts.push(t.delivered ? `${t.delivered} deliver${t.delivered === 1 ? "y" : "ies"}` : "No deliveries yet");
-  if (t.rating.count) facts.push(`${t.rating.average.toFixed(1)}★ (${t.rating.count})`);
+  if (t.rating.count) facts.push(`Rated ${t.rating.average.toFixed(1)} (${t.rating.count})`);
   facts.push(memberFor(t.memberDays));
   if (t.replyMinutes !== null) facts.push(replyText(t.replyMinutes));
   return facts.join(" · ");

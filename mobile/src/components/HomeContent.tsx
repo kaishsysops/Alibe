@@ -4,7 +4,7 @@ import { useNavigation } from "@react-navigation/native";
 import { ArrowUpRight, ArrowRight, BadgeCheck, Infinity as InfinityIcon, Link2, Ship, Truck, Handshake, TrendingDown, Sunrise, PackageCheck, Sparkles, ThumbsUp, Wrench, Gift, LucideIcon } from "lucide-react-native";
 import { Text } from "../i18n/Text";
 import Tap from "./Tap";
-import { Reveal, CountUp, Float, Pop } from "./Motion";
+import { Reveal, CountUp, Pop } from "./Motion";
 import { useSeasonLook } from "./Seasonal";
 import Doodles from "./Doodles";
 import Mascot, { MascotPose } from "./Mascot";
@@ -28,11 +28,36 @@ function Section({ title, subtitle, pad, children }: { title: string; subtitle?:
   const styles = useStyles();
   return (
     <View style={styles.section}>
-      <Reveal style={{ paddingHorizontal: pad, marginBottom: spacing.sm + 2 }}>
+      <View style={{ paddingHorizontal: pad, marginBottom: spacing.sm + 2 }}>
         <Text style={styles.title}>{title}</Text>
         {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
-      </Reveal>
+      </View>
       {children}
+    </View>
+  );
+}
+
+// A row of cards: scrolls sideways on phones; on desktop (`grid`), a grid
+// that fits the column and shows every card, since a mouse can't easily
+// scroll sideways and the last card would sit cut off at the edge.
+const GAP = spacing.sm + 4;
+export function CardRow<T>({ items, grid, pad, cardWidth, minWidth = 150, render }: { items: T[]; grid?: boolean; pad: number; cardWidth: number; minWidth?: number; render: (item: T, i: number, width: number) => React.ReactNode }) {
+  const [w, setW] = useState(0);
+  if (!grid) {
+    return (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: pad, gap: GAP }}>
+        {items.map((item, i) => render(item, i, cardWidth))}
+      </ScrollView>
+    );
+  }
+  // As many columns as fit at the minimum width; a row never ends with one
+  // card on its own (six cards: 6, or 3 + 3).
+  let cols = Math.max(1, Math.min(items.length, Math.floor((w + GAP) / (minWidth + GAP))));
+  if (cols < items.length) cols = Math.ceil(items.length / Math.ceil(items.length / cols));
+  const width = cols ? Math.floor((w - GAP * (cols - 1)) / cols) : cardWidth;
+  return (
+    <View style={{ marginHorizontal: pad, flexDirection: "row", flexWrap: "wrap", gap: GAP }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      {w > 0 && items.map((item, i) => render(item, i, width))}
     </View>
   );
 }
@@ -40,7 +65,7 @@ function Section({ title, subtitle, pad, children }: { title: string; subtitle?:
 // "Great finds under": four bold blocks, each a price cap for search. During
 // Eid and New Year it becomes "Gifts under", led by the season's colour.
 const BANDS = [250, 500, 1000, 5000];
-export function PriceBands({ pad, onOpen, cardWidth = 150 }: { pad: number; onOpen: (maxPrice: number) => void; cardWidth?: number }) {
+export function PriceBands({ pad, onOpen, cardWidth = 150, grid }: { pad: number; onOpen: (maxPrice: number) => void; cardWidth?: number; grid?: boolean }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const season = useSeasonLook();
@@ -59,12 +84,16 @@ export function PriceBands({ pad, onOpen, cardWidth = 150 }: { pad: number; onOp
       subtitle={gifting ? "Something for everyone, at every budget." : "Good things don't have to cost much."}
       pad={pad}
     >
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: pad, gap: spacing.sm + 4 }}>
-        {BANDS.map((n, i) => {
+      <CardRow
+        items={BANDS}
+        grid={grid}
+        pad={pad}
+        cardWidth={cardWidth}
+        render={(n, i, width) => {
           const look = looks[i % looks.length];
           return (
             <Reveal key={n} from="right" delay={i * 70}>
-            <Tap style={[styles.band, { width: cardWidth, backgroundColor: look.bg }]} onPress={() => onOpen(n)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`Things under MVR ${n.toLocaleString("en-US")}`}>
+            <Tap style={[styles.band, { width, backgroundColor: look.bg }]} onPress={() => onOpen(n)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`Things under MVR ${n.toLocaleString("en-US")}`}>
               <Doodles color={look.doodle} opacity={0.12} cell={48} seed={30 + i} icons={i === 0 && season ? season.motifs : undefined} sparks={!(i === 0 && season)} twinkle={i === 0 && !!season} />
               <Text style={[styles.bandKicker, { color: look.ink }]}>Under</Text>
               <CountUp to={n} style={[styles.bandPrice, { color: look.ink }]} duration={700 + i * 150} />
@@ -77,8 +106,8 @@ export function PriceBands({ pad, onOpen, cardWidth = 150 }: { pad: number; onOp
             </Tap>
             </Reveal>
           );
-        })}
-      </ScrollView>
+        }}
+      />
     </Section>
   );
 }
@@ -86,20 +115,24 @@ export function PriceBands({ pad, onOpen, cardWidth = 150 }: { pad: number; onOp
 // One bold block in the "Great finds under" family: a short kicker, a big
 // word, a line under it, and an icon that floats in the corner.
 type Block = { key: string; kicker: string; big: string; line: string; Icon: LucideIcon; bg: string; ink: string; onPress: () => void };
-function BoldBlocks({ blocks, width, pad, seed }: { blocks: Block[]; width: number; pad: number; seed: number }) {
+function BoldBlocks({ blocks, width: cardWidth, pad, seed, grid }: { blocks: Block[]; width: number; pad: number; seed: number; grid?: boolean }) {
   const styles = useStyles();
-  const long = blocks.some((b) => b.big.length > 7) && width < 200;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: pad, gap: spacing.sm + 4 }}>
-      {blocks.map((b, i) => (
+    <CardRow
+      items={blocks}
+      grid={grid}
+      pad={pad}
+      cardWidth={cardWidth}
+      minWidth={200}
+      render={(b, i, width) => {
+        const long = blocks.some((x) => x.big.length > 7) && width < 200;
+        return (
         <Reveal key={b.key} from="right" delay={i * 70}>
           <Tap style={[styles.band, styles.block, { width, backgroundColor: b.bg }]} onPress={b.onPress} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`${b.big}. ${b.line}`}>
             <Doodles color={b.ink} opacity={0.1} cell={50} seed={seed + i} />
             <View style={styles.blockIcon} pointerEvents="none">
               <Pop delay={200 + i * 90} from={0.3}>
-                <Float distance={4 + (i % 2) * 2}>
-                  <b.Icon size={34} color={b.ink} strokeWidth={2.2} />
-                </Float>
+                <b.Icon size={34} color={b.ink} strokeWidth={2.2} />
               </Pop>
             </View>
             <Text style={[styles.bandKicker, { color: b.ink }]}>{b.kicker}</Text>
@@ -121,15 +154,16 @@ function BoldBlocks({ blocks, width, pad, seed }: { blocks: Block[]; width: numb
             </View>
           </Tap>
         </Reveal>
-      ))}
-    </ScrollView>
+        );
+      }}
+    />
   );
 }
 
 // "Shop by condition": one block per condition, each in its own colour (the
 // same colours as the condition labels on items).
 export type HomeFilter = { condition?: string; postedWithin?: string; reduced?: boolean; freeDelivery?: boolean; delivery?: string; sort?: string };
-export function ConditionBlocks({ pad, onOpen, cardWidth = 160 }: { pad: number; onOpen: (f: HomeFilter) => void; cardWidth?: number }) {
+export function ConditionBlocks({ pad, onOpen, cardWidth = 160, grid }: { pad: number; onOpen: (f: HomeFilter) => void; cardWidth?: number; grid?: boolean }) {
   const fill = (c: string) => readableOn(conditionColors[c], "#FFFFFF");
   const blocks: Block[] = [
     { key: "NEW", kicker: "Brand", big: "New", line: "Still in the box", Icon: PackageCheck },
@@ -139,14 +173,14 @@ export function ConditionBlocks({ pad, onOpen, cardWidth = 160 }: { pad: number;
   ].map((b) => ({ ...b, bg: fill(b.key), ink: "#FFFFFF", onPress: () => onOpen({ condition: b.key }) }));
   return (
     <Section title="Shop by condition" subtitle="From still-in-the-box to fixer-upper." pad={pad}>
-      <BoldBlocks blocks={blocks} width={cardWidth} pad={pad} seed={60} />
+      <BoldBlocks blocks={blocks} width={cardWidth} pad={pad} seed={60} grid={grid} />
     </Section>
   );
 }
 
 // "Ways to shop": just posted, price dropped, and the three ways things get
 // from seller to buyer.
-export function WaysToShop({ pad, onOpen, cardWidth = 160 }: { pad: number; onOpen: (f: HomeFilter) => void; cardWidth?: number }) {
+export function WaysToShop({ pad, onOpen, cardWidth = 160, grid }: { pad: number; onOpen: (f: HomeFilter) => void; cardWidth?: number; grid?: boolean }) {
   const { colors } = useTheme();
   const looks = [
     { bg: colors.text, ink: colors.inverseText },
@@ -166,14 +200,14 @@ export function WaysToShop({ pad, onOpen, cardWidth = 160 }: { pad: number; onOp
   ].map(({ f, ...b }, i) => ({ ...b, ...looks[i % looks.length], onPress: () => onOpen(f) }));
   return (
     <Section title="Ways to shop" subtitle="Fresh, cheaper, or brought to you." pad={pad}>
-      <BoldBlocks blocks={blocks} width={cardWidth} pad={pad} seed={80} />
+      <BoldBlocks blocks={blocks} width={cardWidth} pad={pad} seed={80} grid={grid} />
     </Section>
   );
 }
 
 // "Popular right now": the subcategories with the most for sale, each a bold
 // block in its branch's colour with the real count counting up.
-export function PopularCategories({ pad, categories, tree, onOpen, cardWidth = 160 }: { pad: number; categories: Category[]; tree: CategoryTree; onOpen: (c: Category) => void; cardWidth?: number }) {
+export function PopularCategories({ pad, categories, tree, onOpen, cardWidth = 160, grid }: { pad: number; categories: Category[]; tree: CategoryTree; onOpen: (c: Category) => void; cardWidth?: number; grid?: boolean }) {
   const styles = useStyles();
   const top = categories
     .filter((c) => c.parentId && (c.listingCount ?? 0) >= 3)
@@ -182,19 +216,21 @@ export function PopularCategories({ pad, categories, tree, onOpen, cardWidth = 1
   if (top.length < 3) return null;
   return (
     <Section title="Popular right now" subtitle="Where the most is for sale this week." pad={pad}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: pad, gap: spacing.sm + 4 }}>
-        {top.map((c, i) => {
+      <CardRow
+        items={top}
+        grid={grid}
+        pad={pad}
+        cardWidth={cardWidth}
+        render={(c, i, width) => {
           const look = categoryLook(c, tree);
           const bg = readableOn(look.color, "#FFFFFF");
           return (
             <Reveal key={c.id} from="right" delay={i * 70}>
-              <Tap style={[styles.band, styles.block, { width: cardWidth, backgroundColor: bg }]} onPress={() => onOpen(c)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`${c.name}, ${c.listingCount} for sale`}>
+              <Tap style={[styles.band, styles.block, { width, backgroundColor: bg }]} onPress={() => onOpen(c)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`${c.name}, ${c.listingCount} for sale`}>
                 <Doodles color="#FFFFFF" opacity={0.1} cell={50} seed={100 + i} />
                 <View style={styles.blockIcon} pointerEvents="none">
                   <Pop delay={200 + i * 90} from={0.3}>
-                    <Float distance={4 + (i % 2) * 2}>
-                      <look.Icon size={34} color="#FFFFFF" strokeWidth={2.2} />
-                    </Float>
+                    <look.Icon size={34} color="#FFFFFF" strokeWidth={2.2} />
                   </Pop>
                 </View>
                 <Text style={[styles.bandKicker, { color: "#FFFFFF" }]}>{i === 0 ? "Most listed" : `No. ${i + 1}`}</Text>
@@ -212,8 +248,8 @@ export function PopularCategories({ pad, categories, tree, onOpen, cardWidth = 1
               </Tap>
             </Reveal>
           );
-        })}
-      </ScrollView>
+        }}
+      />
     </Section>
   );
 }
@@ -228,7 +264,7 @@ const PLACES: { code: string; place: string }[] = [
   { code: "LAA", place: "Laamu" },
   { code: "BAA", place: "Baa" },
 ];
-export function ShopByIsland({ pad, onOpen, cardWidth = 132 }: { pad: number; onOpen: (atoll: Atoll) => void; cardWidth?: number }) {
+export function ShopByIsland({ pad, onOpen, cardWidth = 132, grid }: { pad: number; onOpen: (atoll: Atoll) => void; cardWidth?: number; grid?: boolean }) {
   const styles = useStyles();
   const [atolls, setAtolls] = useState<Atoll[]>([]);
   useEffect(() => {
@@ -237,15 +273,21 @@ export function ShopByIsland({ pad, onOpen, cardWidth = 132 }: { pad: number; on
   const codes = useMemo(() => atolls.map((a) => a.code), [atolls]);
   const cards = PLACES.map((p) => ({ ...p, atoll: atolls.find((a) => a.code === p.code) })).filter((p) => !!p.atoll);
   if (!cards.length) return null;
-  const mapH = Math.round(cardWidth * 1.05);
   return (
     <Section title="Shop by island" subtitle="From Haa Alifu to Addu." pad={pad}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: pad, gap: spacing.sm + 4 }}>
-        {cards.map(({ code, place, atoll }, i) => (
+      <CardRow
+        items={cards}
+        grid={grid}
+        pad={pad}
+        cardWidth={cardWidth}
+        minWidth={130}
+        render={({ code, place, atoll }, i, width) => {
+          const mapH = Math.round(width * 1.05);
+          return (
           <Reveal key={code} from="right" delay={i * 70}>
-          <Tap style={[styles.island, { width: cardWidth }]} onPress={() => onOpen(atoll!)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`Shop in ${place}`}>
+          <Tap style={[styles.island, { width }]} onPress={() => onOpen(atoll!)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`Shop in ${place}`}>
             <View style={[styles.islandMap, { height: mapH }]} pointerEvents="none">
-              <MaldivesMap width={cardWidth - 16} height={mapH - 8} codes={codes} selected={code} thumbnail />
+              <MaldivesMap width={width - 16} height={mapH - 8} codes={codes} selected={code} thumbnail />
             </View>
             <Text style={styles.islandPlace} numberOfLines={1}>
               {place}
@@ -255,8 +297,9 @@ export function ShopByIsland({ pad, onOpen, cardWidth = 132 }: { pad: number; on
             </Text>
           </Tap>
           </Reveal>
-        ))}
-      </ScrollView>
+          );
+        }}
+      />
     </Section>
   );
 }
@@ -332,7 +375,6 @@ export function ShopPitch({ pad, wide = false }: { pad: number; wide?: boolean }
       <View style={[styles.shop, wide && styles.shopWide]}>
         <Doodles color={colors.primaryText} opacity={0.07} cell={60} seed={21} />
         <View style={[styles.shopCopy, wide && { flex: 1 }]}>
-          <Text style={styles.shopKicker}>For businesses</Text>
           <Text style={[styles.shopTitle, wide && { fontSize: 34, lineHeight: 37 }]}>Run a shop?{"\n"}Open it on Alibe.</Text>
           <Text style={styles.shopText}>Buyers on every island, a page that's yours, and one link to share everywhere.</Text>
           <View style={{ gap: 6, marginTop: spacing.xs }}>
@@ -363,7 +405,6 @@ const useStyles = makeStyles((colors) => ({
   shop: { borderRadius: radius.lg + 4, backgroundColor: colors.scheme === "dark" ? colors.card : colors.primaryTint, padding: spacing.lg, gap: spacing.lg, overflow: "hidden" },
   shopWide: { flexDirection: "row", alignItems: "center", padding: spacing.xl },
   shopCopy: { gap: spacing.xs + 2 },
-  shopKicker: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: colors.primaryText },
   shopTitle: { fontFamily: fonts.display, fontSize: 28, lineHeight: 31, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.7 },
   shopText: { fontSize: fontSize.base, color: colors.textMuted, lineHeight: 21, maxWidth: 420 },
   shopPerk: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
@@ -376,7 +417,7 @@ const useStyles = makeStyles((colors) => ({
   title: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   subtitle: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 },
   band: { height: 150, borderRadius: radius.lg, overflow: "hidden", padding: spacing.md, justifyContent: "space-between" },
-  bandKicker: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, opacity: 0.85 },
+  bandKicker: { fontSize: fontSize.sm, fontWeight: fontWeight.bold },
   bandPrice: { fontFamily: fonts.display, fontSize: 40, lineHeight: 44, fontWeight: fontWeight.extrabold, letterSpacing: -1.2, fontVariant: ["tabular-nums"] },
   bandFoot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   bandCurrency: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, letterSpacing: 0.5 },
@@ -384,7 +425,7 @@ const useStyles = makeStyles((colors) => ({
   blockIcon: { position: "absolute", top: spacing.md, right: spacing.md },
   blockBig: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36, fontWeight: fontWeight.extrabold, letterSpacing: -1 },
   blockBigLong: { fontSize: 25, lineHeight: 30, letterSpacing: -0.6 },
-  blockLine: { flex: 1, fontSize: fontSize.caption, fontWeight: fontWeight.semibold, opacity: 0.9, lineHeight: fontSize.caption * 1.3, marginRight: spacing.xs },
+  blockLine: { flex: 1, fontSize: fontSize.caption, fontWeight: fontWeight.semibold, lineHeight: fontSize.caption * 1.3, marginRight: spacing.xs },
   bandArrow: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   island: { borderRadius: radius.lg, backgroundColor: colors.card, padding: spacing.sm, paddingBottom: spacing.sm + 4 },
   islandMap: { borderRadius: radius.md, backgroundColor: colors.scheme === "dark" ? "#0F2230" : "#E8F3F7", alignItems: "center", justifyContent: "center", overflow: "hidden", marginBottom: spacing.sm },

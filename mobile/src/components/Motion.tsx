@@ -214,29 +214,29 @@ export function useInView(ref: React.RefObject<any>, margin = "0px 0px -6% 0px")
   return seen;
 }
 
-// Rises, fades and settles into place when it scrolls into view. `from`
-// "right" slides it in sideways instead (cards in a horizontal rail).
+// Settles into place when it scrolls into view: a short rise with a fast
+// ease-out. Content is fully opaque from the first frame (never hidden
+// waiting for the reveal), so nothing goes missing if the in-view check never
+// fires. `from` "right" nudges it in sideways (cards in a horizontal row).
+// Keep it for signature pieces; plain rows and headings don't need it.
 export function Reveal({ delay = 0, from = "below", style, children }: { delay?: number; from?: "below" | "right"; style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
   const reduceMotion = useReducedMotion();
   const open = useContext(EntranceGate);
   const ref = useRef<any>(null);
   const seen = useInView(ref);
-  const v = useRef(new Animated.Value(0)).current;
+  const v = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
   useEffect(() => {
     if (reduceMotion) return v.setValue(1);
     if (!open || !seen) return;
-    Animated.spring(v, { toValue: 1, delay, speed: 9, bounciness: 5, useNativeDriver }).start();
+    Animated.timing(v, { toValue: 1, delay, duration: 520, easing: Easing.out(Easing.exp), useNativeDriver }).start();
   }, [reduceMotion, open, seen]);
-  const shift = v.interpolate({ inputRange: [0, 1], outputRange: [from === "right" ? 36 : 26, 0] });
+  const shift = v.interpolate({ inputRange: [0, 1], outputRange: [from === "right" ? 18 : 12, 0] });
   return (
     <Animated.View
       ref={ref}
       style={[
         style,
-        {
-          opacity: v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 1, 1] }),
-          transform: [from === "right" ? { translateX: shift } : { translateY: shift }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) }],
-        },
+        { transform: [from === "right" ? { translateX: shift } : { translateY: shift }] },
       ]}
     >
       {children}

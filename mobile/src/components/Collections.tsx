@@ -1,5 +1,5 @@
 import React from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { Image } from "expo-image";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Text } from "../i18n/Text";
@@ -8,20 +8,25 @@ import { makeStyles } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, fonts } from "../theme/theme";
 import Tap from "./Tap";
 import { Reveal } from "./Motion";
+import { CardRow } from "./HomeContent";
 
 // "Shop by moment": photo cards for the things people here look for at
 // certain times (dive season, a new flat, school starting). Each opens its
 // category. Content between the item rails, so Home isn't only grids.
-export default function Collections({ onOpen, horizontalPadding, cardWidth = 150 }: { onOpen: (c: Collection) => void; horizontalPadding: number; cardWidth?: number }) {
+export default function Collections({ onOpen, horizontalPadding, cardWidth = 150, grid }: { onOpen: (c: Collection) => void; horizontalPadding: number; cardWidth?: number; grid?: boolean }) {
   const styles = useStyles();
-  const h = Math.round(cardWidth * 1.25);
   return (
     <View style={styles.wrap}>
       <Text style={[styles.title, { paddingHorizontal: horizontalPadding }]}>Shop by moment</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: horizontalPadding, gap: spacing.sm + 4 }}>
-        {COLLECTIONS.map((c, i) => (
+      <CardRow
+        items={COLLECTIONS}
+        grid={grid}
+        pad={horizontalPadding}
+        cardWidth={cardWidth}
+        minWidth={140}
+        render={(c, i, width) => (
           <Reveal key={c.key} from="right" delay={i * 70}>
-          <Tap style={[styles.card, { width: cardWidth, height: h }]} onPress={() => onOpen(c)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`${c.title}. ${c.text}`}>
+          <Tap style={[styles.card, { width, height: Math.round(width * 1.25) }]} onPress={() => onOpen(c)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`${c.title}. ${c.text}`}>
             <Image source={c.photo} style={styles.photo} contentFit="cover" transition={150} accessible={false} />
             <View style={styles.fade} pointerEvents="none">
               <Svg width="100%" height="100%" preserveAspectRatio="none">
@@ -44,8 +49,8 @@ export default function Collections({ onOpen, horizontalPadding, cardWidth = 150
             </Text>
           </Tap>
           </Reveal>
-        ))}
-      </ScrollView>
+        )}
+      />
     </View>
   );
 }

@@ -261,11 +261,10 @@ export function EventCards({ style }: { style?: object }) {
           ) : (
             look && <Doodles color="#FFFFFF" icons={look.motifs} sparks={false} twinkle opacity={0.16} cell={62} seed={e.id.length + 3} />
           )}
-          {look && <View style={[styles.eventStripe, { backgroundColor: look.second }]} />}
           <View style={{ flex: 1, gap: 4 }}>
-            <Text style={styles.eventKicker}>On now · until {new Date(`${e.endsOn}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</Text>
             <Text style={styles.eventTitle}>{e.title}</Text>
             {!!e.subtitle && <Text style={styles.eventSub}>{e.subtitle}</Text>}
+            <Text style={styles.eventWhen}>Until {new Date(`${e.endsOn}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</Text>
           </View>
           <View style={styles.eventCta}>
             <Text style={[styles.eventCtaText, { color: accent }]}>Shop now</Text>
@@ -290,8 +289,7 @@ const useStyles = makeStyles((colors) => ({
   event: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md + 4, borderRadius: radius.lg, overflow: "hidden", minHeight: 110, ...cardShadow },
   eventImage: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   eventShade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.38)" },
-  eventStripe: { position: "absolute", left: 0, right: 0, bottom: 0, height: 4 },
-  eventKicker: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: "rgba(255,255,255,0.92)" },
+  eventWhen: { marginTop: 2, fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: "rgba(255,255,255,0.92)" },
   eventTitle: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: "#fff" },
   eventSub: { fontSize: fontSize.sm, color: "rgba(255,255,255,0.92)", lineHeight: 19 },
   eventCta: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 14, height: 40, borderRadius: 20, backgroundColor: "#fff" },

@@ -41,7 +41,7 @@ export default function Ribbon({
   }, [seg, speed, reduceMotion, x]);
 
   const translateX = x.interpolate({ inputRange: [0, 1], outputRange: reverse ? [-seg, 0] : [0, -seg] });
-  const line = words.join("  ✦  ") + "  ✦";
+  const line = words.join("   ·   ") + "   ·   ";
 
   return (
     <View style={[styles.wrap, { transform: [{ rotate: `${tilt}deg` }] }, style]} accessibilityLabel={words.join(". ")} accessible>

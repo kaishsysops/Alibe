@@ -127,7 +127,7 @@ export function AlibePayFlow({ compact = false }: { compact?: boolean }) {
             <View style={[styles.flowDot, { width: dot, height: dot, borderRadius: dot / 2 }, i === 1 && styles.flowDotOn]}>
               <Icon size={compact ? 14 : 17} color={i === 1 ? "#0A1A13" : PAY_MINT} strokeWidth={2.4} />
             </View>
-            <Text style={[styles.flowLabel, compact && { fontSize: 10 }]} numberOfLines={1}>
+            <Text style={[styles.flowLabel, compact && { fontSize: 11 }]} numberOfLines={1}>
               {label}
             </Text>
           </View>
@@ -184,7 +184,7 @@ const useStyles = makeStyles((colors) => ({
   promoGlow: { position: "absolute", right: -40, top: -120, width: 320, height: 320, borderRadius: 160, backgroundColor: "rgba(70,224,160,0.10)" },
   promoTop: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   newPill: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: PAY_MINT },
-  newPillText: { fontSize: 10, fontWeight: fontWeight.extrabold, color: "#0A1A13", letterSpacing: 0.8 },
+  newPillText: { fontSize: 11, fontWeight: fontWeight.extrabold, color: "#0A1A13", letterSpacing: 0.8 },
   promoTitle: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: "#fff", letterSpacing: -0.4, marginTop: 2 },
   promoCta: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start" },
   promoCtaText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: PAY_MINT },

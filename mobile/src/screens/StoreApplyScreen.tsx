@@ -95,9 +95,8 @@ export default function StoreApplyScreen() {
         <View style={[styles.hero, isDesktopWeb && styles.heroWide]}>
           <Doodles color={colors.primaryText} opacity={0.07} cell={60} seed={14} />
           <View style={[styles.heroCopy, isDesktopWeb && { flex: 1, alignSelf: "center" }]}>
-            <Text style={styles.kicker}>For registered businesses</Text>
             <Text style={styles.title}>Your shop,{"\n"}on every island.</Text>
-            <Text style={styles.lead}>A page with your name and logo, the Store badge, and room for everything you sell. This is how it will look.</Text>
+            <Text style={styles.lead}>For registered businesses. A page with your name and logo, the Store badge, and room for everything you sell. This is how it will look.</Text>
           </View>
           <StorefrontPreview name={name} logoUri={logo} width={isDesktopWeb ? 290 : 270} />
         </View>
@@ -243,7 +242,6 @@ const useStyles = makeStyles((colors) => ({
   hero: { alignItems: "center", gap: spacing.lg, padding: spacing.lg, borderRadius: radius.lg + 4, backgroundColor: colors.scheme === "dark" ? colors.card : colors.primaryTint, overflow: "hidden" },
   heroWide: { flexDirection: "row", padding: spacing.xl },
   heroCopy: { gap: spacing.xs + 2, alignSelf: "stretch" },
-  kicker: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: colors.primaryText },
   title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 35, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.8 },
   lead: { fontSize: fontSize.base, color: colors.textMuted, lineHeight: 21, maxWidth: 420 },
   steps: { flexDirection: "row", gap: spacing.xs, paddingVertical: spacing.sm },

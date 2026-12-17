@@ -132,7 +132,7 @@ export const radius = { sm: 10, md: 16, lg: 24, pill: 999 };
 // from here rather than using ad-hoc numbers, per standard UI type-scale
 // practice (e.g. 12/14/16/18/24/32).
 export const fontSize = {
-  micro: 10, // ultra-compact badges/ribbons only (e.g. "-23%", "NEW") — never body copy
+  micro: 11, // ultra-compact badges/ribbons only (e.g. "-23%", "NEW"), never body copy. 11px is the legibility floor.
   caption: 12, // meta text: ratings, sold count, location, timestamps, hints, helper text
   sm: 13, // secondary labels, chip text, form field labels
   base: 14, // default body text, card titles, list rows

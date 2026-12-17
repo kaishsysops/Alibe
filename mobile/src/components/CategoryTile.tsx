@@ -6,7 +6,7 @@ import { Text } from "../i18n/Text";
 import { LucideIcon } from "lucide-react-native";
 import { mediaUrl, thumbUrl } from "../api/client";
 import { makeStyles } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, readableOn } from "../theme/theme";
 import Tap from "./Tap";
 
 // Home category tile: a real photo from the category (instantly recognisable,
@@ -58,7 +58,7 @@ export default function CategoryTile({
   const source = image && !failed ? { uri: thumbUrl(image, 400) } : stock;
   const hasPhoto = !!source;
   return (
-    <Tap style={[styles.tile, { width: size, height: height ?? size, backgroundColor: color }]} onPress={onPress} scaleTo={0.93} accessibilityLabel={name}>
+    <Tap style={[styles.tile, { width: size, height: height ?? size, backgroundColor: readableOn(color, "#FFFFFF") }]} onPress={onPress} scaleTo={0.93} accessibilityLabel={name}>
       {/* The icon sits under the photo, so a slow or broken photo never leaves a blank tile. */}
       {/* Wide, short cards (Search) keep the icon in the corner, clear of the name. */}
       <View style={subtitle ? styles.iconCorner : styles.iconWrap}>
