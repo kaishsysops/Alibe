@@ -63,3 +63,11 @@ export function GoogleIcon({ size = 20 }: { size?: number }) {
     </Svg>
   );
 }
+
+export function TikTokIcon({ size = 20, color = "#111111" }: { size?: number; color?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.6c.27 0 .53.04.78.12V9.75a5.75 5.75 0 1 0 4.9 5.69V9.03a7.35 7.35 0 0 0 4.3 1.38V7.32a4.28 4.28 0 0 1-3.24-1.5z" fill={color} />
+    </Svg>
+  );
+}

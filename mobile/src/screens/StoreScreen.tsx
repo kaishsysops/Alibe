@@ -1,13 +1,16 @@
 import FollowButton from "../components/FollowButton";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, ActivityIndicator, RefreshControl, ScrollView } from "react-native";
+import { View, ActivityIndicator, RefreshControl, ScrollView, Linking } from "react-native";
 import { TextInput } from "../i18n/Text";
 import ListingCard from "../components/ListingCard";
 import { openState } from "../utils/storeHours";
 import { Text } from "../i18n/Text";
 import { Image } from "expo-image";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { Store as StoreIcon, Share2, Calendar, MapPin, Pencil, Package, Search, X } from "lucide-react-native";
+import { Store as StoreIcon, Share2, Calendar, MapPin, Pencil, Package, Search, X, Navigation, Globe } from "lucide-react-native";
+import { useToast } from "../components/Toast";
+import { FacebookIcon, InstagramIcon, TikTokIcon } from "../components/BrandIcons";
+import { directionsUrl, socialLabel, socialUrl, SocialKey } from "../utils/storeLinks";
 import { api, errorMessage, mediaUrl, thumbUrl, StorePage } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import ScreenHeader from "../components/ScreenHeader";
@@ -29,7 +32,11 @@ const fill = { position: "absolute" as const, top: 0, left: 0, right: 0, bottom:
 // alibe.online/store/:slug: an approved store with a live Store plan. It
 // reads like the shop's own page: banner, logo and name, what it's about,
 // the store's own numbers (never the owner's), then everything for sale.
+const SOCIAL_ICONS: Record<SocialKey, React.ComponentType<{ size?: number; color?: string }>> = { instagram: InstagramIcon, tiktok: TikTokIcon, facebook: FacebookIcon, website: Globe };
+const SOCIAL_NAMES: Record<SocialKey, string> = { instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", website: "Website" };
+
 export default function StoreScreen() {
+  const toast = useToast();
   const styles = useStyles();
   const { colors } = useTheme();
   const navigation = useNavigation<any>();
@@ -64,6 +71,7 @@ export default function StoreScreen() {
   const contact = page?.store.contact;
   // Phones fold a long About to three lines; wide screens have room for it all.
   const hours = openState(page?.store.hours);
+  const socials = (["instagram", "tiktok", "facebook", "website"] as SocialKey[]).flatMap((k) => (page?.store.social?.[k] ? [[k, page.store.social[k]!] as [SocialKey, string]] : []));
   // The owner's picks lead; the grid below holds everything else.
   const pinned = useMemo(() => (page ? page.pinnedIds.map((id) => page.listings.find((l) => l.id === id)).filter((l): l is NonNullable<typeof l> => !!l) : []), [page]);
   // Categories in this store, most items first (chips only when there's a choice).
@@ -119,12 +127,18 @@ export default function StoreScreen() {
               <Text style={styles.meta}>Since {since}</Text>
             </View>
           </View>
-          {!!page.store.address && (
-            <View style={styles.metaItem}>
-              <MapPin size={13} color={colors.textMuted} />
-              <Text style={styles.meta}>{page.store.address}</Text>
-            </View>
-          )}
+          {!!page.store.address &&
+            (page.store.location ? (
+              <Tap style={styles.metaItem} onPress={openDirections} scaleTo={0.97} accessibilityLabel={`Directions to ${page.store.address}`}>
+                <MapPin size={13} color={colors.primaryText} />
+                <Text style={[styles.meta, styles.metaLink]}>{page.store.address}</Text>
+              </Tap>
+            ) : (
+              <View style={styles.metaItem}>
+                <MapPin size={13} color={colors.textMuted} />
+                <Text style={styles.meta}>{page.store.address}</Text>
+              </View>
+            ))}
           {!!hours && (
             <View style={styles.metaItem}>
               <View style={[styles.openDot, { backgroundColor: hours.open ? colors.success : colors.textMuted }]} />
@@ -158,6 +172,21 @@ export default function StoreScreen() {
         </View>
       ) : null}
       </View>
+      {socials.length > 0 && (
+        <View style={styles.socialRow}>
+          {socials.map(([key, value]) => {
+            const Icon = SOCIAL_ICONS[key];
+            return (
+              <Tap key={key} style={styles.socialChip} onPress={() => Linking.openURL(socialUrl(key, value)).catch(() => {})} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`${SOCIAL_NAMES[key]}: ${socialLabel(key, value)}`}>
+                <Icon size={16} color={key === "tiktok" || key === "website" ? colors.text : undefined} />
+                <Text style={styles.socialText} numberOfLines={1}>
+                  {socialLabel(key, value)}
+                </Text>
+              </Tap>
+            );
+          })}
+        </View>
+      )}
       {mine && contact && !hasContactOptions(contact) && (
         <Tap style={styles.ownerNote} onPress={() => navigation.navigate("EditStore")} scaleTo={0.98}>
           <Text style={styles.ownerNoteText}>Add the store's phone or WhatsApp so customers can reach you without seeing your personal profile.</Text>
@@ -208,6 +237,10 @@ export default function StoreScreen() {
     </View>
   ) : null;
 
+  function openDirections() {
+    if (page?.store.location) Linking.openURL(directionsUrl(page.store.location)).catch(() => toast.error("Couldn't open maps. Please try again."));
+  }
+
   function actions() {
     if (!page) return null;
     return (
@@ -221,6 +254,12 @@ export default function StoreScreen() {
           <View style={{ flex: isDesktopWeb ? undefined : 1 }}>
             <FollowButton sellerId={page.owner.id} name={page.store.name} />
           </View>
+        )}
+        {!!page.store.location && (
+          <Tap style={styles.directions} onPress={openDirections} scaleTo={0.97} accessibilityLabel="Directions to the store">
+            <Navigation size={16} color={colors.text} />
+            <Text style={styles.directionsText}>Directions</Text>
+          </Tap>
         )}
         <Tap style={styles.secondary} onPress={() => setShareOpen(true)} scaleTo={0.95} accessibilityLabel="Share this store">
           <Share2 size={18} color={colors.text} />
@@ -280,6 +319,12 @@ const useStyles = makeStyles((colors) => ({
   ownerNoteText: { fontSize: fontSize.sm, color: colors.text, lineHeight: 19 },
   sectionRow: { flexDirection: "row", alignItems: "baseline", gap: spacing.sm, marginTop: spacing.sm },
   section: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  metaLink: { color: colors.primaryText, fontWeight: fontWeight.semibold, textDecorationLine: "underline" },
+  directions: { flexDirection: "row", gap: 6, height: 44, paddingHorizontal: spacing.md, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: "center", justifyContent: "center" },
+  directionsText: { color: colors.text, fontWeight: fontWeight.bold, fontSize: fontSize.base },
+  socialRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  socialChip: { flexDirection: "row", alignItems: "center", gap: 7, height: 38, maxWidth: 260, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
+  socialText: { flexShrink: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
   openDot: { width: 8, height: 8, borderRadius: 4, marginHorizontal: 2.5 },
   searchBox: { flexDirection: "row", alignItems: "center", gap: spacing.sm, height: 46, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   searchInput: { flex: 1, height: "100%", fontSize: fontSize.base, color: colors.text, outlineStyle: "none" as any },

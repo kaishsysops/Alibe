@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { View, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
+import { View, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, Linking } from "react-native";
 import { Text, TextInput } from "../i18n/Text";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Camera, ExternalLink, Landmark, MapPin, Phone, Pin, Store as StoreIcon } from "lucide-react-native";
-import { api, errorMessage, Listing, mediaUrl, StoreBank, StoreProfile, StoreRecord, uploadMedia } from "../api/client";
+import { Camera, ExternalLink, Globe, Landmark, LocateFixed, MapPin, MapPinned, Phone, Pin, Store as StoreIcon } from "lucide-react-native";
+import { FacebookIcon, InstagramIcon, TikTokIcon } from "../components/BrandIcons";
+import { directionsUrl } from "../utils/storeLinks";
+import { api, errorMessage, Listing, mediaUrl, StoreBank, StorePin, StoreProfile, StoreRecord, StoreSocial, uploadMedia } from "../api/client";
 import Switch from "../components/Switch";
 import { ListingImage } from "../components/ListingCard";
 import { DAY_NAMES, HOURS_PATTERN } from "../utils/storeHours";
@@ -29,6 +31,15 @@ const BANKS = ["BML", "MIB", "CBM", "SBI", "HBL", "MCB"];
 type Day = { open: boolean; from: string; to: string };
 const DEFAULT_DAY: Day = { open: true, from: "09:00", to: "22:00" };
 const MAX_PINS = 3;
+const SOCIAL_FIELDS: Array<{ key: keyof StoreSocial; label: string; placeholder: string; Icon: React.ComponentType<{ size?: number; color?: string }> }> = [
+  { key: "instagram", label: "Instagram", placeholder: "@yourstore", Icon: InstagramIcon },
+  { key: "tiktok", label: "TikTok", placeholder: "@yourstore", Icon: TikTokIcon },
+  { key: "facebook", label: "Facebook page", placeholder: "facebook.com/yourstore", Icon: FacebookIcon },
+  { key: "website", label: "Website", placeholder: "yourstore.mv", Icon: Globe },
+];
+// The browser can find the owner; the native apps would need a location
+// permission the app doesn't ask for, so they use the map link instead.
+const canLocate = Platform.OS === "web" && typeof navigator !== "undefined" && !!navigator.geolocation;
 
 // Seller account > Edit store: the store's own face and contacts. The page is
 // laid out like the store page itself, so the banner and logo are edited in
@@ -52,6 +63,42 @@ export default function EditStoreScreen() {
   const [bank, setBank] = useState<StoreBank>({ bankName: "BML", accountName: "", accountNumber: "" });
   const [items, setItems] = useState<Listing[]>([]);
   const [pins, setPins] = useState<string[]>([]);
+  const [pin, setPin] = useState<StorePin | null>(null);
+  const [pinLink, setPinLink] = useState("");
+  const [pinBusy, setPinBusy] = useState(false);
+  const [social, setSocial] = useState<StoreSocial>({ instagram: null, tiktok: null, facebook: null, website: null });
+
+  const findPin = async () => {
+    if (!pinLink.trim() || pinBusy) return;
+    setPinBusy(true);
+    try {
+      setPin(await api.storeMapPin(pinLink.trim()));
+      setPinLink("");
+      haptics.success();
+    } catch (e) {
+      haptics.error();
+      toast.error(errorMessage(e, "Couldn't read that link. Please try again."));
+    } finally {
+      setPinBusy(false);
+    }
+  };
+  const useHere = () => {
+    setPinBusy(true);
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        setPinBusy(false);
+        const here = { lat: p.coords.latitude, lng: p.coords.longitude };
+        if (here.lat < -1.5 || here.lat > 8.5 || here.lng < 71.5 || here.lng > 74.5) return toast.error("You don't seem to be in the Maldives right now. Paste your shop's Google Maps link instead.");
+        setPin(here);
+        haptics.success();
+      },
+      () => {
+        setPinBusy(false);
+        toast.error("Couldn't get your location. Allow location for Alibe in your browser, or paste a Google Maps link.");
+      },
+      { enableHighAccuracy: true, timeout: 15000 }
+    );
+  };
 
   useEffect(() => {
     api
@@ -66,6 +113,8 @@ export default function EditStoreScreen() {
           setDays(s.hours.map((h) => (h ? { open: true, from: h.slice(0, 5), to: h.slice(6, 11) } : { ...DEFAULT_DAY, open: false })));
         }
         setPins(s.pinnedListingIds ?? []);
+        if (s.latitude != null && s.longitude != null) setPin({ lat: s.latitude, lng: s.longitude });
+        setSocial({ instagram: s.instagram, tiktok: s.tiktok, facebook: s.facebook, website: s.website });
         // The store's items, to pick pins from (only once its page is open).
         api.storePage(s.slug).then((p) => setItems(p.listings)).catch(() => {});
       })
@@ -104,6 +153,8 @@ export default function EditStoreScreen() {
         ...form,
         hours: hoursOn ? days.map((d) => (d.open ? `${d.from}-${d.to}` : null)) : null,
         pinnedListingIds: pins,
+        location: pin,
+        ...social,
         ...(bankMode === "edit" ? { bank } : bankMode === "remove" ? { bank: null } : {}),
       });
       setStore(updated);
@@ -208,12 +259,53 @@ export default function EditStoreScreen() {
               accessibilityLabel="About the store"
             />
           </View>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Where to find you</Text>
           <View style={styles.field}>
             <Text style={styles.label}>Address</Text>
             <View style={styles.inputRow}>
               <MapPin size={17} color={colors.textMuted} />
               <TextInput style={styles.inputBare} value={form.address ?? ""} onChangeText={(t) => set({ address: t })} placeholder="e.g. Majeedhee Magu, Malé" placeholderTextColor={colors.textMuted} maxLength={100} accessibilityLabel="Store address" />
             </View>
+          </View>
+          <View style={styles.field}>
+            <Text style={styles.label}>Map pin</Text>
+            {pin ? (
+              <View style={styles.account}>
+                <MapPinned size={18} color={colors.success} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.accountText}>Pin set</Text>
+                  <Text style={styles.hint}>Buyers get a Directions button.</Text>
+                </View>
+                <Tap onPress={() => Linking.openURL(directionsUrl(pin)).catch(() => {})} scaleTo={0.95}>
+                  <Text style={styles.link}>Check</Text>
+                </Tap>
+                <Tap onPress={() => setPin(null)} scaleTo={0.95}>
+                  <Text style={[styles.link, { color: colors.danger }]}>Remove</Text>
+                </Tap>
+              </View>
+            ) : (
+              <View style={{ gap: spacing.sm }}>
+                <Text style={styles.hint}>In Google Maps, tap your shop, then Share, then Copy link, and paste it here.</Text>
+                <View style={styles.inputRow}>
+                  <MapPin size={17} color={colors.textMuted} />
+                  <TextInput style={styles.inputBare} value={pinLink} onChangeText={setPinLink} onSubmitEditing={findPin} placeholder="Paste a Google Maps link" placeholderTextColor={colors.textMuted} autoCapitalize="none" autoCorrect={false} returnKeyType="done" accessibilityLabel="Google Maps link to your shop" />
+                  {!!pinLink.trim() && (
+                    <Tap onPress={findPin} scaleTo={0.95} disabled={pinBusy}>
+                      {pinBusy ? <ActivityIndicator size="small" color={colors.primaryText} /> : <Text style={styles.link}>Add pin</Text>}
+                    </Tap>
+                  )}
+                </View>
+                {canLocate && (
+                  <Tap style={styles.secondaryButton} onPress={useHere} scaleTo={0.97} disabled={pinBusy}>
+                    <LocateFixed size={17} color={colors.text} />
+                    <Text style={styles.secondaryText}>Use where I am now</Text>
+                  </Tap>
+                )}
+              </View>
+            )}
           </View>
         </View>
 
@@ -241,6 +333,20 @@ export default function EditStoreScreen() {
               </Tap>
             ) : null
           )}
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Find us online</Text>
+          <Text style={styles.cardText}>Shown as links on your store page. Paste a name or a link, either works.</Text>
+          {SOCIAL_FIELDS.map(({ key, label, placeholder, Icon }) => (
+            <View key={key} style={styles.field}>
+              <Text style={styles.label}>{label}</Text>
+              <View style={styles.inputRow}>
+                <Icon size={17} color={key === "tiktok" || key === "website" ? colors.text : undefined} />
+                <TextInput style={styles.inputBare} value={social[key] ?? ""} onChangeText={(t) => setSocial((x) => ({ ...x, [key]: t }))} placeholder={placeholder} placeholderTextColor={colors.textMuted} autoCapitalize="none" autoCorrect={false} keyboardType={key === "website" ? "url" : "default"} maxLength={300} accessibilityLabel={label} />
+              </View>
+            </View>
+          ))}
         </View>
 
         <View style={styles.card}>

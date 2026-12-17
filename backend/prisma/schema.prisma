@@ -739,6 +739,14 @@ model Store {
   // Opening hours: "HH:MM-HH:MM" per weekday, 0 = Sunday; null = closed that day.
   // The whole field null: hours not set (no Open now label).
   hours              Json?
+  // Map pin for directions (Maldives only).
+  latitude           Float?
+  longitude          Float?
+  // Social links: Instagram and TikTok handles, a Facebook page path, a website.
+  instagram          String?
+  tiktok             String?
+  facebook           String?
+  website            String?
   // Up to 3 items shown first on the store page.
   pinnedListingIds   String[]    @default([])
   registrationNumber String

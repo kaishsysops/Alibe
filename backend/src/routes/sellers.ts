@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
+import { coordsFromLink, facebookPath, inMaldives, instagramHandle, tiktokHandle, websiteUrl } from "../storeLinks.js";
 import { prisma } from "../db.js";
 import { safeRouter, normalizePhone, PHONE_REGEX } from "../http.js";
 import { moneySettings } from "../money.js";
@@ -231,6 +232,16 @@ const optionalPhone = z
   .optional()
   .transform((v) => (v ? normalizePhone(v) : null))
   .refine((v) => v === null || PHONE_REGEX.test(v), "phone");
+function socialField(clean: (v: string) => string | null) {
+  return z
+    .string()
+    .max(300)
+    .nullable()
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v?.trim() ? clean(v) ?? false : null))
+    .refine((v) => v !== false)
+    .transform((v) => v as string | null | undefined);
+}
 const storeProfileSchema = z.object({
   // A store always keeps a logo: null or missing leaves the current one.
   logoUrl: uploadPath.nullable().optional(),
@@ -256,6 +267,27 @@ const storeProfileSchema = z.object({
     .nullable()
     .optional(),
   pinnedListingIds: z.array(z.string().max(40)).max(3).optional(),
+  // Left out: unchanged. null: no pin.
+  location: z
+    .object({ lat: z.number().finite(), lng: z.number().finite() })
+    .refine((p) => inMaldives(p.lat, p.lng))
+    .nullable()
+    .optional(),
+  // Pasted however the owner has it: @handle, handle or link. Empty clears.
+  instagram: socialField(instagramHandle),
+  tiktok: socialField(tiktokHandle),
+  facebook: socialField(facebookPath),
+  website: socialField(websiteUrl),
+});
+
+// A pasted map link (or "4.17, 73.51") to a pin, so the owner can check it
+// before saving.
+sellersRouter.get("/store/map-pin", async (req, res) => {
+  const link = String(req.query.link ?? "").slice(0, 2000);
+  const pin = link ? await coordsFromLink(link) : null;
+  if (!pin) return res.status(400).json({ error: "Couldn't find a place in that link. In Google Maps, tap your shop, then Share, then Copy link, and paste it here." });
+  if (!inMaldives(pin.lat, pin.lng)) return res.status(400).json({ error: "That place isn't in the Maldives. Check the link and try again." });
+  res.json(pin);
 });
 
 sellersRouter.put("/store", async (req, res) => {
@@ -271,12 +303,17 @@ sellersRouter.put("/store", async (req, res) => {
       bank: "Check the bank account: choose the bank, the name on the account, and the number (digits only).",
       hours: "Check the opening hours: a start and end time for each open day.",
       pinnedListingIds: "You can pin up to 3 items.",
+      location: "That pin isn't in the Maldives. Paste the link to your shop on Google Maps.",
+      instagram: "Check the Instagram name: letters, numbers, dots and underscores, like redwave.mv.",
+      tiktok: "Check the TikTok name: letters, numbers, dots and underscores, like redwave.mv.",
+      facebook: "Check the Facebook page: paste its link, like facebook.com/redwave.mv.",
+      website: "Check the website address, like redwave.mv.",
     };
     return res.status(400).json({ error: messages[field] ?? "Please check the details and try again." });
   }
   const store = await prisma.store.findUnique({ where: { userId: req.userId! } });
   if (!store) return res.status(404).json({ error: "Register your store first." });
-  const { logoUrl, bank, hours, pinnedListingIds, ...rest } = parsed.data;
+  const { logoUrl, bank, hours, pinnedListingIds, location, ...rest } = parsed.data;
   // Pins: only the store's own items that are for sale, in the order given.
   let pins: string[] | undefined;
   if (pinnedListingIds) {
@@ -295,6 +332,7 @@ sellersRouter.put("/store", async (req, res) => {
       ...(parsed.data.bannerUrl === undefined ? { bannerUrl: store.bannerUrl } : {}),
       ...(hours !== undefined ? { hours: hours ?? Prisma.DbNull } : {}),
       ...(pins ? { pinnedListingIds: pins } : {}),
+      ...(location !== undefined ? { latitude: location?.lat ?? null, longitude: location?.lng ?? null } : {}),
       ...(bankChanged ? { bankName: bank?.bankName ?? null, bankAccountName: bank?.accountName ?? null, bankAccountNumber: bank?.accountNumber ?? null, bankChangedAt: new Date() } : {}),
     },
   });
@@ -337,6 +375,8 @@ storesRouter.get("/:slug", async (req, res) => {
       // The store's own numbers; the owner's personal ones are never shown here.
       contact: { phone: store.phone, whatsapp: store.whatsapp, viber: store.viber },
       hours: store.hours ?? null,
+      location: store.latitude != null && store.longitude != null ? { lat: store.latitude, lng: store.longitude } : null,
+      social: { instagram: store.instagram, tiktok: store.tiktok, facebook: store.facebook, website: store.website },
     },
     // Pinned items, in the owner's order (only ones still for sale).
     pinnedIds: store.pinnedListingIds.filter((id) => listings.some((l) => l.id === id)),
