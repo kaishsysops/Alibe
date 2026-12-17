@@ -526,6 +526,8 @@ export type SiteNow = {
   alibePay?: { launched: boolean; promo: boolean; verifiedSellers?: boolean; feeTiers?: Array<{ upTo: number | null; percent: number }>; feeMinimum?: number };
   // Admin feature switches (Admin > Features).
   features?: Features;
+  // The order of Home's sections (Admin > Home layout).
+  homeLayout?: Array<{ key: string; on: boolean }>;
 };
 export type AlibePaySettings = { launched: boolean; verifiedSellers: boolean; launchedAt: string | null };
 export type SellerApplicationItem = {
@@ -846,6 +848,9 @@ export const api = {
     request<{ items: IbayItem[]; total: number; hasMore: boolean; showcaseOn: boolean }>(`/admin/ibay?q=${encodeURIComponent(q)}&page=${page}`),
   adminFeatures: () => request<Features>("/admin/features"),
   saveAdminFeatures: (f: Features) => request<Features>("/admin/features", { method: "PUT", body: JSON.stringify(f) }),
+  adminHomeLayout: () => request<{ layout: Array<{ key: string; on: boolean }>; recommended: Array<{ key: string; on: boolean }> }>("/admin/home-layout"),
+  saveAdminHomeLayout: (layout: Array<{ key: string; on: boolean }>) =>
+    request<{ layout: Array<{ key: string; on: boolean }>; recommended: Array<{ key: string; on: boolean }> }>("/admin/home-layout", { method: "PUT", body: JSON.stringify({ layout }) }),
   setIbayShowcase: (on: boolean) => request<{ showcaseOn: boolean }>("/admin/ibay/showcase", { method: "POST", body: JSON.stringify({ on }) }),
   hideIbayItem: (id: string, hidden: boolean) => request<void>(`/admin/ibay/${id}/hide`, { method: "POST", body: JSON.stringify({ hidden }) }),
   ibayItems: (filters: IbayFilters, page: number, limit?: number) => {

@@ -7,6 +7,7 @@ import { createStaffInvite } from "../staffInvites.js";
 import { notifyUser } from "../push.js";
 import { SHOWCASE_KEY, isShowcaseOn } from "./ibay.js";
 import { features, featuresSchema, saveFeatures } from "../features.js";
+import { homeLayout, homeLayoutSchema, saveHomeLayout, DEFAULT_HOME_LAYOUT } from "../homeLayout.js";
 import { MONEY_KEY, moneySettings } from "../money.js";
 import { alibePaySchema, alibePaySettings, saveAlibePay } from "../alibePay.js";
 import { ratingsFor } from "../serializers.js";
@@ -154,6 +155,17 @@ adminRouter.put("/features", async (req, res) => {
   const parsed = featuresSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Please try that again." });
   res.json(await saveFeatures(parsed.data));
+});
+
+// The order of Home's sections (src/homeLayout.ts).
+adminRouter.get("/home-layout", async (_req, res) => {
+  res.json({ layout: await homeLayout(), recommended: DEFAULT_HOME_LAYOUT });
+});
+
+adminRouter.put("/home-layout", async (req, res) => {
+  const parsed = homeLayoutSchema.safeParse(req.body?.layout);
+  if (!parsed.success) return res.status(400).json({ error: "Please try that again." });
+  res.json({ layout: await saveHomeLayout(parsed.data), recommended: DEFAULT_HOME_LAYOUT });
 });
 
 const showcaseSchema = z.object({ on: z.boolean() });

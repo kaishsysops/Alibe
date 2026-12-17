@@ -2,6 +2,8 @@ import { openSignIn } from "../hooks/useSignInGate";
 import Collections from "../components/Collections";
 import { ListingImage } from "../components/ListingCard";
 import { CATEGORY_PHOTOS } from "../content/photos";
+import { HomeSectionKey, normalizeHomeLayout } from "../content/homeLayout";
+import { useSite } from "../api/SiteContext";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, ScrollView, RefreshControl, Image, Pressable, Animated } from "react-native";
 import { Text } from "../i18n/Text";
@@ -67,6 +69,8 @@ export default function HomeScreen() {
   };
   // New items from sellers and stores this person follows.
   const [fromFollowed, setFromFollowed] = useState<Listing[]>([]);
+  const site = useSite();
+  const homeLayout = useMemo(() => normalizeHomeLayout(site.homeLayout), [site.homeLayout]);
   useFocusEffect(
     useCallback(() => {
       if (!user) return setFromFollowed([]);
@@ -224,6 +228,95 @@ export default function HomeScreen() {
   );
 
   // Desktop web
+  // Home's sections in the order admins set (Admin > Home layout). The same
+  // list drives the phone and desktop layouts; each knows its own sizes.
+  const renderSections = (desktop: boolean, gridW: number) => {
+    const pad = desktop ? 0 : gutter;
+    const m = desktop ? {} : { marginHorizontal: gutter };
+    const rail = (r: (typeof railsByCategory)[number] | undefined) =>
+      r ? (
+        <HomeRail
+          key={r.category.id}
+          title={r.category.name}
+          data={r.items}
+          onPressItem={goToProduct}
+          onSeeAll={() => seeAllInCategory(r.category)}
+          horizontalPadding={pad}
+          {...(desktop ? { cardWidth: 180 } : {})}
+        />
+      ) : null;
+    const spot = railsByCategory[3];
+    const section = (key: HomeSectionKey): React.ReactNode => {
+      switch (key) {
+        case "announcements":
+          return (
+            <>
+              <SiteBanners place="home" style={[m, { marginTop: spacing.md }]} />
+              <EventCards style={[m, { marginTop: spacing.md }]} />
+              <AlibePayLaunchPromo style={[m, { marginTop: spacing.md }]} />
+            </>
+          );
+        case "tip":
+          return <FirstTimeTip id="home" title="New to Alibe?" text="Find something you like, message the seller, and pay when it's in your hands." topic="start" style={[m, { marginTop: spacing.md }]} />;
+        case "followed":
+          return fromFollowed.length > 0 ? <HomeRail title="From sellers you follow" data={fromFollowed.slice(0, 12)} onPressItem={goToProduct} horizontalPadding={pad} {...(desktop ? { cardWidth: 180 } : {})} /> : null;
+        case "recent":
+          return recentlyViewed.length >= 2 ? <HomeRail title="Recently viewed" data={recentlyViewed.slice(0, 12)} onPressItem={goToProduct} horizontalPadding={pad} {...(desktop ? { cardWidth: 180 } : {})} /> : null;
+        case "rail1":
+        case "rail2":
+        case "rail3":
+        case "rail4":
+        case "rail5":
+        case "rail6":
+          return rail(railsByCategory[Number(key.slice(4)) - 1]);
+        case "moreRails":
+          return <>{railsByCategory.slice(6).map((r) => rail(r))}</>;
+        case "ad":
+          return <AdBanner horizontalPadding={pad} />;
+        case "ways":
+          return <WaysToShop pad={pad} onOpen={openQuickPick} {...(desktop ? { cardWidth: 190 } : {})} />;
+        case "moments":
+          return <Collections onOpen={openCollection} horizontalPadding={pad} {...(desktop ? { cardWidth: 180 } : {})} />;
+        case "priceBands":
+          return <PriceBands pad={pad} onOpen={openPriceBand} {...(desktop ? { cardWidth: 200 } : {})} />;
+        case "islands":
+          return <ShopByIsland pad={pad} onOpen={openAtoll} {...(desktop ? { cardWidth: 150 } : {})} />;
+        case "spotlight":
+          return spot ? (
+            <ContentCard
+              title={spot.category.name}
+              subtitle={`${spot.items.length}+ listings across the islands`}
+              ctaLabel="Explore"
+              image={spot.items.find((l) => l.images[0])?.images[0] ?? CATEGORY_PHOTOS[spot.category.slug]}
+              onPress={() => seeAllInCategory(spot.category)}
+              horizontalPadding={pad}
+            />
+          ) : null;
+        case "condition":
+          return <ConditionBlocks pad={pad} onOpen={openQuickPick} {...(desktop ? { cardWidth: 200 } : {})} />;
+        case "sellCard":
+          return <ContentCard title="Sell it this afternoon" subtitle="Add a photo and a price. Buyers can reach you right away." ctaLabel="Start selling" image={SELL_IMAGE} onPress={() => navigation.navigate("SellTab")} horizontalPadding={pad} />;
+        case "fresh":
+          return (
+            <>
+              <Text style={[styles.sectionTitle, { paddingHorizontal: pad, marginTop: spacing.md }]}>Fresh listings</Text>
+              <StaticProductGrid data={latest.slice(0, desktop ? 24 : 20)} onPressItem={goToProduct} containerWidth={gridW} horizontalPadding={pad} />
+              <Tap style={[styles.moreButton, m]} onPress={() => goToSearch({})}>
+                <Text style={styles.moreButtonText}>{totalListings > 0 ? `See all ${totalListings.toLocaleString("en-US")} listings` : "See all listings"}</Text>
+              </Tap>
+            </>
+          );
+        case "premium":
+          return <PremiumPromo variant="banner" style={[m, { marginVertical: spacing.md }]} />;
+        case "shopPitch":
+          return <ShopPitch pad={pad} wide={desktop} />;
+        case "guides":
+          return <Guides pad={pad} {...(desktop ? { cardWidth: 320 } : {})} />;
+      }
+    };
+    return homeLayout.filter((s) => s.on).map((s) => <React.Fragment key={s.key}>{section(s.key)}</React.Fragment>);
+  };
+
   if (isDesktopWeb) {
     const gridWidth = contentWidth - SIDEBAR_WIDTH - spacing.lg;
     return (
@@ -309,33 +402,7 @@ export default function HomeScreen() {
                   failed ? listingsError : emptyMarket
                 ) : (
                   <>
-                    <AdBanner />
-                    <SiteBanners place="home" style={{ marginTop: spacing.md }} />
-                    <EventCards style={{ marginTop: spacing.md }} />
-                    <AlibePayLaunchPromo style={{ marginTop: spacing.md }} />
-                    <FirstTimeTip id="home" title="New to Alibe?" text="Find something you like, message the seller, and pay when it's in your hands." topic="start" style={{ marginTop: spacing.md }} />
-                    {railsByCategory.slice(0, 3).map(({ category, items }, i) => (
-                      <React.Fragment key={category.id}>
-                      <HomeRail
-                        title={category.name}
-                        data={items}
-                        onPressItem={goToProduct}
-                        onSeeAll={() => seeAllInCategory(category)}
-                        horizontalPadding={0}
-                        cardWidth={180}
-                      />
-                      {i === 0 && <Collections onOpen={openCollection} horizontalPadding={0} cardWidth={180} />}
-                      {i === 1 && <PremiumPromo variant="banner" style={{ marginBottom: spacing.md }} />}
-                      {i === 1 && <PriceBands pad={0} onOpen={openPriceBand} cardWidth={200} />}
-                      {i === 0 && <WaysToShop pad={0} onOpen={openQuickPick} cardWidth={190} />}
-                      {i === 2 && <ShopByIsland pad={0} onOpen={openAtoll} cardWidth={150} />}
-                      </React.Fragment>
-                    ))}
-                    <Text style={[styles.sectionTitle, { marginTop: spacing.md }]}>Fresh listings</Text>
-                    <StaticProductGrid data={latest.slice(0, 24)} onPressItem={goToProduct} containerWidth={gridWidth} horizontalPadding={0} />
-                    <ConditionBlocks pad={0} onOpen={openQuickPick} cardWidth={200} />
-                    <ShopPitch pad={0} wide />
-                    <Guides pad={0} cardWidth={320} />
+                    {renderSections(true, gridWidth)}
                     <HomeSignoff onSell={() => navigation.navigate("SellTab")} />
                   </>
                 )}
@@ -471,57 +538,7 @@ export default function HomeScreen() {
           failed ? listingsError : emptyMarket
         ) : (
           <>
-            {fromFollowed.length > 0 && (
-              <HomeRail title="From sellers you follow" data={fromFollowed.slice(0, 12)} onPressItem={goToProduct} horizontalPadding={gutter} />
-            )}
-            {recentlyViewed.length >= 2 && (
-              <HomeRail title="Recently viewed" data={recentlyViewed.slice(0, 12)} onPressItem={goToProduct} horizontalPadding={gutter} />
-            )}
-            <AdBanner horizontalPadding={gutter} />
-            <SiteBanners place="home" style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
-            <EventCards style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
-            <AlibePayLaunchPromo style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
-            <FirstTimeTip id="home" title="New to Alibe?" text="Find something you like, message the seller, and pay when it's in your hands." topic="start" style={{ marginHorizontal: gutter, marginTop: spacing.md }} />
-            {railsByCategory.map(({ category, items }, i) => (
-              <React.Fragment key={category.id}>
-                <HomeRail title={category.name} data={items} onPressItem={goToProduct} onSeeAll={() => seeAllInCategory(category)} horizontalPadding={gutter} />
-                {/* Sellers' Premium pitch waits until after the first two rails, so
-                    the top of Home is items, not a stack of promos. */}
-                {i === 0 && <Collections onOpen={openCollection} horizontalPadding={gutter} />}
-                {i === 1 && <PremiumPromo variant="banner" style={{ marginHorizontal: gutter, marginBottom: spacing.md }} />}
-                {i === 1 && <PriceBands pad={gutter} onOpen={openPriceBand} />}
-                {i === 2 && <ShopByIsland pad={gutter} onOpen={openAtoll} />}
-                {i === Math.min(3, railsByCategory.length - 1) && i !== 1 && <WaysToShop pad={gutter} onOpen={openQuickPick} />}
-                {i === 0 && (
-                  <ContentCard
-                    title="Sell it this afternoon"
-                    subtitle="Add a photo and a price. Buyers can reach you right away."
-                    ctaLabel="Start selling"
-                    image={SELL_IMAGE}
-                    onPress={() => navigation.navigate("SellTab")}
-                    horizontalPadding={gutter}
-                  />
-                )}
-                {i === 2 && railsByCategory[3] && (
-                  <ContentCard
-                    title={railsByCategory[3].category.name}
-                    subtitle={`${railsByCategory[3].items.length}+ listings across the islands`}
-                    ctaLabel="Explore"
-                    image={railsByCategory[3].items.find((l) => l.images[0])?.images[0] ?? CATEGORY_PHOTOS[railsByCategory[3].category.slug]}
-                    onPress={() => seeAllInCategory(railsByCategory[3].category)}
-                    horizontalPadding={gutter}
-                  />
-                )}
-              </React.Fragment>
-            ))}
-            <Text style={[styles.sectionTitle, { paddingHorizontal: gutter, marginTop: spacing.sm }]}>Fresh listings</Text>
-            <StaticProductGrid data={latest.slice(0, 20)} onPressItem={goToProduct} containerWidth={width} horizontalPadding={gutter} />
-            <Tap style={[styles.moreButton, { marginHorizontal: gutter }]} onPress={() => goToSearch({})}>
-              <Text style={styles.moreButtonText}>{totalListings > 0 ? `See all ${totalListings.toLocaleString("en-US")} listings` : "See all listings"}</Text>
-            </Tap>
-            <ConditionBlocks pad={gutter} onOpen={openQuickPick} />
-            <ShopPitch pad={gutter} />
-            <Guides pad={gutter} />
+            {renderSections(false, width)}
             <HomeSignoff onSell={() => navigation.navigate("SellTab")} horizontalPadding={gutter} />
           </>
         )}

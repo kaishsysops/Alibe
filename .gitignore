@@ -16,3 +16,7 @@ private
 .env.*
 !.env.example
 mobile/.localweb/
+
+# Native folders made by `expo prebuild` / scripts/iphone-free.sh (regenerated each build)
+mobile/ios/
+mobile/android/
