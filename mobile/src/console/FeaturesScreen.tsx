@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { ScrollView, Switch, View } from "react-native";
+import { ScrollView, View } from "react-native";
+import Switch from "../components/Switch";
 import { Text } from "../i18n/Text";
 import { Languages, LucideIcon } from "lucide-react-native";
 import { api, errorMessage, Features } from "../api/client";

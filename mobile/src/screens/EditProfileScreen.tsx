@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, ScrollView, ActivityIndicator, Switch, KeyboardAvoidingView, Platform } from "react-native";
+import { View, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
+import Switch from "../components/Switch";
 import { Text, TextInput } from "../i18n/Text";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

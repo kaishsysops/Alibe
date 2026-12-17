@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View, FlatList, Linking, Switch, ActivityIndicator } from "react-native";
+import { View, FlatList, Linking, ActivityIndicator } from "react-native";
+import Switch from "../components/Switch";
 import { Text, TextInput } from "../i18n/Text";
 import { ExternalLink, Search, Store } from "lucide-react-native";
 import { api, errorMessage, IbayItem } from "../api/client";

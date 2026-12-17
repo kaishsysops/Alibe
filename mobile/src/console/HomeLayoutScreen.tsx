@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, Switch, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
+import Switch from "../components/Switch";
 import { ArrowUp, ArrowDown, RotateCcw, Save } from "lucide-react-native";
 import { Text } from "../i18n/Text";
 import { api, errorMessage } from "../api/client";
