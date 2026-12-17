@@ -26,6 +26,7 @@
           bar.name = "apple-mobile-web-app-status-bar-style";
           bar.content = "black-translucent";
           document.head.appendChild(bar);
+          if (window.navigator.standalone) document.documentElement.className += " translucent-bar";
         } catch (e) {}
       })();
     </script>
@@ -35,6 +36,12 @@
       html,
       body {
         height: 100%;
+      }
+      /* Under a translucent status bar iOS sizes the page as if the bar still
+         took space, leaving a black strip at the bottom (and the tab bar too
+         high). Grow the page by the bar's height to fill the screen. */
+      html.translucent-bar {
+        height: calc(100% + env(safe-area-inset-top));
       }
       /* These styles disable body scrolling if you are using <ScrollView> */
       body {
