@@ -4,13 +4,14 @@ import { Text } from "../i18n/Text";
 import { useLinkTo, useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Image } from "expo-image";
-import { Moon, Star, Flag, PartyPopper, Info, CheckCircle2, AlertTriangle, Sparkles, Sparkle, Gift, Waves, X, ArrowRight, LucideIcon } from "lucide-react-native";
+import { Moon, MoonStar, Star, Flag, Info, CheckCircle2, AlertTriangle, Sparkles, Sparkle, Gift, Waves, X, ArrowRight, LucideIcon } from "lucide-react-native";
 import { Banner, mediaUrl, SeasonTheme } from "../api/client";
 import { useSite } from "../api/SiteContext";
 import Tap from "./Tap";
 import Doodles from "./Doodles";
 import { Pop, Reveal, Nudge } from "./Motion";
 import { useConfetti } from "./Confetti";
+import Fireworks, { FireworkIcon, Harbour } from "./Fireworks";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { haptics } from "../utils/haptics";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
@@ -29,6 +30,14 @@ type Look = {
   motifs: LucideIcon[];
   greeting: string;
   name: string;
+  /** Fireworks over the top of Home, in these colours (light page, dark page). */
+  bursts?: { light: string[]; dark: string[] };
+  /** The greeting chip drawn solid in these colours instead of a soft tint. */
+  chip?: { bg: string; ink: string };
+  /** What the mascot wears on Home while the season is on. */
+  party?: { hat: string; stripe: string; spark: string };
+  /** Words in a chat message that set off the season's effect. */
+  words?: RegExp;
 };
 
 // Seasonal looks admins switch on by date (Admin > Promotions > Season).
@@ -36,7 +45,20 @@ export const SEASON_LOOK: Record<SeasonTheme, Look> = {
   RAMADAN: { Icon: Moon, color: "#C9A227", second: "#1F3A5F", filled: true, motifs: [Moon, Star, Sparkle], greeting: "Ramadan Mubarak", name: "Ramadan" },
   EID: { Icon: Star, color: "#2E9D6E", second: "#C9A227", filled: true, motifs: [Star, Moon, Gift, Sparkle], greeting: "Eid Mubarak", name: "Eid" },
   INDEPENDENCE: { Icon: Flag, color: "#D21034", second: "#007E3A", filled: false, motifs: [Flag, Moon, Waves, Star], greeting: "Happy Independence Day", name: "Independence Day" },
-  NEW_YEAR: { Icon: PartyPopper, color: "#7B5CF5", second: "#F2A93B", filled: false, motifs: [PartyPopper, Sparkles, Star, Sparkle], greeting: "Happy New Year", name: "New Year" },
+  // Midnight over the harbour: fireworks in gold, coral and lagoon blue.
+  NEW_YEAR: {
+    Icon: FireworkIcon,
+    color: "#1D2B64",
+    second: "#F2B84B",
+    filled: false,
+    motifs: [FireworkIcon, Sparkle, MoonStar, Star],
+    greeting: "Happy New Year",
+    name: "New Year",
+    bursts: { light: ["#E89B00", "#F0563A", "#1F86D1", "#E0457B"], dark: ["#F2C14E", "#FF8A6B", "#6CC4FF", "#FF8FB8"] },
+    chip: { bg: "#1D2B64", ink: "#F2C14E" },
+    party: { hat: "#1D2B64", stripe: "#F2C14E", spark: "#F2A93B" },
+    words: /happy new year|happy 20\d\d|new year|aa aharu|އާ އަހަރ/i,
+  },
 };
 
 // The season's colours worked out for the current theme, so its text passes
@@ -52,7 +74,7 @@ export function useSeasonLook() {
   return {
     ...look,
     theme: season.theme,
-    greetingText: season.greeting || look.greeting,
+    greetingText: season.greeting || (season.theme === "NEW_YEAR" ? `Happy ${newYear()}` : look.greeting),
     tint,
     border: dark ? mix(look.color, colors.card, 0.6) : mix(look.color, "#FFFFFF", 0.6),
     // Text and small icons in the season colour.
@@ -60,6 +82,13 @@ export function useSeasonLook() {
     // The season colour under white text (event cards).
     fill: readableOn(look.color, "#FFFFFF"),
   };
+}
+
+// The year being welcomed: next year in the last months of the year, this
+// year in January.
+function newYear() {
+  const d = new Date();
+  return d.getMonth() >= 9 ? d.getFullYear() + 1 : d.getFullYear();
 }
 
 const nativeDriver = Platform.OS !== "web";
@@ -149,7 +178,7 @@ export function SeasonalGreeting({ style }: { style?: object }) {
   return (
     <Pop from={0.7} delay={120} style={[{ alignSelf: "flex-start", maxWidth: "100%" }, style]}>
       <Tap
-        style={[styles.greeting, { backgroundColor: look.tint, borderColor: look.border }]}
+        style={[styles.greeting, look.chip ? { backgroundColor: look.chip.bg, borderColor: look.chip.bg } : { backgroundColor: look.tint, borderColor: look.border }]}
         onPress={() => {
           haptics.select();
           wiggle();
@@ -158,9 +187,9 @@ export function SeasonalGreeting({ style }: { style?: object }) {
         accessibilityLabel={look.greetingText}
       >
         <Animated.View style={sway}>
-          <look.Icon size={14} color={look.ink} fill={look.filled ? look.ink : "transparent"} />
+          <look.Icon size={14} color={look.chip?.ink ?? look.ink} fill={look.filled ? look.ink : "transparent"} />
         </Animated.View>
-        <Text style={[styles.greetingText, { color: look.ink }]} numberOfLines={1}>
+        <Text style={[styles.greetingText, { color: look.chip?.ink ?? look.ink }]} numberOfLines={1}>
           {look.greetingText}
         </Text>
       </Tap>
@@ -175,7 +204,16 @@ export function SeasonalSky({ seed = 5, cell = 70, fallback = null }: { seed?: n
   const look = useSeasonLook();
   const { colors } = useTheme();
   if (!look) return <>{fallback}</>;
-  return <Doodles color={look.ink} icons={look.motifs} sparks={false} twinkle opacity={colors.scheme === "dark" ? 0.16 : 0.12} cell={cell} seed={seed} />;
+  const dark = colors.scheme === "dark";
+  return (
+    <>
+      {look.bursts ? (
+        <Fireworks colors={dark ? look.bursts.dark : look.bursts.light} seed={seed} count={3} opacity={dark ? 0.85 : 0.75} maxSize={150} from={0.55} to={1} />
+      ) : (
+        <Doodles color={look.ink} icons={look.motifs} sparks={false} twinkle opacity={dark ? 0.16 : 0.12} cell={cell} seed={seed} />
+      )}
+    </>
+  );
 }
 
 const TONE = { INFO: Info, SUCCESS: CheckCircle2, WARNING: AlertTriangle, CELEBRATE: Sparkles } as const;
@@ -259,7 +297,18 @@ export function EventCards({ style }: { style?: object }) {
               <View style={styles.eventShade} />
             </>
           ) : (
-            look && <Doodles color="#FFFFFF" icons={look.motifs} sparks={false} twinkle opacity={0.16} cell={62} seed={e.id.length + 3} />
+            look && (
+              <>
+                {look.bursts ? (
+                  <>
+                    <Fireworks colors={look.bursts.dark} seed={e.id.length} count={3} opacity={0.9} maxSize={110} from={0.5} to={1} />
+                    <Harbour colors={look.bursts.dark} />
+                  </>
+                ) : (
+                  <Doodles color="#FFFFFF" icons={look.motifs} sparks={false} twinkle opacity={0.16} cell={62} seed={e.id.length + 3} />
+                )}
+              </>
+            )
           )}
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={styles.eventTitle}>{e.title}</Text>
@@ -295,3 +344,31 @@ const useStyles = makeStyles((colors) => ({
   eventCta: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 14, height: 40, borderRadius: 20, backgroundColor: "#fff" },
   eventCtaText: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold },
 }));
+
+// Fireworks across the whole chat when someone sends the season's words
+// ("Happy New Year"), the way messaging apps do. Watches the newest message;
+// returns the overlay to render last.
+export function useChatSeasonEffect(lastText: string | undefined, lastId: string | undefined) {
+  const look = useSeasonLook();
+  const reduceMotion = useReducedMotion();
+  const [on, setOn] = useState(false);
+  const seen = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!lastId) return;
+    const first = seen.current === undefined;
+    if (seen.current === lastId) return;
+    seen.current = lastId;
+    // Only for a message that arrives while the chat is open, not old ones.
+    if (first || reduceMotion || !look?.words || !look.bursts || !lastText || !look.words.test(lastText)) return;
+    setOn(true);
+    haptics.success();
+    const t = setTimeout(() => setOn(false), 4200);
+    return () => clearTimeout(t);
+  }, [lastId]);
+  if (!on || !look?.bursts) return null;
+  return (
+    <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} pointerEvents="none">
+      <Fireworks colors={look.bursts.light.slice(0, 3).concat(look.bursts.dark[3])} seed={7} count={5} opacity={0.95} maxSize={170} />
+    </View>
+  );
+}

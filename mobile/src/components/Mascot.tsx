@@ -92,7 +92,10 @@ function Layer({ size, style, children }: { size: number; style?: any; children:
   );
 }
 
-export default function Mascot({ pose = "wave", size = 120, color, crown }: { pose?: MascotPose; size?: number; color?: string; crown?: string }) {
+// `party` dresses it for New Year: a striped party hat, and a sparkler in the
+// waving hand. Colours come from the season.
+export type MascotParty = { hat: string; stripe: string; spark: string };
+export default function Mascot({ pose = "wave", size = 120, color, crown, party }: { pose?: MascotPose; size?: number; color?: string; crown?: string; party?: MascotParty }) {
   const { colors } = useTheme();
   const ink = color ?? colors.primary;
   const reduceMotion = useReducedMotion();
@@ -216,6 +219,15 @@ export default function Mascot({ pose = "wave", size = 120, color, crown }: { po
                 <Circle cx={120} cy={30} r={4.5} fill={crown} />
               </G>
             )}
+            {!!party && !crown && (
+              // A party hat sat on top of the handle, tipped to one side, with a
+              // pom-pom. Drawn over the handle so it reads at small sizes.
+              <G transform="rotate(16 120 58)">
+                <Path d="M94 60 L120 26 L146 60 Q120 70 94 60 Z" fill={party.hat} stroke={party.hat} strokeWidth={5} strokeLinejoin="round" />
+                <Path d="M103 49 Q120 55 137 49 M111 38 Q120 41 129 38" fill="none" stroke={party.stripe} strokeWidth={5.5} strokeLinecap="round" />
+                <Circle cx={120} cy={27} r={6.5} fill={party.stripe} />
+              </G>
+            )}
             {shown === "search" && <Arm d="M64 142 Q36 158 34 186" hand={[34, 192]} color={ink} />}
             {shown === "oops" && <Arm d="M64 142 Q36 158 34 186" hand={[34, 192]} color={ink} />}
             {shown === "sleep" && (
@@ -245,9 +257,24 @@ export default function Mascot({ pose = "wave", size = 120, color, crown }: { po
           <>
             <Layer size={size} style={{ transformOrigin: RIGHT_SHOULDER, transform: [rot(-10, 12)] }}>
               <Arm d="M176 142 Q214 134 218 92" hand={[218, 86]} color={ink} />
+              {!!party && (
+                // A sparkler held up in the waving hand.
+                <>
+                  <Path d="M218 84 L227 54" stroke={ink} strokeWidth={5} strokeLinecap="round" />
+                  <Path d="M228 48 l0 -12 M228 48 l11 -6 M228 48 l12 4 M228 48 l-11 -6 M228 48 l-12 4 M228 48 l7 10 M228 48 l-7 10" stroke={party.spark} strokeWidth={4.5} strokeLinecap="round" />
+                  <Circle cx={228} cy={48} r={4.5} fill={party.spark} />
+                </>
+              )}
             </Layer>
             <Layer size={size} style={{ opacity: twinkle.opacity }}>
-              <Path d="M234 74 l8 -7 M238 94 l11 0 M232 112 l7 7" stroke={ink} strokeWidth={6} strokeLinecap="round" />
+              {party ? (
+                <>
+                  <Path d={sparkle(244, 34, 6)} fill={party.spark} />
+                  <Path d={sparkle(206, 30, 5)} fill={party.stripe} />
+                </>
+              ) : (
+                <Path d="M234 74 l8 -7 M238 94 l11 0 M232 112 l7 7" stroke={ink} strokeWidth={6} strokeLinecap="round" />
+              )}
             </Layer>
           </>
         )}

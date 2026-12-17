@@ -44,7 +44,7 @@ import { FadeIn } from "../components/Motion";
 import HomeSignoff from "../components/HomeSignoff";
 import { PriceBands, ShopByIsland, Guides, ShopPitch, ConditionBlocks, WaysToShop, PopularCategories, HomeFilter } from "../components/HomeContent";
 import Doodles from "../components/Doodles";
-import { EventCards, SeasonalGreeting, SeasonalMark, SeasonalSky, SiteBanners } from "../components/Seasonal";
+import { EventCards, SeasonalGreeting, SeasonalMark, SeasonalSky, SiteBanners, useSeasonLook } from "../components/Seasonal";
 import { AlibePayLaunchPromo } from "../components/AlibePay";
 
 const SELL_IMAGE = require("../../assets/photos/home-sell.jpg");
@@ -70,6 +70,7 @@ export default function HomeScreen() {
   // New items from sellers and stores this person follows.
   const [fromFollowed, setFromFollowed] = useState<Listing[]>([]);
   const site = useSite();
+  const seasonLook = useSeasonLook();
   const homeLayout = useMemo(() => normalizeHomeLayout(site.homeLayout), [site.homeLayout]);
   useFocusEffect(
     useCallback(() => {
@@ -369,7 +370,7 @@ export default function HomeScreen() {
               {heroItems.length < 3 && (
                 // Not enough photos for the mosaic yet: the mascot says hi instead.
                 <View style={styles.bannerMascot}>
-                  <Mascot pose={new Date().getHours() < 5 ? "sleep" : "wave"} size={170} />
+                  <Mascot pose={new Date().getHours() < 5 ? "sleep" : "wave"} party={seasonLook?.party} size={170} />
                 </View>
               )}
             </View>
@@ -505,7 +506,7 @@ export default function HomeScreen() {
                   },
                 ]}
               >
-                <Mascot pose={new Date().getHours() < 5 ? "sleep" : "wave"} size={78} />
+                <Mascot pose={new Date().getHours() < 5 ? "sleep" : "wave"} party={seasonLook?.party} size={78} />
               </Animated.View>
             </Animated.View>
           </FadeIn>

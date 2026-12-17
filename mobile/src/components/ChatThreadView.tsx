@@ -31,6 +31,7 @@ import { appIsVisible } from "../utils/visibility";
 import { useSite } from "../api/SiteContext";
 import { payoutNote, payoutShort } from "../utils/fees";
 import { rtlFlip } from "../utils/rtl";
+import { useChatSeasonEffect } from "./Seasonal";
 
 // An open chat checks for new messages every 4 seconds while it's on screen.
 const POLL_INTERVAL_MS = 4000;
@@ -122,6 +123,8 @@ export default function ChatThreadView({
   const [offerSheet, setOfferSheet] = useState(false);
   const [reviewSheet, setReviewSheet] = useState(false);
   const [viewer, setViewer] = useState<{ uri: string; type: "IMAGE" | "VIDEO" } | null>(null);
+  // "Happy New Year" in a chat sets off fireworks while the season is on.
+  const seasonEffect = useChatSeasonEffect(messages[messages.length - 1]?.text, messages[messages.length - 1]?.id);
   // Where "New messages" goes: the read position when the chat was opened.
   const readMarker = useRef<string | null | undefined>(undefined);
   // Messages newer than this slide in; history already there when the chat
@@ -669,6 +672,7 @@ export default function ChatThreadView({
       <OfferSheet visible={offerSheet} onClose={() => setOfferSheet(false)} listingPrice={listing.price} title={isBuyer ? "Make an offer" : "Send a price"} onSubmit={sendOffer} note={isBuyer ? undefined : keepNote} />
       {other && <ReviewSheet visible={reviewSheet} onClose={() => setReviewSheet(false)} listingId={listing.id} sellerName={other.name} />}
       <MediaViewer uri={viewer?.uri ?? null} type={viewer?.type ?? "IMAGE"} onClose={() => setViewer(null)} />
+      {seasonEffect}
     </View>
   );
 }

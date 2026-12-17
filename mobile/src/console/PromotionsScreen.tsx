@@ -9,7 +9,7 @@ import PhotoSlot from "../components/PhotoSlot";
 import { SEASON_LOOK } from "../components/Seasonal";
 import Tap from "../components/Tap";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
-import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight } from "../theme/theme";
+import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, readableOn } from "../theme/theme";
 import { useConsolePage } from "./layout";
 
 // Admin > Promotions: what runs across the site, all by date (inclusive,
@@ -246,15 +246,17 @@ export default function PromotionsScreen() {
 
         {tab === "SEASON" && (
           <View style={{ gap: spacing.md }}>
-            <Text style={styles.help}>A mark beside the Alibe logo, a greeting and faint season shapes at the top of Home, and event cards in the season colour, for the dates you set. One at a time.</Text>
+            <Text style={styles.help}>A mark beside the Alibe logo, a greeting and the season's touches at the top of Home, and event cards in the season colour, for the dates you set. New Year adds fireworks, a party hat on the mascot, and fireworks in chat when someone writes "Happy New Year". One at a time.</Text>
             <View style={styles.seasonGrid}>
               {(Object.keys(SEASON_LOOK) as SeasonTheme[]).map((t) => {
                 const look = SEASON_LOOK[t];
+                // Darkened or lightened so the icon shows on this card in light and dark.
+                const ink = readableOn(look.color, colors.card, 3);
                 const on = doc.season?.theme === t;
                 return (
-                  <Tap key={t} style={[styles.seasonCard, on && { borderColor: look.color, backgroundColor: `${look.color}12` }]} onPress={() => change({ season: { theme: t, startsOn: doc.season?.startsOn ?? today, endsOn: doc.season?.endsOn ?? plusDays(today, 29), greeting: doc.season?.theme === t ? doc.season.greeting : undefined } })} scaleTo={0.97}>
-                    <View style={[styles.seasonIcon, { backgroundColor: `${look.color}22` }]}>
-                      <look.Icon size={22} color={look.color} fill={look.filled ? look.color : "transparent"} />
+                  <Tap key={t} style={[styles.seasonCard, on && { borderColor: ink, backgroundColor: `${ink}14` }]} onPress={() => change({ season: { theme: t, startsOn: doc.season?.startsOn ?? today, endsOn: doc.season?.endsOn ?? plusDays(today, 29), greeting: doc.season?.theme === t ? doc.season.greeting : undefined } })} scaleTo={0.97}>
+                    <View style={[styles.seasonIcon, { backgroundColor: `${ink}22` }]}>
+                      <look.Icon size={22} color={ink} fill={look.filled ? ink : "transparent"} />
                     </View>
                     <Text style={styles.itemTitle}>{look.name}</Text>
                     <Text style={styles.help}>{look.greeting}</Text>
