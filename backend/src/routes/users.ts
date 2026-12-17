@@ -25,15 +25,22 @@ usersRouter.get("/", async (req, res) => {
     where: {
       isSystem: false,
       bannedAt: null,
-      OR: [{ name: { contains: q, mode: "insensitive" } }, { username: { contains: q, mode: "insensitive" } }],
+      OR: [
+        { name: { contains: q, mode: "insensitive" } },
+        { username: { contains: q, mode: "insensitive" } },
+        // Stores are found by their business name too.
+        { store: { status: "APPROVED", name: { contains: q, mode: "insensitive" } } },
+      ],
     },
     include: { _count: { select: { listings: { where: { status: "ACTIVE" } } } } },
     orderBy: [{ listings: { _count: "desc" } }, { createdAt: "asc" }],
     take: SELLER_SEARCH_LIMIT,
   });
   const [ratings, badges] = await Promise.all([ratingsFor(users.map((u) => u.id)), sellerBadges(users.map((u) => u.id))]);
+  // Open stores first: someone typing a shop's name wants the shop.
+  const ordered = [...users].sort((a, b) => Number(!!badges.get(b.id)?.store) - Number(!!badges.get(a.id)?.store));
   res.json(
-    users.map((u) => ({
+    ordered.map((u) => ({
       ...publicUser(u),
       activeListingsCount: u._count.listings,
       rating: ratings.get(u.id) ?? { average: 0, count: 0 },

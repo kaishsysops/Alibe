@@ -4,7 +4,8 @@ import { Text, TextInput } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Search as SearchIcon, X, ChevronLeft, SlidersHorizontal, SearchX, BellPlus, BellRing, Clock, TrendingUp, ArrowUpDown, Star, ChevronRight, Sparkles, LayoutGrid, Check } from "lucide-react-native";
-import { api, Atoll, AttrFilters, AttributeDef, Category, DeliveryOption, errorMessage, Listing, ListingSort, SearchUnderstanding, SellerSearchResult } from "../api/client";
+import { api, Atoll, AttrFilters, AttributeDef, Category, DeliveryOption, errorMessage, Listing, ListingSort, SearchUnderstanding, SellerSearchResult, thumbUrl } from "../api/client";
+import { Image } from "expo-image";
 import { buildCategoryTree, matchCategories } from "../utils/categoryTree";
 import { VerifiedBadge, SellerBadgeIcon } from "../components/Badges";
 import { useAuth } from "../api/AuthContext";
@@ -355,7 +356,9 @@ export default function SearchScreen() {
 
   const goToSeller = (s: SellerSearchResult) => {
     remember(query);
-    navigation.navigate("SellerProfile", { id: s.id });
+    // A store opens its store page; everyone else their profile.
+    if (s.store) navigation.navigate("Store", { slug: s.store.slug });
+    else navigation.navigate("SellerProfile", { id: s.id });
   };
 
   const clearAll = () => {
@@ -420,7 +423,7 @@ export default function SearchScreen() {
       <SearchIcon size={20} color={focused ? colors.primaryText : colors.textMuted} />
       <TextInput
         style={styles.input}
-        placeholder="Search items or sellers"
+        placeholder="Search items, stores or sellers"
         placeholderTextColor={colors.textMuted}
         value={query}
         onChangeText={setQuery}
@@ -429,7 +432,7 @@ export default function SearchScreen() {
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         autoCorrect={false}
-        accessibilityLabel="Search items and sellers"
+        accessibilityLabel="Search items, stores and sellers"
       />
       {query.length > 0 && (
         <Tap style={styles.clearInput} onPress={() => setQuery("")} hitSlop={10} scaleTo={0.85} accessibilityLabel="Clear search">
@@ -815,7 +818,7 @@ export default function SearchScreen() {
 
   const sellersBlock = sellers.length > 0 && (
     <FadeIn style={{ marginBottom: spacing.lg }}>
-      <Text style={styles.sectionTitle}>Sellers</Text>
+      <Text style={styles.sectionTitle}>{sellers.some((s) => s.store) ? (sellers.every((s) => s.store) ? "Stores" : "Stores and sellers") : "Sellers"}</Text>
       <ScrollView showsVerticalScrollIndicator={false}
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -824,19 +827,29 @@ export default function SearchScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {sellers.map((s) => (
-          <Tap key={s.id} style={styles.sellerCard} onPress={() => goToSeller(s)} scaleTo={0.96} accessibilityLabel={`Open ${s.name}'s profile`}>
-            <View style={[styles.sellerAvatar, { backgroundColor: s.avatarColor ?? colors.primary }]}>
-              <Text style={styles.sellerAvatarText}>{s.name.charAt(0).toUpperCase()}</Text>
-              <AvatarPhoto uri={s.avatarUrl} />
-            </View>
+          <Tap key={s.id} style={styles.sellerCard} onPress={() => goToSeller(s)} scaleTo={0.96} accessibilityLabel={s.store ? `Open the store ${s.store.name}` : `Open ${s.name}'s profile`}>
+            {s.store ? (
+              <View style={styles.storeLogo}>
+                {s.store.logoUrl ? <Image source={{ uri: thumbUrl(s.store.logoUrl, 200) }} style={{ width: "100%", height: "100%" }} contentFit="cover" /> : <Text style={[styles.sellerAvatarText, { color: colors.primaryText }]}>{s.store.name.charAt(0).toUpperCase()}</Text>}
+              </View>
+            ) : (
+              <View style={[styles.sellerAvatar, { backgroundColor: s.avatarColor ?? colors.primary }]}>
+                <Text style={styles.sellerAvatarText}>{s.name.charAt(0).toUpperCase()}</Text>
+                <AvatarPhoto uri={s.avatarUrl} />
+              </View>
+            )}
             <View style={{ flex: 1, minWidth: 0 }}>
               <View style={styles.sellerNameRow}>
                 <Text style={styles.sellerName} numberOfLines={1}>
-                  {s.name}
+                  {s.store?.name ?? s.name}
                 </Text>
                 <SellerBadgeIcon badge={s.badge} verified={s.verified} size={14} />
               </View>
-              {!!s.username && (
+              {s.store ? (
+                <Text style={styles.sellerMeta} numberOfLines={1}>
+                  Store
+                </Text>
+              ) : !!s.username && (
                 <Text style={styles.sellerMeta} numberOfLines={1}>
                   @{s.username}
                 </Text>
@@ -1161,6 +1174,7 @@ const useStyles = makeStyles((colors) => ({
   suggestion: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.sm + 6, height: 38, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   sellerCard: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, width: 248, padding: spacing.sm + 4, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   sellerAvatar: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  storeLogo: { width: 44, height: 44, borderRadius: 12, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: colors.primaryTint, borderWidth: 1, borderColor: colors.border },
   sellerAvatarText: { color: "#fff", fontWeight: fontWeight.extrabold, fontSize: fontSize.lg },
   sellerNameRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   sellerName: { flexShrink: 1, fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text },
