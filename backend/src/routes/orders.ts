@@ -8,7 +8,7 @@ import { publicUser, listingInclude, serializeListing } from "../serializers.js"
 import { notifyUser } from "../push.js";
 import { isBlockedBetween } from "./conversations.js";
 import { chatLimitReached } from "../moderation.js";
-import { CardError, cardOnCancelled, cardOnDelivered, cardView, settleOrderCardPayment, startOrderCardPayment } from "../orderCard.js";
+import { CardError, cardOnCancelled, cardOnDelivered, cardView, settleOrderCardPayment, startOrderCardPayment, transferAccount } from "../orderCard.js";
 
 export const ordersRouter = safeRouter();
 
@@ -102,10 +102,7 @@ async function serializeOrder(o: FullOrder, viewerId: string) {
     // How the seller usually wants to be paid (suggested until the buyer picks).
     paymentMethod: o.seller.paymentMethod,
     // Bank transfer: where to send it. Only the buyer of a live order sees it.
-    sellerBank:
-      viewerId === o.buyerId && o.payWith === "BANK_TRANSFER" && (o.status === "AWAITING_DISPATCH" || o.status === "DISPATCHED")
-        ? await prisma.payoutAccount.findUnique({ where: { userId: o.sellerId }, select: { bankName: true, accountName: true, accountNumber: true } })
-        : null,
+    sellerBank: viewerId === o.buyerId && o.payWith === "BANK_TRANSFER" && (o.status === "AWAITING_DISPATCH" || o.status === "DISPATCHED") ? await transferAccount(o.sellerId, o.listing.storeId) : null,
     role: viewerId === o.sellerId ? "SELLER" : "BUYER",
     // Card payment (Premium sellers and stores): whether the buyer can pay by
     // card, and where a card payment stands (src/orderCard.ts).

@@ -1,10 +1,13 @@
 import FollowButton from "../components/FollowButton";
-import React, { useCallback, useEffect, useState } from "react";
-import { View, ActivityIndicator, RefreshControl } from "react-native";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { View, ActivityIndicator, RefreshControl, ScrollView } from "react-native";
+import { TextInput } from "../i18n/Text";
+import ListingCard from "../components/ListingCard";
+import { openState } from "../utils/storeHours";
 import { Text } from "../i18n/Text";
 import { Image } from "expo-image";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { Store as StoreIcon, Share2, Calendar, MapPin, Pencil, Package } from "lucide-react-native";
+import { Store as StoreIcon, Share2, Calendar, MapPin, Pencil, Package, Search, X } from "lucide-react-native";
 import { api, errorMessage, mediaUrl, thumbUrl, StorePage } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import ScreenHeader from "../components/ScreenHeader";
@@ -39,6 +42,8 @@ export default function StoreScreen() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const slug: string = route.params?.slug;
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -58,6 +63,26 @@ export default function StoreScreen() {
   const since = page ? new Date(page.store.since).toLocaleDateString(undefined, { month: "short", year: "numeric" }) : "";
   const contact = page?.store.contact;
   // Phones fold a long About to three lines; wide screens have room for it all.
+  const hours = openState(page?.store.hours);
+  // The owner's picks lead; the grid below holds everything else.
+  const pinned = useMemo(() => (page ? page.pinnedIds.map((id) => page.listings.find((l) => l.id === id)).filter((l): l is NonNullable<typeof l> => !!l) : []), [page]);
+  // Categories in this store, most items first (chips only when there's a choice).
+  const categories = useMemo(() => {
+    const counts = new Map<string, { name: string; n: number }>();
+    for (const l of page?.listings ?? []) {
+      const c = l.category;
+      if (!c) continue;
+      counts.set(c.id, { name: c.name, n: (counts.get(c.id)?.n ?? 0) + 1 });
+    }
+    return [...counts.entries()].sort((a, b) => b[1].n - a[1].n);
+  }, [page]);
+  const filtering = !!query.trim() || !!category;
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (page?.listings ?? []).filter(
+      (l) => (filtering || !page!.pinnedIds.includes(l.id)) && (!category || l.category?.id === category) && (!q || l.title.toLowerCase().includes(q) || l.description?.toLowerCase().includes(q))
+    );
+  }, [page, query, category, filtering]);
   const longAbout = !isDesktopWeb && (page?.store.about?.length ?? 0) > 160;
 
   const header = page ? (
@@ -100,6 +125,12 @@ export default function StoreScreen() {
               <Text style={styles.meta}>{page.store.address}</Text>
             </View>
           )}
+          {!!hours && (
+            <View style={styles.metaItem}>
+              <View style={[styles.openDot, { backgroundColor: hours.open ? colors.success : colors.textMuted }]} />
+              <Text style={[styles.meta, hours.open && { color: colors.success, fontWeight: fontWeight.bold }]}>{hours.label}</Text>
+            </View>
+          )}
         </View>
         {isDesktopWeb && <View style={styles.actionsWide}>{actions()}</View>}
       </View>
@@ -134,10 +165,46 @@ export default function StoreScreen() {
         </Tap>
       )}
 
+      {pinned.length > 0 && !filtering && (
+        <View style={{ gap: spacing.sm }}>
+          <Text style={styles.section}>Store picks</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={!isDesktopWeb ? { marginHorizontal: -gutter } : undefined} contentContainerStyle={{ gap: spacing.md, paddingHorizontal: isDesktopWeb ? 0 : gutter }}>
+            {pinned.map((l) => (
+              <ListingCard key={l.id} listing={l} width={isDesktopWeb ? 220 : 168} onPress={() => navigation.push("ProductDetail", { id: l.id })} />
+            ))}
+          </ScrollView>
+        </View>
+      )}
+
       <View style={styles.sectionRow}>
-        <Text style={styles.section}>Everything for sale</Text>
-        <Text style={styles.sectionCount}>{page.listingCount}</Text>
+        <Text style={styles.section}>{filtering ? "Results" : pinned.length ? "Everything else" : "Everything for sale"}</Text>
+        <Text style={styles.sectionCount}>{filtering ? shown.length : page.listingCount}</Text>
       </View>
+      {page.listings.length > 6 && (
+        <View style={[styles.searchBox, isDesktopWeb && { maxWidth: 420 }]}>
+          <Search size={17} color={colors.textMuted} />
+          <TextInput style={styles.searchInput} value={query} onChangeText={setQuery} placeholder={`Search ${page.store.name}`} placeholderTextColor={colors.textMuted} returnKeyType="search" accessibilityLabel={`Search ${page.store.name}`} />
+          {!!query && (
+            <Tap onPress={() => setQuery("")} scaleTo={0.9} accessibilityLabel="Clear search">
+              <X size={16} color={colors.textMuted} />
+            </Tap>
+          )}
+        </View>
+      )}
+      {categories.length > 1 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={!isDesktopWeb ? { marginHorizontal: -gutter } : undefined} contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: isDesktopWeb ? 0 : gutter }}>
+          {[[null, { name: "All", n: page.listings.length }] as const, ...categories].map(([id, c]) => {
+            const on = category === id;
+            return (
+              <Tap key={id ?? "all"} style={[styles.chip, on && styles.chipOn]} onPress={() => setCategory(id)} scaleTo={0.95} accessibilityState={{ selected: on }}>
+                <Text style={[styles.chipText, on && styles.chipTextOn]}>
+                  {c.name} <Text style={styles.chipCount}>{c.n}</Text>
+                </Text>
+              </Tap>
+            );
+          })}
+        </ScrollView>
+      )}
     </View>
   ) : null;
 
@@ -171,11 +238,11 @@ export default function StoreScreen() {
         <EmptyState mascot="sleep" icon={StoreIcon} title="This store isn't open" message={error} />
       ) : (
         <ProductGrid
-          data={page!.listings}
+          data={shown}
           onPressItem={(l) => navigation.push("ProductDetail", { id: l.id })}
           ListHeaderComponent={header}
           horizontalPadding={gutter}
-          ListEmptyComponent={<EmptyState mascot="bag" icon={StoreIcon} title="Nothing for sale right now" message={mine ? "Post an item as your store and it shows up here." : "Check back soon, or follow the store to hear about new items."} />}
+          ListEmptyComponent={filtering ? <EmptyState mascot="search" icon={Search} title="Nothing matches" message="Try another word or category." actionLabel="Show everything" onAction={() => (setQuery(""), setCategory(null))} /> : pinned.length ? undefined : <EmptyState mascot="bag" icon={StoreIcon} title="Nothing for sale right now" message={mine ? "Post an item as your store and it shows up here." : "Check back soon, or follow the store to hear about new items."} />}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => (setRefreshing(true), load())} tintColor={colors.primary} />}
         />
       )}
@@ -213,5 +280,13 @@ const useStyles = makeStyles((colors) => ({
   ownerNoteText: { fontSize: fontSize.sm, color: colors.text, lineHeight: 19 },
   sectionRow: { flexDirection: "row", alignItems: "baseline", gap: spacing.sm, marginTop: spacing.sm },
   section: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
+  openDot: { width: 8, height: 8, borderRadius: 4, marginHorizontal: 2.5 },
+  searchBox: { flexDirection: "row", alignItems: "center", gap: spacing.sm, height: 46, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  searchInput: { flex: 1, height: "100%", fontSize: fontSize.base, color: colors.text, outlineStyle: "none" as any },
+  chip: { paddingHorizontal: 14, height: 36, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, justifyContent: "center", backgroundColor: colors.card },
+  chipOn: { backgroundColor: colors.text, borderColor: colors.text },
+  chipText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
+  chipTextOn: { color: colors.inverseText },
+  chipCount: { fontWeight: fontWeight.semibold, opacity: 0.6 },
   sectionCount: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textMuted },
 }));

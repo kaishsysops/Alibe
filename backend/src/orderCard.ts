@@ -124,6 +124,16 @@ function currentPayment(payments: CardPayment[]) {
   );
 }
 
+// Where a buyer sends a bank transfer: a store item goes to the store's own
+// account when it has one, anything else to the seller's account.
+export async function transferAccount(sellerId: string, storeId: string | null | undefined) {
+  if (storeId) {
+    const store = await prisma.store.findFirst({ where: { id: storeId, userId: sellerId }, select: { bankName: true, bankAccountName: true, bankAccountNumber: true } });
+    if (store?.bankName && store.bankAccountName && store.bankAccountNumber) return { bankName: store.bankName, accountName: store.bankAccountName, accountNumber: store.bankAccountNumber };
+  }
+  return prisma.payoutAccount.findUnique({ where: { userId: sellerId }, select: { bankName: true, accountName: true, accountNumber: true } });
+}
+
 export async function cardView(order: WithPayments, viewerId: string) {
   const payments = order.cardPayments ?? (await prisma.cardPayment.findMany({ where: { orderId: order.id }, orderBy: { createdAt: "desc" } }));
   const current = currentPayment(payments);
@@ -145,7 +155,7 @@ export async function cardView(order: WithPayments, viewerId: string) {
     // The payout is the seller's business only.
     ...(seller && current ? { fee: current.fee, payout: Math.max(0, current.amount - current.fee - current.deducted), payoutDueAt: current.payoutDueAt } : {}),
     // Seller: whether buyers paying by transfer can see where to send it.
-    ...(seller ? { hasBankDetails: !!(await prisma.payoutAccount.findUnique({ where: { userId: order.sellerId }, select: { accountNumber: true } }))?.accountNumber } : {}),
+    ...(seller ? { hasBankDetails: !!(await transferAccount(order.sellerId, (await prisma.listing.findUnique({ where: { id: order.listingId }, select: { storeId: true } }))?.storeId))?.accountNumber } : {}),
     // A second payment that will be refunded (buyer's view).
     extraRefund: !seller && payments.some((p) => p !== current && (p.status === "REFUND_DUE" || p.status === "REFUNDED")),
   };

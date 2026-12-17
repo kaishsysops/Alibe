@@ -553,7 +553,17 @@ export type SellerApplicationItem = {
   photos: { idFront: string | null; idBack: string | null };
 };
 export type StoreProfile = { logoUrl: string | null; bannerUrl: string | null; about: string | null; address: string | null; phone: string | null; whatsapp: string | null; viber: string | null };
-export type StoreRecord = StoreProfile & { id: string; name: string; slug: string; registrationNumber: string; status: "PENDING" | "APPROVED" | "REJECTED"; rejectReason: string | null; approvedAt: string | null };
+// Seven days from Sunday: "HH:MM-HH:MM", or null for closed.
+export type StoreHours = Array<string | null>;
+export type StoreBank = { bankName: string; accountName: string; accountNumber: string };
+export type StoreRecord = StoreProfile & {
+  // The store's transfer account (number masked); null: the owner's own.
+  bankName: string | null;
+  bankAccountName: string | null;
+  bankAccountNumber: string | null;
+  hours: StoreHours | null;
+  pinnedListingIds: string[];
+} & { id: string; name: string; slug: string; registrationNumber: string; status: "PENDING" | "APPROVED" | "REJECTED"; rejectReason: string | null; approvedAt: string | null };
 export type PendingPost = Listing & { sellerPublishedCount: number; sellerEmail: string | null };
 export type SellerBadge = "PREMIUM" | "STORE" | "VERIFIED" | null;
 export type StoreSummary = { name: string; slug: string; logoUrl: string | null };
@@ -585,7 +595,7 @@ export type SellerMe = {
   premiumFreeBoosts: number;
 };
 export type IdPhotos = { idNumber: string; idFront: string; idBack: string };
-export type StorePage = { store: { name: string; slug: string; logoUrl: string | null; bannerUrl: string | null; about: string | null; address: string | null; since: string; contact: { phone: string | null; whatsapp: string | null; viber: string | null } }; owner: PublicSeller & { rating: SellerRating }; listingCount: number; listings: Listing[] };
+export type StorePage = { store: { name: string; slug: string; logoUrl: string | null; bannerUrl: string | null; about: string | null; address: string | null; since: string; contact: { phone: string | null; whatsapp: string | null; viber: string | null }; hours: StoreHours | null }; pinnedIds: string[]; owner: PublicSeller & { rating: SellerRating }; listingCount: number; listings: Listing[] };
 
 export type AdminDispute = {
   id: string;
@@ -923,7 +933,7 @@ export const api = {
   takeBackCardSale: (id: string, reason: string, refundBuyer: boolean) => request<void>(`/admin/card-sales/${id}/take-back`, { method: "POST", body: JSON.stringify({ reason, refundBuyer }) }),
   setSellerKind: (kind: "INDIVIDUAL" | "STORE") => request<{ kind: string }>("/sellers/kind", { method: "POST", body: JSON.stringify({ kind }) }),
   applyVerify: (body: IdPhotos) => request<{ id: string }>("/sellers/apply/verify", { method: "POST", body: JSON.stringify(body) }),
-  updateStore: (body: StoreProfile) => request<StoreRecord>(`/sellers/store`, { method: "PUT", body: JSON.stringify(body) }),
+  updateStore: (body: StoreProfile & { bank?: StoreBank | null; hours?: StoreHours | null; pinnedListingIds?: string[] }) => request<StoreRecord>(`/sellers/store`, { method: "PUT", body: JSON.stringify(body) }),
   applyStore: (body: { name: string; logoUrl?: string; registrationNumber: string } & Partial<IdPhotos>) =>
     request<{ ok: true; slug: string }>("/sellers/apply/store", { method: "POST", body: JSON.stringify(body) }),
   storePage: (slug: string) => request<StorePage>(`/stores/${encodeURIComponent(slug)}`),

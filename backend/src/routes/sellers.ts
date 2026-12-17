@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { prisma } from "../db.js";
 import { safeRouter, normalizePhone, PHONE_REGEX } from "../http.js";
 import { moneySettings } from "../money.js";
@@ -34,6 +35,7 @@ sellersRouter.get("/me", async (req, res) => {
   const latest = (kind: "VERIFY" | "STORE") => applications.find((a) => a.kind === kind) ?? null;
   res.json({
     ...st,
+    store: ownStore(st.store),
     verifyApplication: latest("VERIFY"),
     storeApplication: latest("STORE"),
     prices: m.sellerPlans,
@@ -214,6 +216,13 @@ sellersRouter.post("/apply/store", async (req, res) => {
 
 // ---- the store's own profile (Seller account > Edit store) ----------------------
 
+// The owner's view of their store: the transfer account number masked, like
+// the payout account.
+export function ownStore<T extends { bankAccountNumber: string | null } | null>(store: T): T {
+  if (!store) return store;
+  return { ...store, bankAccountNumber: store.bankAccountNumber ? maskAccount(store.bankAccountNumber) : null };
+}
+
 // Empty text clears a field; numbers are stored without spaces or dashes.
 const optionalText = (max: number) => z.string().trim().max(max).nullable().optional().transform((v) => (v ? v : null));
 const optionalPhone = z
@@ -231,6 +240,22 @@ const storeProfileSchema = z.object({
   phone: optionalPhone,
   whatsapp: optionalPhone,
   viber: optionalPhone,
+  // Left out: unchanged. null: back to the owner's own account.
+  bank: z
+    .object({
+      bankName: z.enum(["BML", "MIB", "CBM", "SBI", "HBL", "MCB"]),
+      accountName: z.string().trim().min(2).max(80),
+      accountNumber: z.string().trim().transform((v) => v.replace(/[\s-]/g, "")).pipe(z.string().regex(/^\d{6,20}$/)),
+    })
+    .nullable()
+    .optional(),
+  // Seven days from Sunday, each "HH:MM-HH:MM" or null (closed); null: no hours.
+  hours: z
+    .array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/).nullable())
+    .length(7)
+    .nullable()
+    .optional(),
+  pinnedListingIds: z.array(z.string().max(40)).max(3).optional(),
 });
 
 sellersRouter.put("/store", async (req, res) => {
@@ -243,17 +268,48 @@ sellersRouter.put("/store", async (req, res) => {
       phone: "Check the phone number: digits only, like 7771234.",
       whatsapp: "Check the WhatsApp number: digits only, like 7771234.",
       viber: "Check the Viber number: digits only, like 7771234.",
+      bank: "Check the bank account: choose the bank, the name on the account, and the number (digits only).",
+      hours: "Check the opening hours: a start and end time for each open day.",
+      pinnedListingIds: "You can pin up to 3 items.",
     };
     return res.status(400).json({ error: messages[field] ?? "Please check the details and try again." });
   }
   const store = await prisma.store.findUnique({ where: { userId: req.userId! } });
   if (!store) return res.status(404).json({ error: "Register your store first." });
-  const { logoUrl, ...rest } = parsed.data;
+  const { logoUrl, bank, hours, pinnedListingIds, ...rest } = parsed.data;
+  // Pins: only the store's own items that are for sale, in the order given.
+  let pins: string[] | undefined;
+  if (pinnedListingIds) {
+    const own = await prisma.listing.findMany({ where: { id: { in: pinnedListingIds }, storeId: store.id, status: "ACTIVE" }, select: { id: true } });
+    const ok = new Set(own.map((l) => l.id));
+    pins = pinnedListingIds.filter((id) => ok.has(id));
+  }
+  const bankChanged =
+    bank !== undefined &&
+    [bank?.bankName, bank?.accountName, bank?.accountNumber].join("|") !== [store.bankName ?? undefined, store.bankAccountName ?? undefined, store.bankAccountNumber ?? undefined].join("|");
   const updated = await prisma.store.update({
     where: { id: store.id },
-    data: { ...rest, ...(logoUrl ? { logoUrl } : {}), ...(parsed.data.bannerUrl === undefined ? { bannerUrl: store.bannerUrl } : {}) },
+    data: {
+      ...rest,
+      ...(logoUrl ? { logoUrl } : {}),
+      ...(parsed.data.bannerUrl === undefined ? { bannerUrl: store.bannerUrl } : {}),
+      ...(hours !== undefined ? { hours: hours ?? Prisma.DbNull } : {}),
+      ...(pins ? { pinnedListingIds: pins } : {}),
+      ...(bankChanged ? { bankName: bank?.bankName ?? null, bankAccountName: bank?.accountName ?? null, bankAccountNumber: bank?.accountNumber ?? null, bankChangedAt: new Date() } : {}),
+    },
   });
-  res.json(updated);
+  // Where buyers' money goes is what someone in a stolen account would
+  // change: tell the owner everywhere, so they can stop it.
+  if (bankChanged) {
+    const title = "Your store's bank account was changed";
+    const body = bank
+      ? `Buyers paying ${store.name} by bank transfer will now see ${bank.bankName} ${maskAccount(bank.accountNumber)}. If this wasn't you, contact help@alibe.online right away.`
+      : `Buyers paying ${store.name} by bank transfer will now see your own account. If this wasn't you, contact help@alibe.online right away.`;
+    notifyUser(req.userId!, title, body, { type: "seller" });
+    const u = await prisma.user.findUnique({ where: { id: req.userId! }, select: { email: true } });
+    void sendNoticeEmail(u?.email, title, body);
+  }
+  res.json(ownStore(updated));
 });
 
 // ---- public store pages: alibe.online/store/<slug> ----------------------------
@@ -265,7 +321,7 @@ storesRouter.get("/:slug", async (req, res) => {
   if (!store || !live) return res.status(404).json({ error: "We couldn't find that store." });
   const [listings, ratings, count] = await Promise.all([
     // Only what's posted under the store (the owner's personal items aren't).
-    prisma.listing.findMany({ where: { storeId: store.id, status: "ACTIVE", hiddenAt: null }, include: listingInclude, orderBy: { createdAt: "desc" }, take: 60 }),
+    prisma.listing.findMany({ where: { storeId: store.id, status: "ACTIVE", hiddenAt: null }, include: listingInclude, orderBy: { createdAt: "desc" }, take: 120 }),
     ratingsFor([store.userId]),
     prisma.listing.count({ where: { storeId: store.id, status: "ACTIVE", hiddenAt: null } }),
   ]);
@@ -280,7 +336,10 @@ storesRouter.get("/:slug", async (req, res) => {
       since: store.approvedAt ?? store.createdAt,
       // The store's own numbers; the owner's personal ones are never shown here.
       contact: { phone: store.phone, whatsapp: store.whatsapp, viber: store.viber },
+      hours: store.hours ?? null,
     },
+    // Pinned items, in the owner's order (only ones still for sale).
+    pinnedIds: store.pinnedListingIds.filter((id) => listings.some((l) => l.id === id)),
     // The person behind the store, for following and ratings. Their personal
     // numbers stay off the store page.
     owner: { ...publicUser(store.user), phone: null, whatsapp: null, viber: null, badge: badges!.get(store.userId)!.badge, rating: ratings.get(store.userId) ?? { average: 0, count: 0 } },
