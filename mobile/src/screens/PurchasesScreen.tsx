@@ -3,9 +3,9 @@ import { ActivityIndicator, FlatList, Linking, Platform, RefreshControl, View } 
 import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
-import { Megaphone, Wallet, Copy, Check, ImageUp, CreditCard } from "lucide-react-native";
+import { Megaphone, Wallet, Copy, Check, ImageUp, CreditCard, Package, ChevronRight } from "lucide-react-native";
 import * as Clipboard from "expo-clipboard";
-import { api, BankDetails, CardMode, errorMessage, Purchase, PurchaseStatus, uploadMedia } from "../api/client";
+import { api, BankDetails, CardMode, errorMessage, isNetworkError, Purchase, PurchaseStatus, uploadMedia } from "../api/client";
 import { useToast } from "../components/Toast";
 import { useAppAlert } from "../components/AppAlertProvider";
 import ScreenHeader from "../components/ScreenHeader";
@@ -71,6 +71,8 @@ export default function PurchasesScreen() {
   const showAlert = useAppAlert();
   const { isDesktopWeb, gutter } = useResponsive();
   const [purchases, setPurchases] = useState<Purchase[] | null>(null);
+  // The list couldn't be fetched: say so instead of "nothing here".
+  const [loadFailed, setLoadFailed] = useState(false);
   const [bank, setBank] = useState<BankDetails | null>(null);
   const [cardPayments, setCardPayments] = useState(false);
   const [cardMode, setCardMode] = useState<CardMode>("off");
@@ -119,10 +121,13 @@ export default function PurchasesScreen() {
           setBank(res.bank);
           setCardPayments(!!res.cardPayments);
           setCardMode(res.cardMode ?? "off");
+          setLoadFailed(false);
         })
         .catch((e) => {
           setPurchases((p) => p ?? []);
-          toast.error(errorMessage(e));
+          setLoadFailed(true);
+          // The connection strip already says so when the signal is gone.
+          if (!isNetworkError(e)) toast.error(errorMessage(e));
         }),
     [toast]
   );
@@ -284,7 +289,7 @@ export default function PurchasesScreen() {
 
   return (
     <View style={styles.container}>
-      {isDesktopWeb ? <WebNavBar active="profile" /> : <ScreenHeader title="Payments" />}
+      {isDesktopWeb ? <WebNavBar active="profile" /> : <ScreenHeader title="Boosts, ads and plans" />}
       {!purchases ? (
         <View style={{ paddingHorizontal: gutter }}>
           <RowSkeleton count={4} />
@@ -296,7 +301,39 @@ export default function PurchasesScreen() {
           renderItem={renderItem}
           contentContainerStyle={[styles.list, { paddingHorizontal: gutter }]}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load().finally(() => setRefreshing(false)); }} tintColor={colors.primary} />}
-          ListEmptyComponent={<EmptyState icon={Wallet} mascot="bag" title="Nothing here yet" message="Ads, boosts and items you buy through Alibe appear here." actionLabel="Advertise on Alibe" onAction={() => navigation.navigate("BuyAd")} />}
+          // Items bought from sellers live in Orders, not here: point the way
+          // for anyone who came looking for one.
+          ListHeaderComponent={
+            <Tap style={styles.ordersLink} onPress={() => navigation.navigate("Orders")} scaleTo={0.98} accessibilityLabel="Bought an item from a seller? See it in Orders">
+              <Package size={18} color={colors.primaryText} />
+              <Text style={styles.ordersLinkText}>Bought an item from a seller? It's in Orders</Text>
+              <ChevronRight size={18} color={colors.textMuted} />
+            </Tap>
+          }
+          ListEmptyComponent={
+            loadFailed ? (
+              <EmptyState
+                icon={Wallet}
+                tone="error"
+                title="Can't load your payments"
+                message="Check your connection. Nothing is lost, and it will show up once you're back."
+                actionLabel="Try again"
+                onAction={() => {
+                  setPurchases(null);
+                  load();
+                }}
+              />
+            ) : (
+              <EmptyState
+                icon={Wallet}
+                mascot="bag"
+                title="No boosts, ads or plans yet"
+                message="When you boost an item, buy an ad or a plan, or ask Alibe to buy an iBay item for you, the payment shows up here."
+                actionLabel="Advertise on Alibe"
+                onAction={() => navigation.navigate("BuyAd")}
+              />
+            )
+          }
           ListFooterComponent={
             purchases.length ? (
               <Tap style={styles.link} onPress={() => navigation.navigate("BuyAd")}>
@@ -345,5 +382,18 @@ const useStyles = makeStyles((colors) => ({
   button: { flexDirection: "row", gap: spacing.sm, height: controlHeight.primary, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", marginTop: spacing.xs },
   buttonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.lg },
   link: { alignItems: "center", paddingTop: spacing.md },
+  ordersLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    paddingVertical: spacing.sm + 4,
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  ordersLinkText: { flex: 1, color: colors.text, fontWeight: fontWeight.semibold, fontSize: fontSize.sm },
   linkText: { color: colors.textMuted, fontWeight: fontWeight.semibold, fontSize: fontSize.sm },
 }));

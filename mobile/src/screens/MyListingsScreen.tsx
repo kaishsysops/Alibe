@@ -4,7 +4,7 @@ import { View, RefreshControl, ScrollView } from "react-native";
 import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { PackagePlus, BadgeCheck, Clock, AlertCircle, Eye, Heart, ArrowUpCircle } from "lucide-react-native";
-import { api, errorMessage, Listing } from "../api/client";
+import { api, errorMessage, isNetworkError, Listing } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import ProductGrid from "../components/ProductGrid";
 import ListingCard from "../components/ListingCard";
@@ -45,13 +45,18 @@ export default function MyListingsScreen() {
   }, [route.params?.tab]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  // The list couldn't be fetched: say so instead of "Nothing for sale yet".
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const load = useCallback(async () => {
     if (!user) return;
     try {
       setAllListings(await api.myListings(user.id));
+      setLoadFailed(false);
     } catch (e) {
-      toast.error(errorMessage(e, "Couldn't load your listings."));
+      setLoadFailed(true);
+      // The connection strip already says so when the signal is gone.
+      if (!isNetworkError(e)) toast.error(errorMessage(e, "Couldn't load your listings."));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -153,8 +158,19 @@ export default function MyListingsScreen() {
     </View>
   );
 
-  const empty =
-    tab === "ACTIVE" ? (
+  const empty = loadFailed ? (
+    <EmptyState
+      icon={PackagePlus}
+      tone="error"
+      title="Can't load your listings"
+      message="Check your connection. Your listings are safe and still for sale."
+      actionLabel="Try again"
+      onAction={() => {
+        setLoading(true);
+        load();
+      }}
+    />
+  ) : tab === "ACTIVE" ? (
       <EmptyState icon={PackagePlus} mascot="phone" title="Nothing for sale yet" message="List something in under a minute. Buyers can message you straight away." actionLabel="List an item" onAction={() => navigation.navigate("Tabs", { screen: "SellTab" })} />
     ) : tab === "REVIEW" ? (
       <EmptyState mascot="bag" icon={Clock} title="Nothing waiting" message="Most posts go live straight away. A few get a quick check first, and they wait here until our team has looked. Verified sellers are never held." actionLabel="Get verified" onAction={() => navigation.navigate("Verify")} />

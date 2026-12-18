@@ -110,7 +110,7 @@ export default function ProfileScreen() {
           ? [{ icon: StoreFront, label: "Edit store", value: "Logo, banner, numbers", onPress: () => navigation.navigate("EditStore") }]
           : [{ icon: StoreFront, label: "Open a shop", value: "For businesses", onPress: () => navigation.navigate("StoreApply") }]),
         { icon: Megaphone, label: "Advertise on Alibe", onPress: () => navigation.navigate("BuyAd") },
-        { icon: Wallet, label: "Payments (boosts, ads, plans)", onPress: () => navigation.navigate("Purchases") },
+        { icon: Wallet, label: "Boosts, ads and plans", onPress: () => navigation.navigate("Purchases") },
       ],
     },
     {

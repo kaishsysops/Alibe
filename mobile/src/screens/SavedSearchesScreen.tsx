@@ -3,7 +3,7 @@ import { View, FlatList } from "react-native";
 import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Bookmark, Trash2, Search } from "lucide-react-native";
-import { api, errorMessage, SavedSearch } from "../api/client";
+import { api, errorMessage, isNetworkError, SavedSearch } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import { useNotifications } from "../api/NotificationsContext";
 import ScreenHeader from "../components/ScreenHeader";
@@ -35,17 +35,22 @@ export default function SavedSearchesScreen() {
   const { isDesktopWeb, gutter } = useResponsive();
   const [items, setItems] = useState<SavedSearch[]>([]);
   const [loading, setLoading] = useState(true);
+  // The list couldn't be fetched: say so instead of "No search alerts yet".
+  const [loadFailed, setLoadFailed] = useState(false);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!user) return;
-      api
-        .savedSearches(user.id)
-        .then(setItems)
-        .catch(() => toast.error("Couldn't load your saved searches."))
-        .finally(() => setLoading(false));
-    }, [user, toast])
-  );
+  const load = useCallback(() => {
+    if (!user) return;
+    api
+      .savedSearches(user.id)
+      .then((s) => (setItems(s), setLoadFailed(false)))
+      .catch((e) => {
+        setLoadFailed(true);
+        // The connection strip already says so when the signal is gone.
+        if (!isNetworkError(e)) toast.error("Couldn't load your saved searches.");
+      })
+      .finally(() => setLoading(false));
+  }, [user, toast]);
+  useFocusEffect(load);
 
   const open = (s: SavedSearch) => {
     api.markSearchSeen(s.id).then(refresh).catch(() => {});
@@ -75,6 +80,16 @@ export default function SavedSearchesScreen() {
       keyExtractor={(s) => s.id}
       contentContainerStyle={{ paddingHorizontal: isDesktopWeb ? 0 : gutter, paddingBottom: spacing.xl, gap: spacing.sm, flexGrow: 1 }}
       ListEmptyComponent={
+        loadFailed ? (
+          <EmptyState
+            icon={Bookmark}
+            tone="error"
+            title="Can't load your search alerts"
+            message="Check your connection. Your alerts still work and will show up once you're back."
+            actionLabel="Try again"
+            onAction={() => (setLoading(true), load())}
+          />
+        ) : (
         <EmptyState
           icon={Bookmark}
           mascot="phone"
@@ -83,6 +98,7 @@ export default function SavedSearchesScreen() {
           actionLabel="Go to search"
           onAction={() => navigation.navigate("Tabs", { screen: "SearchTab" })}
         />
+        )
       }
       renderItem={({ item }) => (
         <Tap style={styles.row} onPress={() => open(item)} scaleTo={0.98}>

@@ -3,7 +3,7 @@ import { View, ScrollView, RefreshControl } from "react-native";
 import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Heart, TrendingDown, ArrowDownUp } from "lucide-react-native";
-import { api, Listing } from "../api/client";
+import { api, isNetworkError, Listing } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import { useFavorites } from "../api/FavoritesContext";
 import ProductGrid from "../components/ProductGrid";
@@ -27,6 +27,8 @@ export default function FavoritesScreen() {
   const { colors } = useTheme();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  // The list couldn't be fetched: say so instead of "No saved items yet".
+  const [loadFailed, setLoadFailed] = useState(false);
   const [filter, setFilter] = useState<"ALL" | "DROPPED" | "AVAILABLE" | "GONE">("ALL");
   const [sort, setSort] = useState<"RECENT" | "LOW" | "HIGH">("RECENT");
 
@@ -34,8 +36,12 @@ export default function FavoritesScreen() {
     if (!user) return;
     api
       .favorites(user.id)
-      .then(setListings)
-      .catch(() => toast.error("Couldn't load your saved items."))
+      .then((l) => (setListings(l), setLoadFailed(false)))
+      .catch((e) => {
+        setLoadFailed(true);
+        // The connection strip already says so when the signal is gone.
+        if (!isNetworkError(e)) toast.error("Couldn't load your saved items.");
+      })
       .finally(() => (setLoading(false), setRefreshing(false)));
   }, [user, toast]);
   useFocusEffect(load);
@@ -110,7 +116,16 @@ export default function FavoritesScreen() {
       ListHeaderComponent={header}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => (setRefreshing(true), load())} tintColor={colors.primary} colors={[colors.primary]} />}
       ListEmptyComponent={
-        saved.length ? (
+        loadFailed && !saved.length ? (
+          <EmptyState
+            icon={Heart}
+            tone="error"
+            title="Can't load your saved items"
+            message="Check your connection. Your saved items are safe and will show up once you're back."
+            actionLabel="Try again"
+            onAction={() => (setLoading(true), load())}
+          />
+        ) : saved.length ? (
           <EmptyState mascot="wave" icon={Heart} title="Nothing in this filter" message="Try another one above." actionLabel="Show all" onAction={() => setFilter("ALL")} />
         ) : (
           <EmptyState icon={Heart} mascot="wave" title="No saved items yet" message="Tap the heart on anything you like. We'll tell you if the price drops." actionLabel="Start browsing" onAction={() => navigation.navigate("Tabs", { screen: "SearchTab" })} />

@@ -2,6 +2,7 @@
 // EXPO_PUBLIC_API_BASE_URL (see docker-compose.yml -> mobile.environment).
 // Falls back to localhost for the web/simulator case.
 import { Platform } from "react-native";
+import { shrinkImage } from "../utils/shrinkImage";
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || "http://localhost:4000";
 
@@ -227,6 +228,8 @@ export type UploadedMedia = { url: string; type: "IMAGE" | "VIDEO"; size: number
 
 // Uploads one local photo/video (picker URI) and returns its server path.
 export async function uploadMedia(localUri: string, mimeType: string, onProgress?: (fraction: number) => void): Promise<UploadedMedia> {
+  // Camera-sized photos are shrunk on the phone first (see shrinkImage).
+  ({ uri: localUri, mime: mimeType } = await shrinkImage(localUri, mimeType));
   const ext = mimeType.split("/")[1]?.replace("quicktime", "mov").replace("jpeg", "jpg") ?? "bin";
   const form = new FormData();
   if (Platform.OS === "web") {
