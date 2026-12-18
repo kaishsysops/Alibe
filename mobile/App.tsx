@@ -32,9 +32,14 @@ function Screens() {
   const [splashLifting, setSplashLifting] = useState(false);
   return (
     <EntranceGate.Provider value={splashLifting}>
-      {SITE === "main" ? <RootNavigator /> : <ConsoleApp />}
+      {SITE === "main" ? (
+        <ConnectionBanner>
+          <RootNavigator />
+        </ConnectionBanner>
+      ) : (
+        <ConsoleApp />
+      )}
       <AnimatedSplash ready={!isLoading && (fontsLoaded || !!fontError)} onExit={() => setSplashLifting(true)} />
-      {SITE === "main" && <ConnectionBanner />}
       <MaintenanceOverlay />
     </EntranceGate.Provider>
   );
