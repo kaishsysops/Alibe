@@ -4,7 +4,7 @@ import { Text, TextInput } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Search as SearchIcon, X, ChevronLeft, SlidersHorizontal, SearchX, BellPlus, BellRing, Clock, TrendingUp, ArrowUpDown, Star, ChevronRight, Sparkles, LayoutGrid, Check } from "lucide-react-native";
-import { api, Atoll, AttrFilters, AttributeDef, Category, DeliveryOption, errorMessage, Listing, ListingSort, SearchUnderstanding, SellerSearchResult, thumbUrl } from "../api/client";
+import { api, Atoll, AttrFilters, AttributeDef, Category, DeliveryOption, errorMessage, isNetworkError, Listing, ListingSort, SearchUnderstanding, SellerSearchResult, thumbUrl } from "../api/client";
 import { Image } from "expo-image";
 import { buildCategoryTree, matchCategories } from "../utils/categoryTree";
 import { VerifiedBadge, SellerBadgeIcon } from "../components/Badges";
@@ -160,6 +160,8 @@ export default function SearchScreen() {
   const page = useRef(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  // The last search couldn't reach Alibe: say so, instead of "No matches".
+  const [loadFailed, setLoadFailed] = useState(false);
   const requestId = useRef(0);
   // Sellers whose name or @username matches what's typed, shown above the items.
   const [sellers, setSellers] = useState<SellerSearchResult[]>([]);
@@ -260,8 +262,12 @@ export default function SearchScreen() {
       page.current = 0;
       setResults(first.items);
       setHasMore(first.hasMore);
-    } catch {
-      if (id === requestId.current) toast.error("Couldn't load results. Pull down to try again.");
+      setLoadFailed(false);
+    } catch (e) {
+      if (id !== requestId.current) return;
+      setLoadFailed(true);
+      // The connection bar already says so when the signal is gone.
+      if (!isNetworkError(e)) toast.error("Couldn't load results. Pull down to try again.");
     } finally {
       if (id === requestId.current) {
         setLoading(false);
@@ -284,8 +290,8 @@ export default function SearchScreen() {
         return [...prev, ...next.items.filter((l) => !seen.has(l.id))];
       });
       setHasMore(next.hasMore);
-    } catch {
-      toast.error("Couldn't load more. Scroll down to try again.");
+    } catch (e) {
+      if (!isNetworkError(e)) toast.error("Couldn't load more. Scroll down to try again.");
     } finally {
       setLoadingMore(false);
     }
@@ -952,11 +958,11 @@ export default function SearchScreen() {
           <Text style={[styles.sectionTitle, { marginBottom: 0 }]} numberOfLines={1}>
             {isBrowsing ? "Latest listings" : activeCategory && !query.trim() ? activeCategory.name : query.trim() ? `"${query.trim()}"` : "Results"}
           </Text>
-          {!loading && <Text style={styles.resultsCount}>{resultCount} {results.length === 1 && !hasMore ? "item" : "items"}</Text>}
+          {!loading && !(loadFailed && results.length === 0) && <Text style={styles.resultsCount}>{resultCount} {results.length === 1 && !hasMore ? "item" : "items"}</Text>}
         </View>
         {sortPill}
       </View>
-      {!isBrowsing && (
+      {!isBrowsing && !(loadFailed && results.length === 0) && (
         <Tap style={[styles.saveSearch, isSaved && styles.saveSearchDone]} onPress={saveSearch} disabled={saving || isSaved} scaleTo={0.96}>
           {isSaved ? <BellRing size={16} color={colors.success} /> : <BellPlus size={16} color={colors.primaryText} />}
           <Text style={[styles.saveSearchText, isSaved && { color: colors.success }]}>{isSaved ? "Saved. We'll alert you to new matches" : "Alert me when new matches appear"}</Text>
@@ -967,7 +973,19 @@ export default function SearchScreen() {
 
   // Just a category picked, nothing else: the category itself is empty.
   const emptyCategory = !query.trim() && !!categorySlug && activeFilterCount === 0;
-  const empty = emptyCategory ? (
+  const empty = loadFailed ? (
+    <EmptyState
+      icon={SearchX}
+      tone="error"
+      title="Can't search right now"
+      message="Alibe can't be reached. Check your connection and try again."
+      actionLabel="Try again"
+      onAction={() => {
+        setLoading(true);
+        runSearch();
+      }}
+    />
+  ) : emptyCategory ? (
     <EmptyState
       mascot="bag"
       icon={SearchX}

@@ -84,18 +84,87 @@ function authHeaders(): Record<string, string> {
   return authToken ? { Authorization: `Bearer ${authToken}` } : {};
 }
 
+// Connection state, learned from the requests themselves: a request that
+// can't reach the server means offline, any answer means online again.
+// ConnectionBanner shows it, so a weak signal on an island isn't mistaken
+// for "no chats" or "no matches".
+type ConnectionListener = (online: boolean) => void;
+const connectionListeners = new Set<ConnectionListener>();
+let online = true;
+function setOnline(next: boolean) {
+  if (next === online) return;
+  online = next;
+  connectionListeners.forEach((l) => l(next));
+}
+export function isOnline() {
+  return online;
+}
+export function onConnectionChange(listener: ConnectionListener) {
+  connectionListeners.add(listener);
+  return () => {
+    connectionListeners.delete(listener);
+  };
+}
+// Checked by the banner while offline; an answer flips the app back online.
+export async function checkConnection() {
+  try {
+    await fetch(`${BASE_URL}/health`, { cache: "no-store" });
+    setOnline(true);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// True when a request failed because the server couldn't be reached, not
+// because it said no. Screens use it to show "can't connect" instead of an
+// empty list.
+export function isNetworkError(e: unknown) {
+  return e instanceof ApiError && e.status === 0;
+}
+
+// Reads (GET) that fail to connect are tried again twice, after a short
+// pause, because mobile data drops for a second or two all the time. Writes
+// are never retried here: sending an order or a payment twice is worse than
+// asking the person to tap again.
+const RETRY_DELAYS_MS = [700, 1800];
+// A request that hangs on a dead connection gives up after this long.
+const TIMEOUT_MS = 25000;
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function fetchOnce(url: string, init: RequestInit): Promise<Response> {
+  if (init.signal || typeof AbortController === "undefined") return fetch(url, init);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // Sends a request and turns any failure into an ApiError; returns the raw
 // response so callers can read headers (paging) as well as the body.
 async function send(path: string, options?: RequestInit): Promise<Response> {
-  let res: Response;
-  try {
-    res = await fetch(`${BASE_URL}${path}`, {
-      ...options,
-      headers: { "Content-Type": "application/json", ...authHeaders(), ...(options?.headers as Record<string, string>) },
-    });
-  } catch {
-    throw new ApiError(0, OFFLINE_MESSAGE);
+  const init: RequestInit = {
+    ...options,
+    headers: { "Content-Type": "application/json", ...authHeaders(), ...(options?.headers as Record<string, string>) },
+  };
+  const isRead = !options?.method || options.method.toUpperCase() === "GET";
+  let res!: Response;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      res = await fetchOnce(`${BASE_URL}${path}`, init);
+      break;
+    } catch {
+      if (!isRead || attempt >= RETRY_DELAYS_MS.length) {
+        setOnline(false);
+        throw new ApiError(0, OFFLINE_MESSAGE);
+      }
+      await wait(RETRY_DELAYS_MS[attempt]);
+    }
   }
+  setOnline(true);
   if (!res.ok) {
     let message = fallbackMessage(res.status);
     try {
@@ -173,6 +242,7 @@ export async function uploadMedia(localUri: string, mimeType: string, onProgress
     if (authToken) xhr.setRequestHeader("Authorization", `Bearer ${authToken}`);
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
     xhr.onload = () => {
+      setOnline(true);
       let body: any = null;
       try {
         body = JSON.parse(xhr.responseText);
@@ -180,7 +250,10 @@ export async function uploadMedia(localUri: string, mimeType: string, onProgress
       if (xhr.status >= 200 && xhr.status < 300 && body?.url) resolve(body);
       else reject(new ApiError(xhr.status, typeof body?.error === "string" ? body.error : "That upload didn't work. Please try again."));
     };
-    xhr.onerror = () => reject(new ApiError(0, OFFLINE_MESSAGE));
+    xhr.onerror = () => {
+      setOnline(false);
+      reject(new ApiError(0, OFFLINE_MESSAGE));
+    };
     xhr.send(form);
   });
 }

@@ -40,8 +40,10 @@ export default function EmptyState({
   const accent = tone === "error" ? colors.danger : colors.primary;
   const pose: MascotPose | undefined = mascot ?? (tone === "error" ? "oops" : undefined);
   // Under white text, and as small text: the readable shades (DESIGN.md Ink Rule).
-  const fill = tone === "error" ? colors.danger : colors.primaryFill;
-  const ink = tone === "error" ? colors.danger : colors.primaryText;
+  // The button stays in the app colour on errors too: "Try again" is the safe
+  // way forward, and a red button reads as "this deletes something".
+  const fill = colors.primaryFill;
+  const ink = colors.primaryText;
   return (
     <FadeIn style={[styles.container, !compact && styles.fill, compact && { paddingVertical: spacing.lg }]}>
       {pose ? (
@@ -50,7 +52,7 @@ export default function EmptyState({
         <Float>
           <View style={[styles.halo, { backgroundColor: `${accent}0D` }]}>
             <View style={[styles.iconBadge, { backgroundColor: `${accent}1A` }]}>
-              <Icon size={30} color={ink} strokeWidth={1.75} />
+              <Icon size={30} color={tone === "error" ? colors.danger : ink} strokeWidth={1.75} />
             </View>
           </View>
         </Float>

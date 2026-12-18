@@ -1,9 +1,9 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { View, SectionList, RefreshControl } from "react-native";
 import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { ChevronRight, Package } from "lucide-react-native";
-import { api, Order, OrderStatus } from "../api/client";
+import { api, isNetworkError, Order, OrderStatus } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import ScreenHeader from "../components/ScreenHeader";
 import WebNavBar from "../components/WebNavBar";
@@ -47,13 +47,24 @@ export default function OrdersScreen() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  // Opened without a tab: land on the side that has orders, so a seller
+  // with one sale doesn't meet an empty "Buying" list first.
+  const pickedTab = useRef(!!route.params?.tab);
 
   const load = useCallback(async () => {
     if (!user) return;
     try {
-      setOrders(await api.orders(user.id));
-    } catch {
-      toast.error("Couldn't load your orders.");
+      const next = await api.orders(user.id);
+      setOrders(next);
+      setLoadFailed(false);
+      if (!pickedTab.current) {
+        pickedTab.current = true;
+        if (!next.some((o) => o.role === "BUYER") && next.some((o) => o.role === "SELLER")) setTab("SELLING");
+      }
+    } catch (e) {
+      setLoadFailed(true);
+      if (!isNetworkError(e)) toast.error("Couldn't load your orders.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -135,14 +146,28 @@ export default function OrdersScreen() {
         />
       }
       ListEmptyComponent={
+        loadFailed ? (
+          <EmptyState
+            icon={Package}
+            tone="error"
+            title="Can't load your orders"
+            message="Check your connection. Your orders are safe and will show up once you're back."
+            actionLabel="Try again"
+            onAction={() => {
+              setLoading(true);
+              load();
+            }}
+          />
+        ) : (
         <EmptyState
           icon={Package}
           mascot="bag"
           title={tab === "BUYING" ? "No orders yet" : "No sales yet"}
-          message={tab === "BUYING" ? "When a seller accepts your offer, the order and its delivery show up here." : "Accept an offer or sell to a buyer from a chat. You'll manage delivery here."}
+          message={tab === "BUYING" ? "Tap Buy now on an item, or have a seller accept your offer. The order and its delivery show up here." : "When someone taps Buy now or you accept an offer, the sale and its delivery show up here."}
           actionLabel={tab === "BUYING" ? "Browse listings" : "My listings"}
           onAction={() => (tab === "BUYING" ? navigation.navigate("Tabs", { screen: "SearchTab" }) : navigation.navigate("MyListings"))}
         />
+        )
       }
       renderItem={({ item, index }) => {
         const meta = orderStatusMeta(item.status, item.role, colors);

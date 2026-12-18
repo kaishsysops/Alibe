@@ -5,7 +5,7 @@ import { Text, TextInput } from "../i18n/Text";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import { Send, Clock, AlertCircle, ChevronRight, MessageCircle, ImagePlus, Play, Tag, Star, Ban, CheckCheck, Package, ShieldAlert, X } from "lucide-react-native";
-import { api, Conversation, Message, Offer, Thread, newClientId, errorMessage, mediaUrl, uploadMedia } from "../api/client";
+import { api, Conversation, Message, Offer, Thread, newClientId, errorMessage, isNetworkError, mediaUrl, onConnectionChange, uploadMedia } from "../api/client";
 import { useAuth, DRAFT_PREFIX } from "../api/AuthContext";
 import { useNotifications } from "../api/NotificationsContext";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
@@ -207,10 +207,25 @@ export default function ChatThreadView({
         setPending((prev) => prev.filter((x) => x.clientId !== p.clientId));
       } catch (e) {
         patch({ status: "failed" });
-        toast.error(errorMessage(e, "Message not sent. Tap it to try again."));
+        // No signal: the bubble says "Not sent" and it goes out by itself
+        // once the connection is back, so no toast on top.
+        if (!isNetworkError(e)) toast.error(errorMessage(e, "Message not sent. Tap it to try again."));
       }
     },
     [conversationId, user, toast]
+  );
+
+  // Back online: send what didn't go out, oldest first. The same clientId
+  // means nothing is stored twice.
+  const pendingRef = useRef(pending);
+  pendingRef.current = pending;
+  useEffect(
+    () =>
+      onConnectionChange(async (online) => {
+        if (!online) return;
+        for (const p of pendingRef.current.filter((x) => x.status === "failed")) await deliver(p);
+      }),
+    [deliver]
   );
 
   const queue = (text: string, media?: Media) => {

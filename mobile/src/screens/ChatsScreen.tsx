@@ -4,7 +4,7 @@ import { Text } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { MessageCircle, MessagesSquare, Inbox } from "lucide-react-native";
-import { api, Conversation, mediaUrl } from "../api/client";
+import { api, Conversation, isNetworkError, mediaUrl } from "../api/client";
 import { useNotifications } from "../api/NotificationsContext";
 import { CountBadge, VerifiedBadge } from "../components/Badges";
 import { useAuth } from "../api/AuthContext";
@@ -86,6 +86,9 @@ export default function ChatsScreen() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  // Set when the last load couldn't reach Alibe, so an empty list isn't shown
+  // as "No chats yet" when the chats just didn't arrive.
+  const [loadFailed, setLoadFailed] = useState(false);
   const [selectedId, setSelectedId] = useState<string | undefined>(route.params?.id);
   const [filter, setFilter] = useState<Filter>("ALL");
   const { data: notifications } = useNotifications();
@@ -94,8 +97,11 @@ export default function ChatsScreen() {
     if (!user) return;
     try {
       setConversations(await api.myConversations(user.id));
-    } catch {
-      toast.error("Couldn't load your chats. Pull down to try again.");
+      setLoadFailed(false);
+    } catch (e) {
+      setLoadFailed(true);
+      // The connection bar already says so when the signal is gone.
+      if (!isNetworkError(e)) toast.error("Couldn't load your chats. Pull down to try again.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -148,7 +154,19 @@ export default function ChatsScreen() {
   }, [isDesktopWeb, selectedId, conversations]);
 
   const empty =
-    filter !== "ALL" && conversations.length > 0 ? (
+    loadFailed && conversations.length === 0 ? (
+      <EmptyState
+        icon={MessageCircle}
+        tone="error"
+        title="Can't load your chats"
+        message="Check your connection. Your messages are safe and will show up once you're back."
+        actionLabel="Try again"
+        onAction={() => {
+          setLoading(true);
+          load();
+        }}
+      />
+    ) : filter !== "ALL" && conversations.length > 0 ? (
       <EmptyState
         icon={Inbox}
         compact

@@ -18,6 +18,7 @@ import { SITE } from "./src/site";
 import AnimatedSplash from "./src/components/AnimatedSplash";
 import { ConfettiProvider } from "./src/components/Confetti";
 import MaintenanceOverlay from "./src/components/MaintenanceOverlay";
+import ConnectionBanner from "./src/components/ConnectionBanner";
 import { useAuth } from "./src/api/AuthContext";
 import { EntranceGate } from "./src/components/Motion";
 import { useFonts } from "expo-font";
@@ -33,6 +34,7 @@ function Screens() {
     <EntranceGate.Provider value={splashLifting}>
       {SITE === "main" ? <RootNavigator /> : <ConsoleApp />}
       <AnimatedSplash ready={!isLoading && (fontsLoaded || !!fontError)} onExit={() => setSplashLifting(true)} />
+      {SITE === "main" && <ConnectionBanner />}
       <MaintenanceOverlay />
     </EntranceGate.Provider>
   );

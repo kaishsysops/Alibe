@@ -88,6 +88,7 @@ function departureIso(dayIso: string, time: string, pm: boolean) {
 }
 
 const formatMvr = (n: number) => `MVR ${n.toLocaleString("en-US")}`;
+const DELIVERY_LABEL: Record<DeliveryOption, string> = { PICKUP: "Pickup", FERRY: "By ferry", COURIER: "By courier" };
 const formatWhen = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Indian/Maldives" });
 
@@ -170,13 +171,21 @@ export default function OrderDetailScreen() {
 
   const isSeller = order?.role === "SELLER";
   const other = order ? (isSeller ? order.buyer : order.seller) : null;
+  const showPayment = !!order && (order.status === "AWAITING_DISPATCH" || order.status === "DISPATCHED" || !!order.card?.status);
+  const paymentFirst = !isSeller || (!!order?.buyerPaidAt && !order?.sellerReceivedAt);
 
   const body = !order ? (
     <OrderSkeleton />
   ) : (
     <>
       <FadeIn>
-      <View style={styles.itemCard}>
+      <Tap
+        style={styles.itemCard}
+        onPress={() => navigation.push("ProductDetail", { id: order.listingId })}
+        disabled={!!order.items?.length}
+        scaleTo={0.98}
+        accessibilityLabel={order.items?.length ? undefined : `${order.listing.title}. Open the listing`}
+      >
         <ListingImage uri={order.listing.images[0]} style={styles.itemThumb} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.itemTitle} numberOfLines={2}>
@@ -190,7 +199,15 @@ export default function OrderDetailScreen() {
             {isSeller ? `Sold to ${order.buyer.name}` : `From ${order.seller.name}`}
           </Text>
         </View>
-      </View>
+      </Tap>
+      {/* The facts people quote to each other and to support. After delivery the receipt carries them. */}
+      {order.status !== "DELIVERED" && (
+        <Text style={styles.orderFacts} selectable>
+          {[`Order #${order.id.slice(-8).toUpperCase()}`, new Date(order.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }), order.deliveryMethod ? DELIVERY_LABEL[order.deliveryMethod] : null]
+            .filter(Boolean)
+            .join("  ·  ")}
+        </Text>
+      )}
       {!!order.items?.length && (
         <View style={styles.lines}>
           {order.items.map((i) => (
@@ -224,8 +241,10 @@ export default function OrderDetailScreen() {
         </FadeIn>
       )}
 
-      {/* How it's paid (and whether a card payment is held) before what to do next. */}
-      {(order.status === "AWAITING_DISPATCH" || order.status === "DISPATCHED" || !!order.card?.status) && (
+      {/* How it's paid (and whether a card payment is held) before what to do
+          next. Sellers see their own next step first, unless the buyer says
+          they've paid and is waiting for the seller to confirm it. */}
+      {showPayment && paymentFirst && (
         <FadeIn delay={105}>
           <PaymentCard order={order} onChange={updateOrder} />
         </FadeIn>
@@ -240,6 +259,12 @@ export default function OrderDetailScreen() {
       <FadeIn key={order.status} delay={140} style={{ gap: spacing.md }}>
         <NextStep order={order} onChange={updateOrder} onReport={() => setProblemOpen(true)} onReview={() => setReviewOpen(true)} />
       </FadeIn>
+
+      {showPayment && !paymentFirst && (
+        <FadeIn delay={170}>
+          <PaymentCard order={order} onChange={updateOrder} />
+        </FadeIn>
+      )}
 
       {order.status === "DELIVERED" && order.role === "BUYER" && (
         <FadeIn delay={200}>
@@ -995,6 +1020,7 @@ function PaymentCard({ order, onChange }: { order: Order; onChange: (o: Order) =
   const { colors } = useTheme();
   const navigation = useNavigation<any>();
   const toast = useToast();
+  const showAlert = useAppAlert();
   const [paying, setPaying] = useState(false);
   const seller = order.role === "SELLER";
   const card = order.card;
@@ -1069,6 +1095,18 @@ function PaymentCard({ order, onChange }: { order: Order; onChange: (o: Order) =
       setPaying(false);
     }
   };
+  const confirmReceived = () =>
+    showAlert({
+      title: `Got ${formatMvr(order.amount)}?`,
+      message:
+        chosen === "BANK_TRANSFER" || (!chosen && order.paymentMethod === "BANK_TRANSFER")
+          ? "Only confirm once the money shows in your bank account, not from a screenshot."
+          : "Only confirm once the money is in your hands. The buyer is told straight away.",
+      buttons: [
+        { text: "Not yet", style: "cancel" },
+        { text: "Yes, I have it", onPress: () => run(() => api.orderReceived(order.id), "Marked as paid. The buyer has been told.") },
+      ],
+    });
   const copy = async (v: string) => {
     await Clipboard.setStringAsync(v);
     toast.success("Copied");
@@ -1105,13 +1143,14 @@ function PaymentCard({ order, onChange }: { order: Order; onChange: (o: Order) =
             <Text style={styles.payHintText}>Add your bank account in Seller account so buyers see where to send it. Until then, send it in the chat.</Text>
           </Tap>
         )}
-        {!received && chosen !== "ALIBE_PAY" && (
-          <BigButton
-            label={paidSaid ? "Yes, I've got the money" : "I've received the payment"}
-            tone={paidSaid ? "primary" : "quiet"}
-            onPress={() => run(() => api.orderReceived(order.id), "Marked as paid. The buyer has been told.")}
-            busy={paying}
-          />
+        {/* Confirming is final for the buyer, so it always asks first. Before
+            the buyer says they've paid it's only a small link, for money
+            that changed hands outside the app. */}
+        {!received && chosen !== "ALIBE_PAY" && paidSaid && <BigButton label="Yes, I've got the money" onPress={confirmReceived} busy={paying} />}
+        {!received && chosen !== "ALIBE_PAY" && !paidSaid && (
+          <Tap style={[styles.textLink, { alignSelf: "flex-start", paddingHorizontal: 0 }]} onPress={confirmReceived} disabled={paying} scaleTo={0.96}>
+            <Text style={styles.textLinkText}>Already been paid? Mark it as paid</Text>
+          </Tap>
         )}
       </View>
     );
@@ -1312,6 +1351,7 @@ const useStyles = makeStyles((colors) => ({
   itemQty: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted },
   itemPrice: { fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: 2 },
   itemMeta: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 },
+  orderFacts: { fontSize: fontSize.sm, color: colors.textMuted, textAlign: "center", marginTop: spacing.sm, fontVariant: ["tabular-nums"] },
 
   steps: { flexDirection: "row", alignItems: "flex-start", paddingHorizontal: spacing.xs },
   step: { alignItems: "center", width: 76, zIndex: 1 },
