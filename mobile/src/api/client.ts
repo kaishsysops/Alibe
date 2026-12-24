@@ -1022,7 +1022,7 @@ export const api = {
   applyVerify: (body: IdPhotos) => request<{ id: string }>("/sellers/apply/verify", { method: "POST", body: JSON.stringify(body) }),
   storeMapPin: (link: string) => request<StorePin>(`/sellers/store/map-pin?link=${encodeURIComponent(link)}`),
   updateStore: (body: StoreProfile & Partial<StoreSocial> & { bank?: StoreBank | null; hours?: StoreHours | null; pinnedListingIds?: string[]; location?: StorePin | null }) => request<StoreRecord>(`/sellers/store`, { method: "PUT", body: JSON.stringify(body) }),
-  applyStore: (body: { name: string; logoUrl?: string; registrationNumber: string } & Partial<IdPhotos>) =>
+  applyStore: (body: { name: string; logoUrl?: string; registrationNumber?: string } & Partial<IdPhotos>) =>
     request<{ ok: true; slug: string }>("/sellers/apply/store", { method: "POST", body: JSON.stringify(body) }),
   storePage: (slug: string) => request<StorePage>(`/stores/${encodeURIComponent(slug)}`),
   removeStaff: (id: string) => request<void>(`/admin/staff/${id}`, { method: "DELETE" }),

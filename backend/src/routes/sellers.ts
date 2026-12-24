@@ -172,7 +172,8 @@ sellersRouter.post("/apply/verify", async (req, res) => {
 const storeSchema = z.object({
   name: z.string().trim().min(2).max(60),
   logoUrl: uploadPath.optional(),
-  registrationNumber: z.string().trim().min(3).max(40),
+  // Optional: a store needs only its name and the owner's ID card.
+  registrationNumber: z.string().trim().max(40).optional(),
   // The owner's ID check; not needed if they're already verified.
   idNumber: z.string().trim().regex(/^[A-Za-z0-9-]{5,20}$/).optional(),
   idFront: uploadPath.optional(),
@@ -185,7 +186,7 @@ sellersRouter.post("/apply/store", async (req, res) => {
     const field = String(parsed.error.issues[0]?.path[0] ?? "");
     const messages: Record<string, string> = {
       name: "Your store's name needs 2 to 60 characters.",
-      registrationNumber: "Add your business registration number.",
+      registrationNumber: "The registration number can be at most 40 characters.",
       idNumber: "Check your ID card number.",
     };
     return res.status(400).json({ error: messages[field] ?? "Please check the details and try again." });
@@ -206,7 +207,7 @@ sellersRouter.post("/apply/store", async (req, res) => {
     if (!photos) return res.status(400).json({ error: "Please add the ID photos again." });
   }
   const slug = await uniqueStoreSlug(body.name, existingStore?.id);
-  const storeData = { name: body.name, slug, logoUrl: body.logoUrl ?? existingStore?.logoUrl ?? null, registrationNumber: body.registrationNumber, status: "PENDING" as const, rejectReason: null };
+  const storeData = { name: body.name, slug, logoUrl: body.logoUrl ?? existingStore?.logoUrl ?? null, registrationNumber: body.registrationNumber ?? existingStore?.registrationNumber ?? "", status: "PENDING" as const, rejectReason: null };
   await prisma.$transaction([
     existingStore ? prisma.store.update({ where: { userId }, data: storeData }) : prisma.store.create({ data: { userId, ...storeData } }),
     prisma.user.update({ where: { id: userId }, data: { sellerKind: "STORE" } }),

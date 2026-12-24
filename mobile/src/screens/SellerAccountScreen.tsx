@@ -231,7 +231,7 @@ export default function SellerAccountScreen() {
                       ? "We'll tell you once it's done."
                       : me.store?.rejectReason
                         ? `${me.store.rejectReason} Tap to fix and resend.`
-                        : "Business name, logo, registration and ID."}
+                        : "Just your store's name and your ID card."}
               </Text>
             </View>
             {me.storeLive ? <ExternalLink size={17} color={colors.textMuted} /> : <ChevronRight size={18} color={colors.textMuted} style={rtlFlip} />}

@@ -4,7 +4,7 @@ import { Text, TextInput } from "../i18n/Text";
 import { Image } from "expo-image";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Store, Building2, CheckCircle2, AlertTriangle, ArrowRight, Clock, Link2, BadgeCheck, Infinity as InfinityIcon, Users, Check, IdCard, Pencil } from "lucide-react-native";
+import { Store, CheckCircle2, AlertTriangle, ArrowRight, Clock, Link2, BadgeCheck, Infinity as InfinityIcon, Users, Check, IdCard, Pencil } from "lucide-react-native";
 import { api, errorMessage, mediaUrl, SellerMe } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import { useToast } from "../components/Toast";
@@ -50,7 +50,6 @@ export default function StoreApplyScreen() {
   const [stage, setStage] = useState<Stage>("intro");
   const [name, setName] = useState("");
   const [logo, setLogo] = useState<string | null>(null);
-  const [reg, setReg] = useState("");
   const [id, setId] = useState<IdDraft>(emptyId);
   // Set once it's sent, so leaving for Seller account isn't caught as "back a step".
   const leaving = useRef(false);
@@ -63,7 +62,6 @@ export default function StoreApplyScreen() {
         if (m.store) {
           setName(m.store.name);
           setLogo(m.store.logoUrl);
-          setReg(m.store.registrationNumber);
         }
       })
       .catch((e) => toast.error(errorMessage(e)));
@@ -72,7 +70,9 @@ export default function StoreApplyScreen() {
   const needsId = !!me && !me.verified;
   const steps: Stage[] = needsId ? ["business", "owner", "review"] : ["business", "review"];
   const stepIndex = steps.indexOf(stage);
-  const businessMissing = [...(!logo ? ["the logo"] : []), ...(name.trim().length < 2 ? ["the business name"] : []), ...(reg.trim().length < 3 ? ["the registration number"] : [])];
+  // Only the store's name; the logo can come later. No business papers: the
+  // owner's ID card is the one check.
+  const businessMissing = name.trim().length < 2 ? ["the store's name"] : [];
   const ownerMissing = needsId ? idMissing(id) : [];
 
   // Back (button, Android back, iOS swipe) walks back through the steps first.
@@ -101,7 +101,7 @@ export default function StoreApplyScreen() {
     const missing = [...businessMissing, ...ownerMissing];
     if (missing.length) return toast.error(missingMessage(missing));
     try {
-      await api.applyStore({ name: name.trim(), logoUrl: logo!, registrationNumber: reg.trim(), ...(needsId ? idPayload(id) : {}) });
+      await api.applyStore({ name: name.trim(), ...(logo ? { logoUrl: logo } : {}), ...(needsId ? idPayload(id) : {}) });
       updateUser({ sellerKind: "STORE" });
       haptics.success();
       toast.success("Sent. We'll tell you once your store is approved.");
@@ -229,7 +229,7 @@ export default function StoreApplyScreen() {
 
           <View style={styles.need}>
             <Text style={styles.needTitle}>Have these ready</Text>
-            <Text style={styles.needText}>Your logo, the business registration number{needsId ? ", and photos of both sides of the owner's ID card" : ""}. It takes about two minutes.</Text>
+            <Text style={styles.needText}>{needsId ? "Your store's name and photos of both sides of your ID card. That's all: no business papers. A logo is optional." : "Just your store's name. You're already verified, so no ID needed. A logo is optional."}</Text>
           </View>
         </>
       )}
@@ -251,22 +251,15 @@ export default function StoreApplyScreen() {
   const business = (
     <FadeIn key="business" style={{ gap: spacing.md }}>
       {progress}
-      <Text style={styles.stepTitle}>Your business</Text>
+      <Text style={styles.stepTitle}>Your store</Text>
       <Text style={styles.stepLead}>This is how your store shows on Alibe. You can add a banner, about and the store's numbers once it's approved.</Text>
       <View style={styles.card}>
         <View style={styles.logoRow}>
-          <PhotoSlot label="Logo" hint="Square works best" value={logo} onChange={setLogo} Icon={Store} square style={styles.logoSlot} />
+          <PhotoSlot label="Logo" hint="Optional, square works best" value={logo} onChange={setLogo} Icon={Store} square style={styles.logoSlot} />
           <View style={styles.logoFields}>
             <View>
-              <Text style={styles.label}>Business name</Text>
-              <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="e.g. Coral Electronics" placeholderTextColor={colors.textMuted} maxLength={60} accessibilityLabel="Business name" />
-            </View>
-            <View>
-              <Text style={styles.label}>Registration number</Text>
-              <View style={styles.inputRow}>
-                <Building2 size={17} color={colors.textMuted} />
-                <TextInput style={styles.inputBare} value={reg} onChangeText={(t) => setReg(t.toUpperCase())} placeholder="e.g. C-1234/2024" placeholderTextColor={colors.textMuted} autoCapitalize="characters" maxLength={40} accessibilityLabel="Registration number" />
-              </View>
+              <Text style={styles.label}>Store name</Text>
+              <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="e.g. Coral Electronics" placeholderTextColor={colors.textMuted} maxLength={60} accessibilityLabel="Store name" />
             </View>
           </View>
         </View>
@@ -316,8 +309,7 @@ export default function StoreApplyScreen() {
           </Text>
         </View>
         <View style={styles.divider} />
-        {reviewRow(Store, "Business", name.trim(), "business")}
-        {reviewRow(Building2, "Registration number", reg.trim(), "business")}
+        {reviewRow(Store, "Store name", name.trim(), "business")}
         {needsId ? reviewRow(IdCard, "Owner's ID", `${id.idNumber} · both sides added`, "owner") : (
           <View style={styles.reviewRow}>
             <CheckCircle2 size={18} color={colors.success} />

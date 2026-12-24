@@ -130,7 +130,7 @@ export default function ApplicationsScreen() {
                     {a.store.logoUrl ? <Image source={{ uri: mediaUrl(a.store.logoUrl) }} style={styles.logo} contentFit="cover" /> : <View style={[styles.logo, styles.photoGone]}><Store size={18} color={colors.textMuted} /></View>}
                     <View style={{ flex: 1 }}>
                       <Text style={styles.storeName}>{a.store.name}</Text>
-                      <Text style={styles.meta}>Registration no. {a.store.registrationNumber}</Text>
+                      {!!a.store.registrationNumber && <Text style={styles.meta}>Registration no. {a.store.registrationNumber}</Text>}
                     </View>
                   </View>
                 )}
