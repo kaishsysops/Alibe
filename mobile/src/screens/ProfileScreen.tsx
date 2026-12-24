@@ -23,6 +23,7 @@ import { WhatsAppIcon, ViberIcon } from "../components/BrandIcons";
 import AvatarPhoto from "../components/AvatarPhoto";
 import { useAuthMethods } from "../hooks/useAuthMethods";
 import PremiumPromo from "../components/PremiumPromo";
+import Constants from "expo-constants";
 import { canInstallWebApp, openInstallPrompt } from "../components/InstallPrompt";
 import { rtlFlip } from "../utils/rtl";
 
@@ -135,7 +136,7 @@ export default function ProfileScreen() {
         { icon: Activity, label: "System status", onPress: () => navigation.navigate("Status") },
         { icon: FileText, label: "Privacy policy", onPress: () => navigation.navigate("Privacy") },
         { icon: FileText, label: "Terms of use", onPress: () => navigation.navigate("Terms") },
-        { icon: Info, label: "About Alibe", onPress: () => toast.info("Alibe v0.2. A marketplace for every island in the Maldives.") },
+        { icon: Info, label: "About Alibe", onPress: () => toast.info(`Alibe ${Constants.expoConfig?.version ?? ""}. A marketplace for every island in the Maldives.`) },
       ],
     },
   ];
