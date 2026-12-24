@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Ride Along map</title>
+    <!--
+      Ride Along's map (src/components/RideAlongMap). One page for the website
+      (in an iframe) and the phone apps (in a WebView), so the map looks and
+      behaves the same everywhere. It shows only what the app hands it through
+      window.rideAlong.set(): it never fetches orders or holds a sign-in.
+      Map library: MapLibre GL (vendor/, CSP build); map data: OpenStreetMap
+      through OpenFreeMap.
+    -->
+    <link rel="stylesheet" href="vendor/maplibre-gl.css" />
+    <link rel="stylesheet" href="map.css" />
+  </head>
+  <body>
+    <div id="map" aria-label="Map"></div>
+    <div id="pick" hidden aria-hidden="true">
+      <div class="pin"><div class="pin-head"></div><div class="pin-stem"></div></div>
+      <div class="pin-shadow"></div>
+    </div>
+    <script src="vendor/maplibre-gl-csp.js"></script>
+    <script src="map.js"></script>
+  </body>
+</html>

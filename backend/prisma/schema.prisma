@@ -386,6 +386,18 @@ model Order {
   requestedDelivery DeliveryOption?
   deliveryFee       Int               @default(0)
   buyerNudgedAt     DateTime?
+  // Ride Along (src/routes/rideAlong.ts). The buyer's optional drop pin:
+  // where to bring it, seen by this order's seller only. Live sharing: a
+  // Premium seller or store shares their location while bringing the order;
+  // only the latest position is kept (LivePosition) and it's deleted when
+  // sharing ends. liveNearAt: when the buyer was told it's nearly there.
+  dropLat           Float?
+  dropLng           Float?
+  dropNote          String?
+  liveStartedAt     DateTime?
+  liveEndedAt       DateTime?
+  liveNearAt        DateTime?
+  livePosition      LivePosition?
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
@@ -393,6 +405,19 @@ model Order {
   @@index([sellerId, status])
   @@index([buyerId, status])
   @@index([viaBuyNow, status, createdAt])
+}
+
+// Ride Along: the seller's latest position while they share it on a
+// delivery. One row per order, overwritten on each update, deleted when
+// sharing stops. No history is kept.
+model LivePosition {
+  orderId   String   @id
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  lat       Float
+  lng       Float
+  accuracy  Float?
+  heading   Float?
+  updatedAt DateTime @updatedAt
 }
 
 model Review {

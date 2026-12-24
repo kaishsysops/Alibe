@@ -32,6 +32,7 @@ import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import DisputePanel from "../components/DisputePanel";
+import RideAlongCard from "../components/rideAlong/RideAlongCard";
 import { ContactIconButtons } from "../components/ContactButtons";
 import { useAuth, DRAFT_PREFIX } from "../api/AuthContext";
 import PaymentLogos from "../components/PaymentLogos";
@@ -260,6 +261,13 @@ export default function OrderDetailScreen() {
       <FadeIn key={order.status} delay={140} style={{ gap: spacing.md }}>
         <NextStep order={order} onChange={updateOrder} onReport={() => setProblemOpen(true)} onReview={() => setReviewOpen(true)} />
       </FadeIn>
+
+      {/* Ride Along: live location for deliveries (optional on both sides). */}
+      {(order.status === "AWAITING_DISPATCH" || order.status === "DISPATCHED") && (
+        <FadeIn delay={155}>
+          <RideAlongCard order={order} />
+        </FadeIn>
+      )}
 
       {showPayment && !paymentFirst && (
         <FadeIn delay={170}>

@@ -21,6 +21,8 @@ import InstallPrompt from "./src/components/InstallPrompt";
 import EdgeSwipeBack from "./src/components/EdgeSwipeBack";
 import { KeyboardRoot } from "./src/components/FormScroll";
 import { installWebKeyboard } from "./src/hooks/useKeyboardVisible";
+// Ride Along's background location task must be defined when the app loads.
+import "./src/components/rideAlong/sharing";
 import MaintenanceOverlay from "./src/components/MaintenanceOverlay";
 import ConnectionBanner from "./src/components/ConnectionBanner";
 import { useAuth } from "./src/api/AuthContext";

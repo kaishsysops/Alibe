@@ -46,6 +46,8 @@ import SavedSearchesScreen from "../screens/SavedSearchesScreen";
 import BlockedUsersScreen from "../screens/BlockedUsersScreen";
 import VerifyScreen from "../screens/VerifyScreen";
 import SellerAccountScreen from "../screens/SellerAccountScreen";
+import RideAlongScreen from "../screens/RideAlongScreen";
+import DropPinScreen from "../screens/DropPinScreen";
 import StoreApplyScreen from "../screens/StoreApplyScreen";
 import EditStoreScreen from "../screens/EditStoreScreen";
 import StoreScreen from "../screens/StoreScreen";
@@ -98,6 +100,8 @@ const linking = {
       EditStore: "edit-store",
       ChatThread: "chat/:id",
       OrderDetail: "order/:id",
+      RideAlong: "order/:id/ride-along",
+      DropPin: "order/:id/drop-pin",
       Safety: "safety",
       AlibePay: "alibe-pay",
       Privacy: "privacy",
@@ -267,6 +271,8 @@ export default function RootNavigator() {
             <Stack.Screen name="TestCheckout" component={TestCheckoutScreen} options={{ animation: "fade" }} />
             <Stack.Screen name="Orders" component={OrdersScreen} />
             <Stack.Screen name="OrderDetail" component={OrderDetailScreen} />
+            <Stack.Screen name="RideAlong" component={RideAlongScreen} />
+            <Stack.Screen name="DropPin" component={DropPinScreen} />
             <Stack.Screen name="Safety" component={SafetyScreen} />
             <Stack.Screen name="AlibePay" component={AlibePayScreen} />
           </>

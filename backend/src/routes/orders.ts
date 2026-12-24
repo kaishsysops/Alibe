@@ -8,6 +8,7 @@ import { publicUser, listingInclude, serializeListing } from "../serializers.js"
 import { notifyUser } from "../push.js";
 import { isBlockedBetween } from "./conversations.js";
 import { chatLimitReached } from "../moderation.js";
+import { endRideAlong } from "./rideAlong.js";
 import { CardError, cardOnCancelled, cardOnDelivered, cardView, settleOrderCardPayment, startOrderCardPayment, transferAccount } from "../orderCard.js";
 
 export const ordersRouter = safeRouter();
@@ -90,9 +91,12 @@ type FullOrder = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
 // The handover code is the buyer's proof of delivery, so only the buyer ever
 // receives it.
 async function serializeOrder(o: FullOrder, viewerId: string) {
-  const { cardPayments: _payments, items, ...rest } = o;
+  // Ride Along's pin and position come from /orders/:id/ride-along, which
+  // decides who may see them; the order itself only says whether it's on.
+  const { cardPayments: _payments, items, dropLat, dropLng, dropNote: _dropNote, liveNearAt: _near, liveEndedAt, liveStartedAt, ...rest } = o;
   return {
     ...rest,
+    rideAlong: { active: !!liveStartedAt && !liveEndedAt, hasDrop: dropLat != null && dropLng != null },
     // Multi-item orders: every item, with what it cost each.
     items: items.map((i) => ({ listingId: i.listingId, title: i.listing.title, image: i.listing.images[0] ?? null, price: i.price, quantity: i.quantity })),
     handoverCode: viewerId === o.buyerId ? o.handoverCode : null,
@@ -544,6 +548,7 @@ ordersRouter.post("/:id/confirm", async (req, res) => {
     return true;
   });
 
+  if (delivered) await endRideAlong(order.id);
   const current = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
   if (!delivered) return res.json({ order: await serializeOrder(current, userId), becameVerified: false });
 
@@ -628,6 +633,7 @@ ordersRouter.post("/:id/cancel", async (req, res) => {
     );
     return refund ? "REFUND" : true;
   });
+  if (changed) await endRideAlong(order.id);
   const current = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
   if (!changed && current.status !== "CANCELLED") return res.status(409).json({ error: "Orders can only be cancelled before the item is sent." });
   if (changed && byBuyer) notifyUser(order.sellerId, "Buyer cancelled their order", `${order.listing.title} is for sale again.`, { type: "order", orderId: order.id, conversationId: order.conversationId });
@@ -793,6 +799,7 @@ ordersRouter.post("/:id/resolve", async (req, res) => {
     return true;
   });
   if (!done) return res.status(409).json({ error: "This dispute is already settled." });
+  await endRideAlong(order.id);
   for (const who of [order.buyerId, order.sellerId]) notifyUser(who, "Your dispute was settled", order.listing.title, { type: "order", orderId: order.id, conversationId: order.conversationId });
   res.status(204).send();
 });

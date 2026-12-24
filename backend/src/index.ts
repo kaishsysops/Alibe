@@ -21,6 +21,7 @@ import { reviewsRouter, reportsRouter, blocksRouter } from "./routes/trust.js";
 import { savedSearchesRouter, notificationsRouter } from "./routes/engagement.js";
 import { uploadsRouter, UPLOAD_DIR } from "./routes/uploads.js";
 import { ordersRouter } from "./routes/orders.js";
+import { rideAlongRouter, sweepRideAlong } from "./routes/rideAlong.js";
 import { startReminders } from "./reminders.js";
 import { startPayoutSender } from "./payouts.js";
 import { authenticate } from "./auth.js";
@@ -104,6 +105,7 @@ app.use("/reports", reportsRouter);
 app.use("/blocks", blocksRouter);
 app.use("/saved-searches", savedSearchesRouter);
 app.use("/notifications", notificationsRouter);
+app.use("/orders", rideAlongRouter);
 app.use("/orders", ordersRouter);
 app.use("/slips", slipsRouter);
 app.use("/ids", idsRouter);
@@ -156,6 +158,8 @@ const server = app.listen(port, "0.0.0.0", () => {
   startReminders();
   // Alibe Pay payouts that are due and safe to send automatically.
   startPayoutSender();
+  // Ride Along sharing that outlived its order or its time limit.
+  setInterval(() => sweepRideAlong().catch((e) => console.error("Ride Along sweep:", e)), 5 * 60_000).unref();
   // Search words older than a month aren't needed for "Popular right now".
   setInterval(() => pruneSearchEvents().catch(() => {}), 24 * 60 * 60_000).unref();
   moveSlipsOutOfPublicUploads().catch((e) => console.error("Couldn't move payment slips:", e));
