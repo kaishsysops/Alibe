@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, FlatList, ActivityIndicator } from "react-native";
 import { Text, TextInput } from "../i18n/Text";
 import { useNavigation } from "@react-navigation/native";
-import { Search, Users, Star, Flag, ChevronRight } from "lucide-react-native";
+import { Search, Users, Star, Flag, ChevronRight, Crown, Store as StoreIcon, CalendarDays, Infinity, X } from "lucide-react-native";
+import { useActionSheet } from "../components/Sheet";
 import { api, AdminSeller, errorMessage } from "../api/client";
 import { useToast } from "../components/Toast";
 import { useAppAlert } from "../components/AppAlertProvider";
@@ -33,6 +34,7 @@ function AdminSellersScreenInner() {
   const { colors } = useTheme();
   const toast = useToast();
   const showAlert = useAppAlert();
+  const sheet = useActionSheet();
   const navigation = useNavigation<any>();
   // Support and moderators look people up; only admins ban and unban.
   const { inConsole, me } = useConsole();
@@ -110,6 +112,61 @@ function AdminSellersScreenInner() {
     }
   };
 
+  // Free plans (admins only): pick the plan, then how long.
+  const giveFor = (s: AdminSeller, plan: "PREMIUM" | "STORE") => {
+    const name = plan === "PREMIUM" ? "Premium" : "Store";
+    const give = async (days: 30 | 90 | 365 | 0) => {
+      setBusyId(s.id);
+      try {
+        await api.giveFreePlan(s.id, plan, days);
+        toast.success(`${s.name} has free ${name}${days === 0 ? "" : days === 365 ? " for a year" : ` for ${days} days`}. We've told them.`);
+        load(query.trim(), bannedOnly, 0);
+      } catch (e) {
+        toast.error(errorMessage(e));
+      } finally {
+        setBusyId(null);
+      }
+    };
+    sheet({
+      title: `Free ${name} for ${s.name}: how long?`,
+      actions: [
+        { label: "1 month", icon: CalendarDays, onPress: () => give(30) },
+        { label: "3 months", icon: CalendarDays, onPress: () => give(90) },
+        { label: "1 year", icon: CalendarDays, onPress: () => give(365) },
+        { label: "No end date", icon: Infinity, onPress: () => give(0) },
+      ],
+    });
+  };
+  const endFree = async (s: AdminSeller, plan: "PREMIUM" | "STORE") => {
+    setBusyId(s.id);
+    try {
+      await api.endFreePlan(s.id, plan);
+      toast.success(`${s.name}'s free ${plan === "PREMIUM" ? "Premium" : "Store"} has ended. Anything they paid for keeps running.`);
+      load(query.trim(), bannedOnly, 0);
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      setBusyId(null);
+    }
+  };
+  const openPlans = (s: AdminSeller) => {
+    if (!s.canPremium && !s.freePremium && !s.freeStore)
+      return toast.info("Free plans need a checked ID (Premium) or an approved store (Store). Approve theirs first in Seller applications.");
+    sheet({
+      title: `Free plans for ${s.name}`,
+      actions: [
+        ...(s.canPremium ? [{ label: s.freePremium ? "Add more free Premium" : "Give free Premium", icon: Crown, onPress: () => giveFor(s, "PREMIUM") }] : []),
+        ...(s.canStore ? [{ label: s.freeStore ? "Add more free Store" : "Give free Store", icon: StoreIcon, onPress: () => giveFor(s, "STORE") }] : []),
+        ...(s.freePremium ? [{ label: "End free Premium", icon: X, destructive: true, onPress: () => endFree(s, "PREMIUM") }] : []),
+        ...(s.freeStore ? [{ label: "End free Store", icon: X, destructive: true, onPress: () => endFree(s, "STORE") }] : []),
+      ],
+    });
+  };
+  const until = (iso: string) => {
+    const d = new Date(iso);
+    return d.getFullYear() > new Date().getFullYear() + 50 ? "no end date" : `until ${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
+  };
+
   const confirmBan = (s: AdminSeller) =>
     showAlert({
       title: `Ban ${s.name}?`,
@@ -143,6 +200,12 @@ function AdminSellersScreenInner() {
             {s.isAdmin && <Text style={[styles.tag, styles.tagStaff]}>Staff</Text>}
             {banned && <Text style={[styles.tag, styles.tagBanned]}>Banned</Text>}
           </View>
+          {(s.premiumUntil || s.storeUntil) && (
+            <View style={styles.stats}>
+              {s.premiumUntil && <Text style={[styles.tag, styles.tagPlan]}>{`Premium${s.freePremium ? " (free)" : ""} ${until(s.premiumUntil)}`}</Text>}
+              {s.storeUntil && <Text style={[styles.tag, styles.tagPlan]}>{`Store${s.freeStore ? " (free)" : ""} ${until(s.storeUntil)}`}</Text>}
+            </View>
+          )}
           <Text style={styles.meta} numberOfLines={1} selectable>
             {[s.username ? `@${s.username}` : null, s.phone, s.email].filter(Boolean).join("  ·  ") || "No contact details"}
           </Text>
@@ -180,9 +243,16 @@ function AdminSellersScreenInner() {
           (busyId === s.id ? (
             <ActivityIndicator color={colors.primaryText} style={styles.actionSpinner} />
           ) : (
+            <View style={styles.actions}>
+            {!banned && (
+              <Tap nested style={[styles.action, styles.actionPlan]} onPress={() => openPlans(s)} scaleTo={0.92} accessibilityLabel={`Free plans for ${s.name}`}>
+                <Text style={[styles.actionText, { color: colors.primaryText }]}>Free plan</Text>
+              </Tap>
+            )}
             <Tap nested style={[styles.action, banned ? styles.actionUnban : styles.actionBan]} onPress={() => (banned ? confirmUnban(s) : confirmBan(s))} scaleTo={0.92} accessibilityLabel={banned ? `Unban ${s.name}` : `Ban ${s.name}`}>
               <Text style={[styles.actionText, { color: banned ? colors.primary : colors.danger }]}>{banned ? "Unban" : "Ban"}</Text>
             </Tap>
+            </View>
           ))}
         <ChevronRight size={16} color={colors.textMuted} style={rtlFlip} />
       </Tap>
@@ -266,6 +336,9 @@ const useStyles = makeStyles((colors) => ({
   tag: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.pill, overflow: "hidden" },
   tagStaff: { color: colors.primaryText, backgroundColor: colors.primaryTint },
   tagBanned: { color: "#fff", backgroundColor: colors.danger },
+  tagPlan: { color: colors.goldText, backgroundColor: `${colors.gold}22` },
+  actions: { flexDirection: "row", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" },
+  actionPlan: { backgroundColor: colors.primaryTint },
   meta: { fontSize: fontSize.caption, color: colors.textMuted },
   stats: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 4 },
   inline: { flexDirection: "row", alignItems: "center", gap: 3 },

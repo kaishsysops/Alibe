@@ -19,6 +19,7 @@ import { Prisma } from "@prisma/client";
 import { categoryIndex, clearCategoryCaches, descendants } from "../categories.js";
 import { adminGate, Access } from "../roles.js";
 import { activatePurchase } from "../purchaseActivation.js";
+import { graceCutoff, plansFor } from "../sellers.js";
 import { loadPromotions, promotionsError, promotionsSchema, savePromotions, todayMv } from "../promotions.js";
 import { bmlStatus, setSimulation } from "../bml.js";
 import { cardOnCancelled } from "../orderCard.js";
@@ -421,11 +422,14 @@ adminRouter.get("/sellers", async (req, res) => {
         ],
       }
     : {};
-  const where = { isSystem: false, listings: { some: {} }, ...(banned ? { bannedAt: { not: null } } : {}), ...match };
+  // Everyone who has listed; a search finds anyone (an admin may want to give
+  // a free plan to someone who hasn't posted yet).
+  const where = { isSystem: false, ...(q ? {} : { listings: { some: {} } }), ...(banned ? { bannedAt: { not: null } } : {}), ...match };
   const [users, total] = await Promise.all([
     prisma.user.findMany({
       where,
       include: {
+        store: { select: { status: true } },
         _count: {
           select: {
             listings: true,
@@ -440,9 +444,11 @@ adminRouter.get("/sellers", async (req, res) => {
     prisma.user.count({ where }),
   ]);
   const ids = users.map((u) => u.id);
-  const [active, ratings] = await Promise.all([
+  const [active, ratings, plans, free] = await Promise.all([
     prisma.listing.groupBy({ by: ["sellerId"], where: { sellerId: { in: ids }, status: "ACTIVE", hiddenAt: null }, _count: { _all: true } }),
     ratingsFor(ids),
+    plansFor(ids),
+    prisma.purchase.findMany({ where: { userId: { in: ids }, ...FREE_PLAN, status: "ACTIVE", endsAt: { gt: new Date() } }, select: { userId: true, kind: true } }),
   ]);
   const activeBy = new Map(active.map((a) => [a.sellerId, a._count._all]));
   res.json({
@@ -464,6 +470,15 @@ adminRouter.get("/sellers", async (req, res) => {
       activeListings: activeBy.get(u.id) ?? 0,
       openReports: u._count.reportsAgainst,
       rating: ratings.get(u.id) ?? { average: 0, count: 0 },
+      // Plans running now (end dates), whether one is a free one from Alibe,
+      // and which can be given: Premium needs an ID check or approved store,
+      // a Store plan an approved store.
+      premiumUntil: plans.get(u.id)?.premium ?? null,
+      storeUntil: plans.get(u.id)?.store ?? null,
+      freePremium: free.some((f) => f.userId === u.id && f.kind === "PREMIUM_PLAN"),
+      freeStore: free.some((f) => f.userId === u.id && f.kind === "STORE_PLAN"),
+      canPremium: u.verificationStatus === "VERIFIED" || u.store?.status === "APPROVED",
+      canStore: u.store?.status === "APPROVED",
     })),
   });
 });
@@ -472,6 +487,65 @@ adminRouter.post("/users/:id/ban", async (req, res) => {
   const error = await banUser(req.params.id);
   if (error) return res.status(error.status).json({ error: error.message });
   res.status(204).send();
+});
+
+// Free Premium or Store, handed out by an admin: a plan like a paid one (so
+// the badge, top placement, Alibe Pay and expiry all just work) that cost
+// nothing. Added after any plan already running, so no paid days are lost.
+// "No end date" is 100 years. Ending it cancels only the free ones.
+const FREE_PLAN = { amount: 0, reference: { startsWith: "FREE-" } };
+const freePlanSchema = z.object({ plan: z.enum(["PREMIUM", "STORE"]), days: z.union([z.literal(30), z.literal(90), z.literal(365), z.literal(0)]) });
+
+adminRouter.post("/users/:id/free-plan", async (req, res) => {
+  const parsed = freePlanSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Pick a plan and how long." });
+  const { plan, days } = parsed.data;
+  const kind = plan === "PREMIUM" ? "PREMIUM_PLAN" : "STORE_PLAN";
+  const [user, admin] = await Promise.all([
+    prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true, name: true, bannedAt: true, verificationStatus: true, store: { select: { status: true } } } }),
+    prisma.user.findUnique({ where: { id: req.userId! }, select: { name: true } }),
+  ]);
+  if (!user) return res.status(404).json({ error: "We couldn't find that person." });
+  if (user.bannedAt) return res.status(400).json({ error: "They're banned. Unban them first." });
+  if (plan === "STORE" && user.store?.status !== "APPROVED")
+    return res.status(400).json({ error: "They need an approved store first. Approve their store application, then give the plan." });
+  if (plan === "PREMIUM" && user.verificationStatus !== "VERIFIED" && user.store?.status !== "APPROVED")
+    return res.status(400).json({ error: "Premium needs a checked ID or an approved store first. Approve their ID check, then give it." });
+  const now = new Date();
+  const current = await prisma.purchase.findFirst({ where: { userId: user.id, kind, status: "ACTIVE", endsAt: { gt: now } }, orderBy: { endsAt: "desc" } });
+  const start = current?.endsAt && current.endsAt > now ? current.endsAt : now;
+  const length = days || 36500;
+  const tag = Math.random().toString(36).slice(2, 10).toUpperCase();
+  await prisma.purchase.create({
+    data: {
+      kind,
+      status: "ACTIVE",
+      userId: user.id,
+      amount: 0,
+      reference: `FREE-${tag}`,
+      clientRequestId: `free-${user.id}-${Date.now()}-${tag}`,
+      days: length,
+      startsAt: start,
+      endsAt: new Date(start.getTime() + length * 86_400_000),
+      note: `Free from Alibe, given by ${admin?.name ?? "an admin"}`,
+      // No "renew soon" nudges for something they didn't pay for.
+      renewalReminded: true,
+      reminderStage: 4,
+    },
+  });
+  ["home:", "boosted", "premium-sellers"].forEach(invalidate);
+  const name = plan === "PREMIUM" ? "Premium" : "Store";
+  const how = days === 0 ? "" : days === 365 ? " for a year" : ` for ${days} days`;
+  notifyUser(user.id, `Free ${name} from Alibe`, `You've got ${name}${how}, on us. Enjoy!`, { type: "plan" });
+  res.status(201).json({ ok: true });
+});
+
+adminRouter.delete("/users/:id/free-plan", async (req, res) => {
+  const plan = req.query.plan === "STORE" ? "STORE_PLAN" : req.query.plan === "PREMIUM" ? "PREMIUM_PLAN" : null;
+  if (!plan) return res.status(400).json({ error: "Which plan?" });
+  const ended = await prisma.purchase.updateMany({ where: { userId: req.params.id, kind: plan, ...FREE_PLAN, status: "ACTIVE" }, data: { status: "CANCELLED", endsAt: graceCutoff() } });
+  ["home:", "boosted", "premium-sellers"].forEach(invalidate);
+  res.json({ ended: ended.count });
 });
 
 adminRouter.post("/users/:id/unban", async (req, res) => {

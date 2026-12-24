@@ -429,6 +429,12 @@ export type AdminSeller = {
   activeListings: number;
   openReports: number;
   rating: SellerRating;
+  premiumUntil: string | null;
+  storeUntil: string | null;
+  freePremium: boolean;
+  freeStore: boolean;
+  canPremium: boolean;
+  canStore: boolean;
 };
 export type SellerSearchResult = PublicSeller & { createdAt: string; activeListingsCount: number; rating: SellerRating };
 export type TrustLevel = "CAUTION" | "NEW" | "MEMBER" | "ESTABLISHED" | "TRUSTED";
@@ -967,6 +973,10 @@ export const api = {
   adminReports: () => request<ReportGroup[]>("/admin/reports"),
   resolveReports: (target: { listingId: string } | { reportedUserId: string }, action: ReportAction) =>
     request<void>("/admin/reports/resolve", { method: "POST", body: JSON.stringify({ ...target, action }) }),
+  // Free Premium or Store from an admin (days 0 = no end date).
+  giveFreePlan: (userId: string, plan: "PREMIUM" | "STORE", days: 30 | 90 | 365 | 0) =>
+    request<{ ok: true }>(`/admin/users/${userId}/free-plan`, { method: "POST", body: JSON.stringify({ plan, days }) }),
+  endFreePlan: (userId: string, plan: "PREMIUM" | "STORE") => request<{ ended: number }>(`/admin/users/${userId}/free-plan?plan=${plan}`, { method: "DELETE" }),
   adminSellers: (q: string, page: number, bannedOnly: boolean) =>
     request<{ sellers: AdminSeller[]; total: number; hasMore: boolean }>(`/admin/sellers?q=${encodeURIComponent(q)}&page=${page}${bannedOnly ? "&banned=1" : ""}`),
   banUser: (id: string) => request<void>(`/admin/users/${id}/ban`, { method: "POST" }),
