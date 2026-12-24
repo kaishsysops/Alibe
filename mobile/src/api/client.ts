@@ -223,6 +223,12 @@ export const storyImageUrl = (listingId: string) => `${BASE_URL}/share/listing/$
 
 // Admin feature switches (backend/src/features.ts).
 export type Features = { dhivehi: boolean };
+export type MonitorState = "up" | "down" | "pending" | "maintenance" | "unknown";
+export type MonitoringReport = {
+  reachable: boolean;
+  siteUrl: string;
+  monitors: Array<{ id: number; name: string; state: MonitorState; checkedAt: string | null; message: string; responseMs: number | null; uptime24h: number | null; recent: MonitorState[] }>;
+};
 
 export type UploadedMedia = { url: string; type: "IMAGE" | "VIDEO"; size: number };
 
@@ -947,6 +953,7 @@ export const api = {
   adminIbay: (q: string, page: number) =>
     request<{ items: IbayItem[]; total: number; hasMore: boolean; showcaseOn: boolean }>(`/admin/ibay?q=${encodeURIComponent(q)}&page=${page}`),
   adminFeatures: () => request<Features>("/admin/features"),
+  adminMonitoring: () => request<MonitoringReport>("/admin/monitoring"),
   saveAdminFeatures: (f: Features) => request<Features>("/admin/features", { method: "PUT", body: JSON.stringify(f) }),
   adminHomeLayout: () => request<{ layout: Array<{ key: string; on: boolean }>; recommended: Array<{ key: string; on: boolean }> }>("/admin/home-layout"),
   saveAdminHomeLayout: (layout: Array<{ key: string; on: boolean }>) =>

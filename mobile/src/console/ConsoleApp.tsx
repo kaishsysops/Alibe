@@ -28,6 +28,7 @@ import AdminStaffScreen from "../screens/AdminStaffScreen";
 import AdminCategoriesScreen from "../screens/AdminCategoriesScreen";
 import AdminIbayScreen from "../screens/AdminIbayScreen";
 import FeaturesScreen from "./FeaturesScreen";
+import StatusScreen from "./StatusScreen";
 import HomeLayoutScreen from "./HomeLayoutScreen";
 
 // admin.alibe.online and portal.alibe.online: the same app bundle, opened on
@@ -47,6 +48,7 @@ const SCREENS: Record<SectionKey, React.ComponentType<any>> = {
   Categories: AdminCategoriesScreen,
   Ibay: AdminIbayScreen,
   Features: FeaturesScreen,
+  Status: StatusScreen,
   HomeLayout: HomeLayoutScreen,
 };
 

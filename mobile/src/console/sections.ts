@@ -1,11 +1,11 @@
-import { Megaphone, LayoutDashboard, BadgeCheck, ClipboardCheck, Flag, Scale, Users, Landmark, UserCog, FolderTree, Store, ToggleRight, LayoutList, LucideIcon } from "lucide-react-native";
+import { Megaphone, LayoutDashboard, BadgeCheck, ClipboardCheck, Flag, Scale, Users, Landmark, UserCog, FolderTree, Store, ToggleRight, LayoutList, Activity, LucideIcon } from "lucide-react-native";
 import type { StaffMe, StaffRole } from "../api/client";
 import type { Site } from "../site";
 
 // Everything the admin and portal sites can show. A section appears when the
 // person is an admin or holds one of its roles; adminOnly sections exist only
 // on admin.alibe.online. The server checks the same rules (backend/src/roles.ts).
-export type SectionKey = "Overview" | "Applications" | "Posts" | "Reports" | "Disputes" | "Sellers" | "Payments" | "Promotions" | "Staff" | "Categories" | "Ibay" | "Features" | "HomeLayout";
+export type SectionKey = "Overview" | "Applications" | "Posts" | "Reports" | "Disputes" | "Sellers" | "Payments" | "Promotions" | "Staff" | "Categories" | "Ibay" | "Features" | "HomeLayout" | "Status";
 
 export type Section = {
   key: SectionKey;
@@ -31,6 +31,7 @@ export const SECTIONS: Section[] = [
   { key: "Categories", path: "categories", title: "Categories", blurb: "The category tree and its questions.", Icon: FolderTree, roles: [], adminOnly: true },
   { key: "HomeLayout", path: "home-layout", title: "Home layout", blurb: "The order of Home's sections, and which are on.", Icon: LayoutList, roles: [], adminOnly: true },
   { key: "Features", path: "features", title: "Features", blurb: "Switch whole features on or off, like Dhivehi.", Icon: ToggleRight, roles: [], adminOnly: true },
+  { key: "Status", path: "status", title: "Status", blurb: "Whether the app, API, emails and backups are working, from Uptime Kuma.", Icon: Activity, roles: [], adminOnly: true },
   { key: "Ibay", path: "ibay", title: "iBay items", blurb: "The iBay catalogue and showcase switch.", Icon: Store, roles: [], adminOnly: true },
 ];
 

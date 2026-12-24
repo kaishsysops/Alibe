@@ -1,0 +1,44 @@
+# Watches the watcher. Uptime Kuma lives on the same server as Alibe, so if
+# the whole server goes down it can't alert anyone. This runs on GitHub's
+# machines every 15 minutes and checks Kuma and ntfy from the outside. When
+# they don't answer, the run fails and GitHub emails you (Settings >
+# Notifications > Actions: "failed workflows", on by default). Nothing to set up.
+#
+# Before the status/ntfy DNS records exist it passes quietly. GitHub pauses
+# schedules in repos with no commits for 60 days; re-enable under Actions.
+name: Watchdog
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  server:
+    name: Server and monitoring are reachable
+    if: github.repository == 'kaishsysops/Alibe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check status.alibe.online and ntfy.alibe.online
+        run: |
+          failed=0
+          check() {
+            local host=$1 path=$2 want=$3 code=000
+            if ! getent ahosts "$host" >/dev/null; then
+              echo "::notice::$host has no DNS record yet, skipped"; return 0
+            fi
+            # Three tries a minute apart, so a single blip doesn't email anyone.
+            for try in 1 2 3; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://$host$path" || true)
+              [[ "$code" =~ $want ]] && { echo "ok   $host$path ($code)"; return 0; }
+              [ "$try" -lt 3 ] && sleep 60
+            done
+            echo "::error::$host$path answered $code. The server, Traefik or the monitoring containers may be down."
+            failed=1
+          }
+          check status.alibe.online / '^(200|302)$'
+          check ntfy.alibe.online /v1/health '^200$'
+          exit $failed

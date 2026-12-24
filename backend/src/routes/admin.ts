@@ -20,6 +20,7 @@ import { activatePurchase } from "../purchaseActivation.js";
 import { loadPromotions, promotionsError, promotionsSchema, savePromotions, todayMv } from "../promotions.js";
 import { bmlStatus, setSimulation } from "../bml.js";
 import { cardOnCancelled } from "../orderCard.js";
+import { monitoringReport } from "../monitoring.js";
 import { autoPayoutBlock, payoutAmount, staffPaidOut, takeBackPayout, tryAutoPayout } from "../payouts.js";
 
 // Feeds are cached for up to a minute; staff changes show at once on the
@@ -147,6 +148,12 @@ adminRouter.get("/ibay", async (req, res) => {
 });
 
 // Feature switches (src/features.ts).
+// What Uptime Kuma sees (src/monitoring.ts), for the Status page. Admins only.
+adminRouter.get("/monitoring", async (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json(await monitoringReport());
+});
+
 adminRouter.get("/features", async (_req, res) => {
   res.json(await features());
 });

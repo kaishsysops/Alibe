@@ -1,0 +1,113 @@
+# Monitoring: Uptime Kuma (status.alibe.online) and ntfy (ntfy.alibe.online,
+# alerts on your phone). deploy.sh starts it; settings come from .env.
+#
+# Its own Compose project, so it keeps running whatever happens to Alibe:
+# deploys, crashes or the database going down never touch these containers.
+# They don't depend on any Alibe container, keep their data in their own
+# volumes (Kuma uses its own SQLite, not Alibe's Postgres), and define their
+# own Traefik routes and Cloudflare-only rule rather than borrowing Alibe's.
+#
+# Alibe's API and backup containers reach Kuma over the alibe-monitor network
+# (admin site status, backup check-ins). Nothing here needs them.
+name: alibe-monitor
+
+x-cloudflare-only: &cloudflare-only "${ALIBE_ALLOWED_IPS:-0.0.0.0/0,::/0}"
+
+services:
+  kuma:
+    image: louislam/uptime-kuma:1.23.16
+    container_name: alibe-kuma
+    restart: unless-stopped
+    mem_limit: 384m
+    volumes:
+      - alibe-kuma-data:/app/data
+    networks:
+      - monitor  # Alibe's API reads monitor states here; backups check in
+      - edge     # Traefik serves it; it also checks alibe-web directly here
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${TRAEFIK_NETWORK:-web}
+      # Kuma's own login guards the dashboard. Its status page and badges are
+      # public by design in Kuma, so they're kept off the internet: only Alibe's
+      # admin site shows them (to admins).
+      traefik.http.routers.alibe-kuma.entrypoints: web
+      traefik.http.routers.alibe-kuma.rule: "Host(`status.${MONITOR_DOMAIN:-alibe.online}`) && !PathPrefix(`/status`) && !PathPrefix(`/api/status-page`) && !PathPrefix(`/api/badge`)"
+      traefik.http.routers.alibe-kuma.middlewares: alibe-monitor-cloudflare-only
+      traefik.http.routers.alibe-kuma.service: alibe-kuma
+      traefik.http.services.alibe-kuma.loadbalancer.server.port: "3001"
+      traefik.http.middlewares.alibe-monitor-cloudflare-only.ipallowlist.sourcerange: *cloudflare-only
+
+  ntfy:
+    image: binwiederhier/ntfy:v2.11.0
+    container_name: alibe-ntfy
+    restart: unless-stopped
+    mem_limit: 128m
+    command: ["serve"]
+    environment:
+      NTFY_BASE_URL: https://ntfy.${MONITOR_DOMAIN:-alibe.online}
+      NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
+      NTFY_AUTH_FILE: /var/lib/ntfy/auth.db
+      # Only signed-in users can read or send (deploy.sh makes the account).
+      NTFY_AUTH_DEFAULT_ACCESS: deny-all
+      NTFY_ENABLE_LOGIN: "true"
+      NTFY_BEHIND_PROXY: "true"
+      # Wakes the iPhone app instantly (via Apple's push, through ntfy.sh).
+      # Only a message id goes there; the alert text stays on this server.
+      NTFY_UPSTREAM_BASE_URL: https://ntfy.sh
+    volumes:
+      - alibe-ntfy-data:/var/lib/ntfy
+    networks:
+      - monitor
+      - edge
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/v1/health | grep -q '\"healthy\":true'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${TRAEFIK_NETWORK:-web}
+      traefik.http.routers.alibe-ntfy.entrypoints: web
+      traefik.http.routers.alibe-ntfy.rule: "Host(`ntfy.${MONITOR_DOMAIN:-alibe.online}`)"
+      traefik.http.routers.alibe-ntfy.middlewares: alibe-ntfy-cloudflare-only
+      traefik.http.routers.alibe-ntfy.service: alibe-ntfy
+      traefik.http.services.alibe-ntfy.loadbalancer.server.port: "80"
+      traefik.http.middlewares.alibe-ntfy-cloudflare-only.ipallowlist.sourcerange: *cloudflare-only
+
+  # Run by deploy.sh after the two above are up: makes Kuma's login, the phone
+  # alert, the monitors and the private status page, and keeps them in step
+  # with this file's settings. Safe to run again; exits when done.
+  provision:
+    profiles: ["setup"]
+    build: ./monitoring/provision
+    image: alibe-monitor-provision
+    restart: "no"
+    networks:
+      - monitor
+    environment:
+      KUMA_URL: http://alibe-kuma:3001
+      KUMA_USER: ${KUMA_ADMIN_USER:-admin}
+      KUMA_PASSWORD: ${KUMA_ADMIN_PASSWORD:?missing - run ./deploy.sh to create it}
+      NTFY_URL: http://alibe-ntfy
+      NTFY_USER: ${NTFY_USER:-alibe}
+      NTFY_PASSWORD: ${NTFY_PASSWORD:?missing - run ./deploy.sh to create it}
+      NTFY_TOPIC: ${NTFY_TOPIC:-alibe}
+      DOMAIN: ${MONITOR_DOMAIN:-alibe.online}
+      BACKUP_PUSH_TOKEN: ${BACKUP_PUSH_TOKEN:-}
+      # Optional second alert by email, through the same Resend account.
+      ALERT_EMAIL: ${ALERT_EMAIL:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: "${MAIL_FROM:-Alibe <no-reply@alibe.online>}"
+
+networks:
+  monitor:
+    name: alibe-monitor
+    external: true
+  edge:
+    name: ${TRAEFIK_NETWORK:-web}
+    external: true
+
+volumes:
+  alibe-kuma-data:
+  alibe-ntfy-data:

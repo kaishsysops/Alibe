@@ -95,6 +95,8 @@ wait_healthy() { for _ in $(seq 1 40); do [ "$(docker inspect -f '{{.State.Healt
 
 # shellcheck source=scripts/https.sh
 . "$(dirname "$0")/scripts/https.sh"
+# shellcheck source=scripts/monitor.sh
+. "$(dirname "$0")/scripts/monitor.sh"
 
 # ---------- deploy ---------------------------------------------------------
 C="docker compose -f docker-compose.prod.yml"
@@ -115,7 +117,7 @@ if [ "${ALIBE_SKIP_PULL:-}" != 1 ]; then
   else
     git log --oneline "$before..$after" | while read -r line; do info "+ $line"; done
     # This script may itself have just changed: carry on with the new version.
-    if git diff --name-only "$before" "$after" | grep -qxE 'deploy.sh|scripts/https.sh'; then
+    if git diff --name-only "$before" "$after" | grep -qxE 'deploy.sh|scripts/https.sh|scripts/monitor.sh'; then
       info "deploy.sh was updated, continuing with the new version"
       ALIBE_SKIP_PULL=1 exec "./deploy.sh" "$@"
     fi
@@ -197,6 +199,7 @@ case "$(resend_check "$resend_key" "$mail_domain")" in
 esac
 
 https_prepare
+monitor_prepare
 
 # The commit being deployed, shown on the status page.
 APP_VERSION=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
@@ -253,6 +256,7 @@ step "Retiring the old API replicas" retire_old_api
 step "Switching to the new web app" $C up -d --no-deps --remove-orphans web backup
 step "Checking the app reaches the API" wait_for http://localhost:8081/api/health
 https_apply
+monitor_apply
 
 # The admin site needs at least one admin login (username + password). If there
 # isn't one yet, make it now; more staff are added on the admin site.
@@ -287,6 +291,8 @@ $(for d in ${domains//,/ }; do printf '  %s│%s  App      %shttps://%s%s\n' "${
   ${ORANGE}${B}│${R}  Admin    ${CYAN}https://admin.$root_domain${R}
   ${ORANGE}${B}│${R}  Portal   ${CYAN}https://portal.$root_domain${R}
   ${ORANGE}${B}│${R}  Status   ${CYAN}https://$first_domain/status${R}
+  ${ORANGE}${B}│${R}  Monitor  ${CYAN}https://status.$root_domain${R} ${GREY}(Uptime Kuma; admins also see it in Admin > Status)${R}
+  ${ORANGE}${B}│${R}  Alerts   ${CYAN}https://ntfy.$root_domain${R} ${GREY}(ntfy app on your phone)${R}
   ${ORANGE}${B}│${R}  API      ${GREY}$replicas replicas, load balanced${R}
   ${ORANGE}${B}│${R}  Backups  ${GREY}daily into ./backups ($dumps so far)${R}
   ${ORANGE}${B}│${R}

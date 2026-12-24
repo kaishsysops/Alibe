@@ -27,6 +27,8 @@ x-backend-env: &backend-env
   # Cloudflare Workers AI (free tier): auto categories and smarter search.
   CF_ACCOUNT_ID: ${CF_ACCOUNT_ID:-}
   CF_AI_TOKEN: ${CF_AI_TOKEN:-}
+  # Uptime Kuma, for the admin site's Status page (docker-compose.monitor.yml).
+  STATUS_SITE_URL: ${STATUS_SITE_URL:-}
 
 services:
   postgres:
@@ -84,6 +86,9 @@ services:
     environment:
       <<: *backend-env
       MIGRATE_ON_START: "false"
+    networks:
+      - default
+      - monitor  # reads Uptime Kuma for the admin Status page
     depends_on:
       postgres:
         condition: service_healthy
@@ -127,6 +132,11 @@ services:
     entrypoint: ["sh", "/backup.sh"]
     environment:
       PGPASSWORD: ${POSTGRES_PASSWORD}
+      # Checks in with Uptime Kuma after each backup (empty = no check-in).
+      BACKUP_PUSH_URL: ${BACKUP_PUSH_URL:-}
+    networks:
+      - default
+      - monitor
     depends_on:
       postgres:
         condition: service_healthy
@@ -135,6 +145,13 @@ services:
       - ./backups:/backups
       - alibe-uploads:/uploads:ro
       - alibe-private:/private:ro
+
+# Shared with the monitoring stack (docker-compose.monitor.yml); deploy.sh
+# creates it. Only a meeting point: either side runs without the other.
+networks:
+  monitor:
+    name: alibe-monitor
+    external: true
 
 volumes:
   alibe-pg-data:
