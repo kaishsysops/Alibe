@@ -29,6 +29,7 @@ const TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "i
 const sha256 = (file) => createHash("sha256").update(readFileSync(join(dir, file))).digest("base64url");
 const url = (file) => `${baseUrl}/${file}`;
 const createdAt = new Date().toISOString();
+const scopeKey = `@anonymous/${expoClient.slug ?? "alibe"}-${createHash("sha256").update(baseUrl).digest("hex").slice(0, 12)}`;
 
 for (const platform of ["ios", "android"]) {
   const meta = metadata.fileMetadata?.[platform];
@@ -48,7 +49,13 @@ for (const platform of ["ios", "android"]) {
       url: url(a.path),
     })),
     metadata: {},
-    extra: { expoClient: { ...expoClient, hostUri: baseUrl.replace(/^https?:\/\//, "") } },
+    extra: {
+      expoClient: { ...expoClient, hostUri: baseUrl.replace(/^https?:\/\//, "") },
+      // Expo Go keeps each app's storage (sign-in, drafts) under this key; it
+      // refuses a manifest without one. Same for every deploy, so testers
+      // stay signed in between builds.
+      scopeKey: scopeKey,
+    },
   };
   writeFileSync(join(dir, `manifest-${platform}.json`), JSON.stringify(manifest));
   console.log(`${platform}: ${manifest.assets.length} assets, bundle ${meta.bundle}`);
