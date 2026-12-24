@@ -162,6 +162,12 @@ if [ -z "$(env_get VAPID_PRIVATE_KEY)" ] && command -v openssl >/dev/null 2>&1; 
   unset vapid_pem
   info "Generated web push keys (kept in .env)"
 fi
+# Encrypts the off-site backup copies (scripts/backup.sh). Keep a copy of it
+# somewhere other than this server: without it those copies can't be opened.
+if [ -z "$(env_get BACKUP_PASSPHRASE)" ]; then
+  env_set BACKUP_PASSPHRASE "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
+  new_backup_passphrase=1
+fi
 [ -n "$(env_get MAIL_FROM)" ] || env_set MAIL_FROM "Alibe <no-reply@$first_domain>"
 chmod 600 .env
 
@@ -226,6 +232,14 @@ if [ "$(env_get DEMO_REMOVED)" != 1 ]; then
   grep -v '^$' "$LOG_DIR/demo.txt" 2>/dev/null | grep -v "No demo data left" | while read -r line; do info "$line"; done
 fi
 
+# Once per server: remove location data from photos and videos uploaded
+# before uploads were cleaned on arrival.
+if [ "$(env_get UPLOAD_METADATA_STRIPPED)" != 1 ]; then
+  strip_metadata() { $C run --rm -T --no-deps --entrypoint npx migrate tsx prisma/strip-metadata.ts | tee "$LOG_DIR/strip.txt"; }
+  step_soft "Removing location data from earlier uploads" strip_metadata && env_set UPLOAD_METADATA_STRIPPED 1
+  grep -v '^$' "$LOG_DIR/strip.txt" 2>/dev/null | tail -1 | while read -r line; do info "$line"; done
+fi
+
 # Rolling restart: start the new API replicas next to the old ones, wait until
 # every new one is healthy, give nginx a moment to find them, then retire the
 # old ones. Visitors are always served by one version or the other.
@@ -274,6 +288,13 @@ if [ "${admin_logins:-0}" = 0 ] && [ -t 0 ]; then
     ADMIN_PASSWORD="$admin_pw" ./scripts/admin.sh set-admin "$admin_user" >/dev/null && info "Admin login created: $admin_user (sign in at https://admin.$root_domain)"
     unset admin_pw
   fi
+fi
+
+if [ -z "$(env_get BACKUP_S3_BUCKET)" ]; then
+  warn "Backups are only on this server. Add BACKUP_S3_* to .env for an encrypted off-site copy (see scripts/backup.sh)."
+fi
+if [ "${new_backup_passphrase:-}" = 1 ]; then
+  printf '\n  %sBackup passphrase%s (saved in .env; also keep it in your password manager):\n    %s\n' "$ORANGE$B" "$R" "$(env_get BACKUP_PASSPHRASE)"
 fi
 
 # ---------- summary --------------------------------------------------------

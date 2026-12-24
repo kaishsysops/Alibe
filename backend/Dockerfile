@@ -1,6 +1,7 @@
 FROM node:20-alpine AS base
 # fontconfig + Inter: text in server-drawn images (src/storyImage.ts).
-RUN apk add --no-cache openssl fontconfig font-inter
+# ffmpeg: strips location and other metadata from uploaded videos (routes/uploads.ts).
+RUN apk add --no-cache openssl fontconfig font-inter ffmpeg
 WORKDIR /app
 COPY package.json ./
 RUN npm install

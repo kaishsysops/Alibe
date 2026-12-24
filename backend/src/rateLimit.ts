@@ -7,7 +7,8 @@ import { NextFunction, Request, Response } from "express";
 //  2. accountLimits, after sign-in is checked: everyday limits keyed by the
 //     signed-in account, so neighbours sharing an IP don't use up each
 //     other's allowance. Anonymous requests fall back to the IP.
-// Each backend replica counts on its own; sign-in code limits that must hold
+// Each backend replica counts on its own, but nginx sends each person to the
+// same replica (mobile/nginx.conf, upstream api); sign-in code limits that must hold
 // across replicas are enforced by nginx in front (mobile/nginx.conf).
 // Behind proxies, TRUST_PROXY makes req.ip the visitor's address.
 type Rule = { name: string; max: number; windowMs: number; match: (req: Request) => boolean };

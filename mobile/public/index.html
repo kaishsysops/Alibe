@@ -15,21 +15,7 @@
       floating tab bar already pad for. Also paints the page colour before the app
       loads, so dark mode doesn't flash white.
     -->
-    <script>
-      (function () {
-        try {
-          var mode = localStorage.getItem("alibe.themeMode");
-          var dark = mode === "dark" || (mode !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-          document.documentElement.style.backgroundColor = dark ? "#121214" : "#F7F7F5";
-          if (!dark) return;
-          var bar = document.createElement("meta");
-          bar.name = "apple-mobile-web-app-status-bar-style";
-          bar.content = "black-translucent";
-          document.head.appendChild(bar);
-          if (window.navigator.standalone) document.documentElement.className += " translucent-bar";
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-boot.js"></script>
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
       /* These styles make the body full-height */

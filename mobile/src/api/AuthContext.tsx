@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { api, setAuthToken, setSignedOutHandler, User } from "./client";
 import { useTheme } from "../theme/ThemeContext";
 import { DEFAULT_ACCENT } from "../theme/theme";
+import { clearToken, readToken, saveToken } from "./tokenStore";
 
 type AuthState = {
   user: User | null;
@@ -15,7 +16,6 @@ type AuthState = {
 
 const AuthContext = createContext<AuthState | undefined>(undefined);
 const STORAGE_KEY = "alibe.user";
-const TOKEN_KEY = "alibe.token";
 // Per-user drafts (sell form, chat composers) live under this prefix and are
 // wiped on sign-out so the next person on the device starts clean.
 export const DRAFT_PREFIX = "alibe.draft.";
@@ -32,8 +32,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    AsyncStorage.multiGet([STORAGE_KEY, TOKEN_KEY])
-      .then(([[, raw], [, token]]) => {
+    Promise.all([AsyncStorage.getItem(STORAGE_KEY), readToken()])
+      .then(([raw, token]) => {
         // A saved user without a token is from before sessions existed: they
         // sign in again once.
         if (raw && token) {
@@ -71,10 +71,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(u);
       // This account's colour, not whoever used the device before.
       setAccent(u.themeColor ?? DEFAULT_ACCENT);
-      await AsyncStorage.multiSet([
-        [STORAGE_KEY, JSON.stringify(u)],
-        [TOKEN_KEY, token],
-      ]);
+      await saveToken(token);
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(u));
     },
     [setAccent]
   );
@@ -85,7 +83,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     // Signed out: back to Alibe's own colour, so the next person doesn't get yours.
     setAccent(DEFAULT_ACCENT);
-    await AsyncStorage.multiRemove([STORAGE_KEY, TOKEN_KEY]);
+    await AsyncStorage.removeItem(STORAGE_KEY);
+    await clearToken();
     await clearDrafts();
   }, [setAccent]);
 

@@ -1,6 +1,7 @@
 import path from "node:path";
 import fs from "node:fs";
 import crypto from "node:crypto";
+import { execFile } from "node:child_process";
 import multer from "multer";
 import sharp from "sharp";
 import { safeRouter } from "../http.js";
@@ -29,27 +30,84 @@ const upload = multer({
   fileFilter: (_req, file, cb) => cb(null, file.mimetype in EXTENSIONS),
 });
 
-// Phone photos arrive at 3-10 MB. Shrink them to at most 1600px on the long
-// side and re-encode, so feeds load fast on mobile data. JPEGs stay JPEG;
-// PNG/WebP become WebP (keeps transparency). HEIC, GIF and video pass through.
-// Never fails an upload: if anything goes wrong the original is kept.
+// Every upload is opened and rewritten before anyone can see it:
+//  - it must really be a photo or a video (the type a browser or app claims
+//    isn't trusted), or it's refused and deleted;
+//  - hidden details are removed: photos and videos from phones carry where
+//    they were taken (GPS), often a seller's home, plus the phone model.
+// Photos are also shrunk to at most 1600px on the long side, so feeds load
+// fast on mobile data. JPEG and HEIC become JPEG, PNG and WebP become WebP
+// (keeps transparency), GIF stays GIF. Videos keep their picture and sound
+// untouched (copied, not re-encoded); only their metadata goes.
 const MAX_SIDE = 1600;
-async function compress(file: Express.Multer.File) {
-  const toJpeg = file.mimetype === "image/jpeg";
-  if (!toJpeg && file.mimetype !== "image/png" && file.mimetype !== "image/webp") return file.filename;
+type Cleaned = { name: string; size: number } | { error: string };
+const REJECT_PHOTO = "That file isn't a photo we can open. Please send a JPG or PNG.";
+const REJECT_VIDEO = "That file isn't a video we can open. Please send an MP4 or MOV.";
+
+async function cleanPhoto(file: Express.Multer.File): Promise<Cleaned> {
   try {
-    const name = toJpeg ? file.filename : file.filename.replace(/\.\w+$/, ".webp");
-    const pipeline = sharp(file.path).rotate().resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true });
-    const out = await (toJpeg ? pipeline.jpeg({ quality: 80, mozjpeg: true }) : pipeline.webp({ quality: 82 })).toBuffer();
-    // Already small (screenshots, simple graphics): keep the original.
-    if (out.length >= file.size) return file.filename;
+    const gif = file.mimetype === "image/gif";
+    const toJpeg = file.mimetype === "image/jpeg" || file.mimetype === "image/heic";
+    const ext = gif ? ".gif" : toJpeg ? ".jpg" : ".webp";
+    // sharp writes no metadata unless asked (.withMetadata), so GPS is gone.
+    let pipeline = sharp(file.path, { animated: gif, limitInputPixels: 100_000_000 }).rotate();
+    pipeline = pipeline.resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true });
+    const out = await (gif ? pipeline.gif() : toJpeg ? pipeline.jpeg({ quality: 80, mozjpeg: true }) : pipeline.webp({ quality: 82 })).toBuffer();
+    const name = file.filename.replace(/\.\w+$/, "") + ext;
     await fs.promises.writeFile(path.join(UPLOAD_DIR, name), out);
-    if (name !== file.filename) await fs.promises.unlink(file.path);
-    file.size = out.length;
-    return name;
+    if (name !== file.filename) await fs.promises.unlink(file.path).catch(() => {});
+    return { name, size: out.length };
   } catch (e) {
-    console.warn("Couldn't compress upload, keeping the original:", (e as Error).message);
-    return file.filename;
+    console.warn("Refused an upload that isn't a readable photo:", (e as Error).message);
+    await fs.promises.unlink(file.path).catch(() => {});
+    return { error: REJECT_PHOTO };
+  }
+}
+
+const run = (cmd: string, args: string[]) =>
+  new Promise<string>((resolve, reject) =>
+    execFile(cmd, args, { timeout: 120_000, maxBuffer: 1024 * 1024 }, (err, stdout) => (err ? reject(err) : resolve(stdout)))
+  );
+
+// Whether ffmpeg is installed (it is in the production image). Without it,
+// videos are still checked by their first bytes, but keep their metadata.
+let ffmpeg: boolean | null = null;
+async function hasFfmpeg() {
+  if (ffmpeg === null) ffmpeg = await run("ffprobe", ["-version"]).then(() => true, () => false);
+  return ffmpeg;
+}
+
+async function looksLikeVideo(file: string) {
+  const fd = await fs.promises.open(file, "r");
+  try {
+    const b = Buffer.alloc(12);
+    await fd.read(b, 0, 12, 0);
+    // MP4/MOV: "ftyp" (or an older "moov"/"wide"/"mdat" box) at byte 4. WebM: EBML header.
+    return ["ftyp", "moov", "wide", "mdat", "free"].includes(b.toString("latin1", 4, 8)) || b.readUInt32BE(0) === 0x1a45dfa3;
+  } finally {
+    await fd.close();
+  }
+}
+
+async function cleanVideo(file: Express.Multer.File): Promise<Cleaned> {
+  const reject = async () => {
+    await fs.promises.unlink(file.path).catch(() => {});
+    return { error: REJECT_VIDEO };
+  };
+  try {
+    if (!(await looksLikeVideo(file.path))) return reject();
+    if (!(await hasFfmpeg())) return { name: file.filename, size: file.size };
+    const probe = JSON.parse(await run("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type", "-of", "json", file.path]));
+    if (!probe.streams?.some((st: { codec_type?: string }) => st.codec_type === "video")) return reject();
+    const out = file.path.replace(/(\.\w+)$/, ".clean$1");
+    const mp4 = !file.filename.endsWith(".webm");
+    await run("ffmpeg", ["-v", "error", "-y", "-i", file.path, "-map", "0:v", "-map", "0:a?", "-c", "copy", "-map_metadata", "-1", "-map_chapters", "-1",
+      ...(mp4 ? ["-movflags", "+faststart"] : []), out]);
+    await fs.promises.rename(out, file.path);
+    return { name: file.filename, size: (await fs.promises.stat(file.path)).size };
+  } catch (e) {
+    console.warn("Refused an upload that isn't a readable video:", (e as Error).message);
+    return reject();
   }
 }
 
@@ -66,8 +124,9 @@ uploadsRouter.post("/", (req, res) => {
     if (err) return res.status(400).json({ error: "That upload didn't work. Please try again." });
     if (!req.file) return res.status(400).json({ error: "Only photos (JPG, PNG, WebP, HEIC) and videos (MP4, MOV) can be sent." });
     const type = req.file.mimetype.startsWith("video/") ? "VIDEO" : "IMAGE";
-    const filename = type === "IMAGE" ? await compress(req.file) : req.file.filename;
-    res.status(201).json({ url: `/uploads/${filename}`, type, size: req.file.size });
+    const cleaned = type === "IMAGE" ? await cleanPhoto(req.file) : await cleanVideo(req.file);
+    if ("error" in cleaned) return res.status(400).json({ error: cleaned.error });
+    res.status(201).json({ url: `/uploads/${cleaned.name}`, type, size: cleaned.size });
   });
 });
 

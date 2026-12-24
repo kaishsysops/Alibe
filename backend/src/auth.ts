@@ -136,6 +136,29 @@ export function selfPathOwner(method: string, path: string): string | null {
 const unauthorized = (res: Response) => res.status(401).json({ error: "Please sign in again.", code: "SIGNED_OUT" });
 const forbidden = (res: Response) => res.status(403).json({ error: "You can't do that from this account." });
 
+// Sellers' phone, WhatsApp and Viber numbers (the ones they chose to show)
+// go only to signed-in people, so they can't be scraped by bots or anyone
+// passing by. For a visitor who isn't signed in, each person in the answer
+// (the shape of serializers.ts publicUser, which has avatarColor) gets those
+// three as null. Sign-in answers are left alone: they carry the visitor's own
+// account. Works on a copy, so cached answers shared with others are untouched.
+const CONTACT_KEYS = new Set(["phone", "whatsapp", "viber"]);
+function hideContactsFromGuests(req: Request, res: Response) {
+  if (req.path.startsWith("/auth/")) return;
+  const json = res.json.bind(res);
+  res.json = (body?: unknown) => {
+    if (body === null || typeof body !== "object") return json(body);
+    const people = new WeakSet<object>();
+    const text = JSON.stringify(body, function (this: Record<string, unknown>, key, value) {
+      if (key === "" || !this || typeof this !== "object") return value;
+      if ("avatarColor" in this) people.add(this);
+      return CONTACT_KEYS.has(key) && people.has(this) && typeof value === "string" ? null : value;
+    });
+    if (!res.get("Content-Type")) res.type("application/json");
+    return res.send(text);
+  };
+}
+
 export async function authenticate(req: Request, res: Response, next: NextFunction) {
   try {
     const token = bearer(req);
@@ -158,7 +181,9 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
     if (!req.userId) {
       // A public read that names a viewer still needs proof of who that is.
       const namesSomeone = ACTOR_FIELDS.some((f) => req.query?.[f] !== undefined || req.body?.[f] !== undefined);
-      return isPublic && !namesSomeone ? next() : unauthorized(res);
+      if (!isPublic || namesSomeone) return unauthorized(res);
+      hideContactsFromGuests(req, res);
+      return next();
     }
 
     for (const field of ACTOR_FIELDS) {
