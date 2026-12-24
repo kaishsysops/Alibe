@@ -31,7 +31,10 @@ export type MoneySettings = {
   autoPayoutDailyCap: number;
 };
 
-// Starting prices until staff set their own. No bank details by default: without
+// Starting prices until staff set their own. Kept low on purpose (Dec 2026,
+// compared with iBay's MVR 65 homepage feature, Carousell's ~MVR 35 3-day bump,
+// and 6 to 15% marketplace commissions elsewhere): a Store costs less than a
+// boost a week, Premium about a coffee a week, a year is two months free. No bank details by default: without
 // them Alibe doesn't take payments at all.
 const DEFAULTS: MoneySettings = {
   bankName: "",
@@ -39,16 +42,17 @@ const DEFAULTS: MoneySettings = {
   accountNumber: "",
   feePercent: 15,
   feeMinimum: 0,
-  boostPrices: { "3": 50, "7": 100, "30": 300 },
+  boostPrices: { "3": 30, "7": 60, "30": 180 },
   adPrices: { "3": 150, "7": 300, "30": 1000 },
-  sellerPlans: { storeMonthly: 500, storeYearly: 5000, premiumMonthly: 300, premiumYearly: 3000 },
+  sellerPlans: { storeMonthly: 199, storeYearly: 1990, premiumMonthly: 99, premiumYearly: 990 },
   premiumFreeBoosts: 4,
   cardFeePercent: 3,
   cardHoldDays: 0,
   cardFeeTiers: [
     { upTo: 1000, percent: 5 },
     { upTo: 10000, percent: 3 },
-    { upTo: null, percent: 2 },
+    // Not under 2.5%: a credit card can cost Alibe about that from the bank.
+    { upTo: null, percent: 2.5 },
   ],
   cardFeeMinimum: 5,
   autoPayouts: false,
