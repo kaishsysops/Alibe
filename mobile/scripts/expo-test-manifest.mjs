@@ -29,6 +29,12 @@ const TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "i
 const sha256 = (file) => createHash("sha256").update(readFileSync(join(dir, file))).digest("base64url");
 const url = (file) => `${baseUrl}/${file}`;
 const createdAt = new Date().toISOString();
+// The app's settings as Expo Go reads them. Resolved values only: Expo Go
+// wants runtimeVersion as text, not app.json's {"policy": ...}, and no
+// hostUri (that marks a development server, which Expo Go then tries to
+// connect to). Build-time-only settings left out.
+const { hostUri: _h, plugins: _p, ...client } = expoClient;
+client.runtimeVersion = `exposdk:${sdk}`;
 const scopeKey = `@anonymous/${expoClient.slug ?? "alibe"}-${createHash("sha256").update(baseUrl).digest("hex").slice(0, 12)}`;
 
 for (const platform of ["ios", "android"]) {
@@ -50,7 +56,7 @@ for (const platform of ["ios", "android"]) {
     })),
     metadata: {},
     extra: {
-      expoClient: { ...expoClient, hostUri: baseUrl.replace(/^https?:\/\//, "") },
+      expoClient: client,
       // Expo Go keeps each app's storage (sign-in, drafts) under this key; it
       // refuses a manifest without one. Same for every deploy, so testers
       // stay signed in between builds.
