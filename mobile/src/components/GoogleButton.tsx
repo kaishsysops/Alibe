@@ -1,103 +1,82 @@
-import React, { useEffect, useRef, useState } from "react";
-import { View, LayoutChangeEvent } from "react-native";
+import React, { useState } from "react";
+import { ActivityIndicator, Platform, View } from "react-native";
+import Constants from "expo-constants";
 import { Text } from "../i18n/Text";
-import { makeStyles } from "../theme/ThemeContext";
+import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { radius, fontSize, fontWeight, controlHeight } from "../theme/theme";
 import { GoogleIcon } from "./BrandIcons";
+import Tap from "./Tap";
+import { useToast } from "./Toast";
 
-// "Continue with Google", drawn in Alibe's style (same size and shape as our
-// other buttons), with Google's official button laid invisibly on top so the
-// tap really goes to Google Identity Services. That hands back a signed ID
-// token for the server to check (backend/src/google.ts). Web only.
-declare global {
-  interface Window {
-    google?: any;
-  }
+// "Continue with Google" in the phone apps: Google's own sign-in sheet
+// (@react-native-google-signin), drawn in Alibe's button style. It's asked for
+// a token meant for the website's client id (webClientId), the one the server
+// already checks (backend/src/google.ts), so nothing changes server-side.
+//
+// iPhone also needs its own iOS client id, set in app.json (extra.googleIosClientId,
+// and googleIosClientIdTest for the free-signing copy); app.config.js adds the
+// matching URL scheme. Android needs its signing key registered with Google;
+// extra.googleAndroid turns the button on there once that's done. Without
+// those, or inside Expo Go (no native module), the button stays hidden.
+
+type Extra = { googleIosClientId?: string; googleAndroid?: boolean };
+const extra = (Constants.expoConfig?.extra ?? {}) as Extra;
+
+// The library's native half is missing in Expo Go; loading it there throws.
+let lib: typeof import("@react-native-google-signin/google-signin") | null = null;
+try {
+  lib = require("@react-native-google-signin/google-signin");
+} catch {
+  lib = null;
 }
 
-const SCRIPT = "https://accounts.google.com/gsi/client";
-let loading: Promise<void> | null = null;
-function loadScript() {
-  if (window.google?.accounts?.id) return Promise.resolve();
-  loading ??= new Promise((resolve, reject) => {
-    const tag = document.createElement("script");
-    tag.src = SCRIPT;
-    tag.async = true;
-    tag.onload = () => resolve();
-    tag.onerror = () => {
-      loading = null;
-      reject(new Error("Couldn't load Google sign-in"));
-    };
-    document.head.appendChild(tag);
-  });
-  return loading;
-}
-
-// Google's button is at most 400 x 44; it's stretched to cover ours.
-const GSI_HEIGHT = 44;
+export const googleAvailable = () =>
+  !!lib && (Platform.OS === "ios" ? !!extra.googleIosClientId : Platform.OS === "android" ? !!extra.googleAndroid : false);
 
 export default function GoogleButton({ clientId, onCredential }: { clientId: string; onCredential: (credential: string) => void }) {
   const styles = useStyles();
-  // On the web this is the DOM element Google draws its button into.
-  const host = useRef<any>(null);
-  const [width, setWidth] = useState(0);
-  const [ready, setReady] = useState(false);
-  const [hover, setHover] = useState(false);
-  // Latest callback without re-drawing the button each render.
-  const callback = useRef(onCredential);
-  callback.current = onCredential;
-  const gsiWidth = Math.min(400, Math.round(width));
+  const { colors } = useTheme();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (!width) return;
-    let cancelled = false;
-    loadScript()
-      .then(() => {
-        const el = host.current as HTMLElement | null;
-        if (cancelled || !el || !window.google) return;
-        window.google.accounts.id.initialize({
-          client_id: clientId,
-          callback: (res: { credential?: string }) => res.credential && callback.current(res.credential),
-          ux_mode: "popup",
-          auto_select: false,
-          cancel_on_tap_outside: true,
-        });
-        el.innerHTML = "";
-        window.google.accounts.id.renderButton(el, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "pill", width: gsiWidth });
-        setReady(true);
-      })
-      .catch(() => {
-        // No button if Google can't be reached; email sign-in still works.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [clientId, gsiWidth]);
+  const signIn = async () => {
+    if (!lib || busy) return;
+    const { GoogleSignin, statusCodes } = lib;
+    setBusy(true);
+    try {
+      GoogleSignin.configure({ webClientId: clientId, iosClientId: extra.googleIosClientId });
+      if (Platform.OS === "android") await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      // Always show the account picker, not the last account silently.
+      await GoogleSignin.signOut().catch(() => {});
+      const res = await GoogleSignin.signIn();
+      if (res.type !== "success") return; // closed the sheet
+      if (!res.data.idToken) throw new Error("no id token");
+      onCredential(res.data.idToken);
+    } catch (e: any) {
+      if (e?.code === statusCodes.SIGN_IN_CANCELLED || e?.code === statusCodes.IN_PROGRESS) return;
+      if (e?.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) toast.error("Google sign-in needs Google Play services. Use your email instead.");
+      else toast.error("Google sign-in didn't work. Please try again or use your email.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
-  const sx = gsiWidth ? width / gsiWidth : 1;
-  const sy = controlHeight.primary / GSI_HEIGHT;
   return (
-    <View style={styles.wrap} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
-      <View style={[styles.button, hover && styles.buttonHover, !ready && { opacity: 0.6 }]} pointerEvents="none">
-        <GoogleIcon size={20} />
-        <Text style={styles.text}>Continue with Google</Text>
-      </View>
-      {/* Google's real button: invisible, covering ours, so the click is Google's. */}
-      <View
-        ref={host}
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => setHover(false)}
-        accessibilityLabel="Continue with Google"
-        style={[styles.overlay, { width: gsiWidth || "100%", height: GSI_HEIGHT, marginTop: -GSI_HEIGHT / 2, marginLeft: -(gsiWidth || 0) / 2, transform: [{ scaleX: sx }, { scaleY: sy }] }]}
-      />
-    </View>
+    <Tap style={styles.button} onPress={signIn} scaleTo={0.97} accessibilityRole="button" accessibilityLabel="Continue with Google" disabled={busy}>
+      {busy ? (
+        <ActivityIndicator color={colors.text} />
+      ) : (
+        <View style={styles.row}>
+          <GoogleIcon size={20} />
+          <Text style={styles.text}>Continue with Google</Text>
+        </View>
+      )}
+    </Tap>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
-  wrap: { alignSelf: "stretch", height: controlHeight.primary },
-  button: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card },
-  buttonHover: { borderColor: colors.textMuted, backgroundColor: colors.background },
+  button: { alignSelf: "stretch", height: controlHeight.primary, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card },
+  row: { flexDirection: "row", alignItems: "center", gap: 10 },
   text: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
-  overlay: { position: "absolute", top: "50%", left: "50%", opacity: 0.01, overflow: "hidden" },
 }));

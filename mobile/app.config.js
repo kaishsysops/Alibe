@@ -11,11 +11,28 @@ const withoutPush = (config) =>
     return c;
   });
 
-module.exports = ({ config }) => {
-  if (process.env.ALIBE_FREE_SIGNING !== "1") return config;
+// "Continue with Google" on iPhone: Google's sign-in needs the app's iOS
+// client id (extra.googleIosClientId in app.json; googleIosClientIdTest for
+// the free-signing copy, a different bundle id) and that id reversed as a URL
+// scheme. No id, no plugin: the button just stays hidden (GoogleButton.tsx).
+const withGoogle = (config, iosClientId) => {
+  if (!iosClientId) return { ...config, extra: { ...config.extra, googleIosClientId: undefined } };
+  const scheme = "com.googleusercontent.apps." + iosClientId.replace(/\.apps\.googleusercontent\.com$/, "");
   return {
     ...config,
-    ios: { ...config.ios, bundleIdentifier: process.env.ALIBE_TEST_BUNDLE_ID || "online.alibe.phonetest" },
-    plugins: [...(config.plugins || []).filter((p) => (Array.isArray(p) ? p[0] : p) !== "expo-notifications"), withoutPush],
+    extra: { ...config.extra, googleIosClientId: iosClientId },
+    plugins: [...(config.plugins || []), ["@react-native-google-signin/google-signin", { iosUrlScheme: scheme }]],
   };
+};
+
+module.exports = ({ config }) => {
+  if (process.env.ALIBE_FREE_SIGNING !== "1") return withGoogle(config, config.extra?.googleIosClientId);
+  return withGoogle(
+    {
+      ...config,
+      ios: { ...config.ios, bundleIdentifier: process.env.ALIBE_TEST_BUNDLE_ID || "online.alibe.phonetest" },
+      plugins: [...(config.plugins || []).filter((p) => (Array.isArray(p) ? p[0] : p) !== "expo-notifications"), withoutPush],
+    },
+    config.extra?.googleIosClientIdTest
+  );
 };

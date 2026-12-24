@@ -28,7 +28,7 @@ import { askNotificationPermission, notificationPermissionState } from "../api/p
 import { categoryIcons, AllCategoriesIcon } from "../theme/categoryIcons";
 import { ATOLL_GEO, ISLAND_GEO } from "../data/maldives";
 import { AVATAR_COLORS } from "../theme/theme";
-import GoogleButton from "../components/GoogleButton";
+import GoogleButton, { googleAvailable } from "../components/GoogleButton";
 import { navigationRef } from "../navigation/navigationRef";
 import { rtlFlip } from "../utils/rtl";
 
@@ -799,7 +799,7 @@ export default function OnboardingScreen() {
             </>
           )}
 
-          {(step === "enter" || step === "welcome") && googleClientId && Platform.OS === "web" && !pendingLink && (
+          {(step === "enter" || step === "welcome") && googleClientId && googleAvailable() && !pendingLink && (
             <View style={styles.googleWrap}>
               <View style={styles.orRow}>
                 <View style={styles.orLine} />
