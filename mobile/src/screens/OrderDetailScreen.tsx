@@ -1,4 +1,5 @@
 import OrderReceipt from "../components/OrderReceipt";
+import FormScroll from "../components/FormScroll";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Animated, Linking, Platform, RefreshControl, ScrollView, View } from "react-native";
 import { Text, TextInput } from "../i18n/Text";
@@ -302,7 +303,7 @@ export default function OrderDetailScreen() {
   return (
     <View style={styles.container}>
       {isDesktopWeb ? <WebNavBar /> : <ScreenHeader title={isSeller ? "Your sale" : "Your order"} />}
-      <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
+      <FormScroll showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.content,
@@ -322,7 +323,7 @@ export default function OrderDetailScreen() {
         }
       >
         {body}
-      </ScrollView>
+      </FormScroll>
       {order && <ProblemSheet visible={problemOpen} onClose={() => setProblemOpen(false)} order={order} onChange={updateOrder} />}
       {order && <ReviewSheet visible={reviewOpen} onClose={() => setReviewOpen(false)} listingId={order.listingId} sellerName={order.seller.name} />}
     </View>

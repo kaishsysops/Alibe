@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import FormScroll from "../components/FormScroll";
 import { View, ScrollView } from "react-native";
 import { Text, TextInput } from "../i18n/Text";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -62,7 +63,7 @@ export default function HelpScreen() {
   return (
     <View style={styles.container}>
       {isDesktopWeb ? <WebNavBar active="help" /> : <ScreenHeader title={topic ? topic.title : "Help"} />}
-      <ScrollView contentContainerStyle={[styles.scroll, { paddingHorizontal: gutter }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <FormScroll contentContainerStyle={[styles.scroll, { paddingHorizontal: gutter }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {!topic && (
           <View style={styles.hero}>
             <View style={styles.heroIcon}>
@@ -145,7 +146,7 @@ export default function HelpScreen() {
             <Text style={styles.link}>How Alibe keeps you safe</Text>
           </Tap>
         </View>
-      </ScrollView>
+      </FormScroll>
     </View>
   );
 }

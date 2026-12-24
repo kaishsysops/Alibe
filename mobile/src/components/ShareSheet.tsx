@@ -85,19 +85,26 @@ export default function ShareSheet({
     }, 350);
   };
 
-  // Instagram on the phone apps: straight into the Story editor with the
-  // picture when there is one; otherwise (or without Instagram) as before.
+  // Instagram: a Story needs a picture, not a link. With a listing's Story
+  // picture: the phone apps open Instagram's Story editor directly when they
+  // can (that needs Instagram and the Meta app id); otherwise the picture
+  // goes to the share menu, where Instagram offers Story. The link is copied
+  // for the link sticker. Without a picture (stores, profiles): the link.
   const instagram = () => {
     if (!payload) return;
-    if (Platform.OS === "web" || !storyImage) return run(shareToInstagram, canShareNatively() ? undefined : "Link copied. Paste it in an Instagram message.", "Instagram")();
+    if (!storyImage) return run(shareToInstagram, canShareNatively() ? undefined : "Link copied. Paste it in an Instagram message.", "Instagram")();
+    if (Platform.OS === "web") return postStory();
     onClose();
     setTimeout(() => {
       shareInstagramStory(payload, styleUrl(style))
         .then((r) => {
           if (r === "shared") toast.success("Link copied. Add it as a link sticker on your Story.");
-          else return shareToInstagram(payload);
+          else {
+            toast.success("Pick Instagram, then Story. The link is copied for the link sticker.");
+            return shareStory(payload, styleUrl(style), null);
+          }
         })
-        .catch(() => toast.error("Couldn't open Instagram. Is it installed on this device?"));
+        .catch(() => toast.error("Couldn't make the picture. Try again."));
     }, 350);
   };
 

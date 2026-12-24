@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import FormScroll from "../components/FormScroll";
 import { View, ActivityIndicator, KeyboardAvoidingView, ScrollView, Platform } from "react-native";
 import { Text, TextInput } from "../i18n/Text";
 import { useNavigation } from "@react-navigation/native";
@@ -86,7 +87,7 @@ function ChangeContact({ kind }: { kind: "phone" | "email" }) {
     <View style={styles.container}>
       {isDesktopWeb ? <WebNavBar active="profile" /> : <ScreenHeader title={title} />}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <FormScroll showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.card}>
             {!!current && (
               <>
@@ -139,7 +140,7 @@ function ChangeContact({ kind }: { kind: "phone" | "email" }) {
               </>
             )}
           </View>
-        </ScrollView>
+        </FormScroll>
       </KeyboardAvoidingView>
     </View>
   );

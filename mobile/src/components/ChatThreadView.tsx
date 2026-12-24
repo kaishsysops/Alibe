@@ -27,6 +27,7 @@ import { useAppAlert } from "./AppAlertProvider";
 import { FadeIn, Nudge } from "./Motion";
 import SafetyWarning, { shouldShowWarning } from "./SafetyWarning";
 import TrustBadge from "./TrustBadge";
+import { useKeyboardVisible } from "../hooks/useKeyboardVisible";
 import { appIsVisible } from "../utils/visibility";
 import { useSite } from "../api/SiteContext";
 import { payoutNote, payoutShort } from "../utils/fees";
@@ -106,6 +107,7 @@ export default function ChatThreadView({
   const styles = useStyles();
   const { colors } = useTheme();
   const navigation = useNavigation<any>();
+  const typing = useKeyboardVisible();
   const isFocused = useIsFocused();
   const toast = useToast();
   const showAlert = useAppAlert();
@@ -440,11 +442,14 @@ export default function ChatThreadView({
   const quickReplies = isBuyer
     ? QUICK_REPLIES_BUYER.filter((q) => !(q.includes("best price") && listing.acceptsOffers === false) && !(q.includes("deliver") && !listing.deliveryOptions?.some((d) => d !== "PICKUP")))
     : QUICK_REPLIES_SELLER;
-  const showPayTip = isBuyer && !payTipClosed && order?.status !== "DELIVERED";
+  // While typing, the messages get the room: the extras above them step
+  // aside until the keyboard closes (the item stays, as does an order bar
+  // that needs this person to act).
+  const showPayTip = isBuyer && !payTipClosed && order?.status !== "DELIVERED" && !typing;
 
   return (
     <View style={{ flex: 1 }}>
-      {isBuyer && other && <AwayNotice seller={other} style={{ marginHorizontal: spacing.md, marginTop: spacing.sm }} />}
+      {isBuyer && other && !typing && <AwayNotice seller={other} style={{ marginHorizontal: spacing.md, marginTop: spacing.sm }} />}
       <Tap style={styles.listingBanner} onPress={() => navigation.navigate("ProductDetail", { id: listing.id })} scaleTo={0.98}>
         <ListingImage uri={listing.images[0]} style={styles.listingThumb} width={200} />
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -460,13 +465,13 @@ export default function ChatThreadView({
       </Tap>
 
       {/* Who you're talking to, in one line: the other person's trust level. */}
-      {other && (
+      {other && !typing && (
         <View style={styles.trustRow}>
           <TrustBadge userId={other.id} />
         </View>
       )}
 
-      {order && order.status !== "CANCELLED" && (
+      {order && order.status !== "CANCELLED" && (!typing || orderNeedsMe) && (
         <FadeIn key={order.status} distance={-8}>
         <Tap style={[styles.orderBar, orderNeedsMe && styles.orderBarAction]} onPress={() => navigation.navigate("OrderDetail", { id: order.id })} scaleTo={0.98}>
           <Package size={20} color={orderNeedsMe ? "#fff" : colors.primaryText} />
@@ -484,7 +489,7 @@ export default function ChatThreadView({
         </FadeIn>
       )}
 
-      {(canOffer || canRate) && (
+      {(canOffer || canRate) && !typing && (
         <View style={styles.actionStrip}>
           {canOffer && !isBuyer && !order && (
             <Tap style={[styles.stripButton, styles.stripPrimary]} onPress={confirmSell} scaleTo={0.94}>

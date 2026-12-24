@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import FormScroll from "../components/FormScroll";
 import { View, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
 import Switch from "../components/Switch";
 import { Text, TextInput } from "../i18n/Text";
@@ -208,7 +209,7 @@ export default function EditProfileScreen() {
     <View style={styles.container}>
       {header}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        <FormScroll showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           <Section title="Public profile">
             <View style={styles.avatarRow}>
               <Tap style={[styles.avatarPreview, { backgroundColor: form.avatarColor }]} onPress={pickPhoto} disabled={uploadingPhoto} scaleTo={0.92} accessibilityLabel={form.avatarUrl ? "Change profile photo" : "Add profile photo"}>
@@ -354,7 +355,7 @@ export default function EditProfileScreen() {
             </View>
           </Section>
 
-        </ScrollView>
+        </FormScroll>
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.sm) + spacing.xs }]}>
           <Tap style={styles.saveButton} onPress={() => save()} disabled={saving}>
             {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveText}>Save changes</Text>}

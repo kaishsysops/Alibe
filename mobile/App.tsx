@@ -19,6 +19,8 @@ import AnimatedSplash from "./src/components/AnimatedSplash";
 import { ConfettiProvider } from "./src/components/Confetti";
 import InstallPrompt from "./src/components/InstallPrompt";
 import EdgeSwipeBack from "./src/components/EdgeSwipeBack";
+import { KeyboardRoot } from "./src/components/FormScroll";
+import { installWebKeyboard } from "./src/hooks/useKeyboardVisible";
 import MaintenanceOverlay from "./src/components/MaintenanceOverlay";
 import ConnectionBanner from "./src/components/ConnectionBanner";
 import { useAuth } from "./src/api/AuthContext";
@@ -66,6 +68,8 @@ if (Platform.OS === "web" && typeof document !== "undefined") {
     "* { scrollbar-width: none; -ms-overflow-style: none; } *::-webkit-scrollbar { display: none; width: 0; height: 0; }" +
     " @media (pointer: coarse) { input, textarea, select { font-size: 16px !important; } }";
   document.head.appendChild(style);
+  // Fit the app above the on-screen keyboard (see useKeyboardVisible.web).
+  installWebKeyboard();
 }
 
 function ThemedStatusBar() {
@@ -79,6 +83,7 @@ function ThemedStatusBar() {
 export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+    <KeyboardRoot>
     <SafeAreaProvider>
       <ThemeProvider>
         <ConfettiProvider>
@@ -105,6 +110,7 @@ export default function App() {
         </ConfettiProvider>
       </ThemeProvider>
     </SafeAreaProvider>
+    </KeyboardRoot>
     </GestureHandlerRootView>
   );
 }

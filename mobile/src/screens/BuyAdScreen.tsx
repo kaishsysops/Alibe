@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import FormScroll from "../components/FormScroll";
 import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { Text, TextInput } from "../i18n/Text";
 import { useNavigation } from "@react-navigation/native";
@@ -82,7 +83,7 @@ export default function BuyAdScreen() {
     <View style={styles.container}>
       {isDesktopWeb ? <WebNavBar /> : <ScreenHeader title="Advertise on Alibe" />}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <FormScroll showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           {!!discount && <DiscountRibbon label={discount.label} percent={discount.percent} />}
           <View style={styles.hero}>
             <View style={styles.heroIcon}>
@@ -180,7 +181,7 @@ export default function BuyAdScreen() {
           <Tap style={[styles.button, !ready && { opacity: 0.45 }]} onPress={() => buy()} disabled={buying || !config} scaleTo={0.97}>
             {buying ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Continue to payment</Text>}
           </Tap>
-        </ScrollView>
+        </FormScroll>
       </KeyboardAvoidingView>
     </View>
   );

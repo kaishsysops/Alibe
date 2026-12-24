@@ -15,3 +15,6 @@ export function useKeyboardVisible() {
   }, []);
   return visible;
 }
+
+// Website only (useKeyboardVisible.web.ts); nothing to do in the phone apps.
+export function installWebKeyboard() {}

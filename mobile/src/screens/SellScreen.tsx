@@ -1,12 +1,14 @@
 import QuantityStepper from "../components/QuantityStepper";
+import FormScroll from "../components/FormScroll";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Image, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, BackHandler } from "react-native";
 import { Text, TextInput } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { tabBarTop } from "../components/FloatingTabBar";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import { ImagePlus, ChevronLeft, ChevronRight, Check, TrendingUp, Star, X, Plus, Phone, ShieldCheck, Pencil } from "lucide-react-native";
-import { api, Category, Atoll, Island, newClientId, errorMessage, Listing, ListingAttributes, DeliveryOption, uploadMedia, mediaUrl, SellerMe } from "../api/client";
+import { api, ApiError, Category, Atoll, Island, newClientId, errorMessage, Listing, ListingAttributes, DeliveryOption, uploadMedia, mediaUrl, SellerMe } from "../api/client";
 import { useAuth, DRAFT_PREFIX } from "../api/AuthContext";
 import { haptics } from "../utils/haptics";
 import { useToast } from "../components/Toast";
@@ -125,7 +127,7 @@ function SellForm() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [atolls, setAtolls] = useState<Atoll[]>([]);
   const [priceHint, setPriceHint] = useState<{ min: number; max: number } | null>(null);
-  const [draft, setDraft, { hydrated, clear }] = usePersistentState<Draft>(`${DRAFT_PREFIX}sell.${user?.id}`, emptyDraft());
+  const [draft, setDraft, { hydrated, clear }] = usePersistentState<Draft>(`${DRAFT_PREFIX}sell.${user?.id}`, emptyDraft);
   // "Sell another like this": start from one of the seller's listings, without its photos.
   const copyFrom: string | undefined = (useRoute() as any).params?.copyFrom;
   useEffect(() => {
@@ -287,7 +289,7 @@ function SellForm() {
         setDraft((d) => ({ ...d, images: d.images.map((x) => (x === uri ? result.url : x)) }));
       }
       setUploadProgress("Publishing");
-      const listing = await api.createListing({
+      const input = {
         title: title.trim(),
         description: description.trim() || "No description provided.",
         price: Number(price),
@@ -300,11 +302,20 @@ function SellForm() {
         islandId,
         sellerId: user.id,
         images: uploaded,
-        deliveryOptions: draft.deliveryOptions?.length ? draft.deliveryOptions : ["PICKUP"],
+        deliveryOptions: (draft.deliveryOptions?.length ? draft.deliveryOptions : ["PICKUP"]) as DeliveryOption[],
         deliveryNote: draft.deliveryNote?.trim() || null,
-        clientRequestId: draft.requestId,
         ...(hasStore ? { asStore } : {}),
-      });
+      };
+      let listing: Listing;
+      try {
+        listing = await api.createListing({ ...input, clientRequestId: draft.requestId });
+      } catch (e) {
+        // A draft saved by an older version can carry the last listing's
+        // request id; the server says so (409) and this sends it once more
+        // with a fresh one.
+        if (!(e instanceof ApiError && e.status === 409)) throw e;
+        listing = await api.createListing({ ...input, clientRequestId: newClientId() });
+      }
       clear();
       if (listing.status === "PENDING") {
         api.sellerMe().then(setStanding).catch(() => {});
@@ -692,7 +703,7 @@ function SellForm() {
 
   const isLastStep = step === STEPS.length - 1;
   const footer = (
-    <View style={[styles.footerWrap, { paddingHorizontal: gutter, paddingBottom: isDesktopWeb ? spacing.md : keyboardVisible ? spacing.sm : tabBarClearance - spacing.md }]}>
+    <View style={[styles.footerWrap, { paddingHorizontal: gutter, paddingBottom: isDesktopWeb ? spacing.md : keyboardVisible ? spacing.sm : tabBarTop(insets.bottom) + spacing.md }]}>
       <Tap style={styles.nextButton} onPress={goNext} disabled={publishing || !hydrated}>
         {publishing ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
@@ -742,9 +753,9 @@ function SellForm() {
           <View key={label} style={[styles.progressSegment, i <= step && styles.progressSegmentDone]} />
         ))}
       </View>
-      <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.stepScroll, { paddingHorizontal: gutter }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+      <FormScroll showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.stepScroll, { paddingHorizontal: gutter }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         {stepContent}
-      </ScrollView>
+      </FormScroll>
       {footer}
     </KeyboardAvoidingView>
   );

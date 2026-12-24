@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import FormScroll from "../components/FormScroll";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { Text, TextInput } from "../i18n/Text";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -51,7 +52,7 @@ export default function BuyForYouScreen() {
     <View style={styles.container}>
       {isDesktopWeb ? <WebNavBar /> : <ScreenHeader title="Buy through Alibe" />}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <FormScroll showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           {!item ? (
             <SkeletonGroup>
               <Skeleton width="100%" height={150} rounded={radius.lg} />
@@ -94,7 +95,7 @@ export default function BuyForYouScreen() {
           <Tap style={[styles.button, !canSend && { opacity: 0.45 }]} onPress={() => send()} disabled={sending} scaleTo={0.97}>
             {sending ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Send request</Text>}
           </Tap>
-        </ScrollView>
+        </FormScroll>
       </KeyboardAvoidingView>
     </View>
   );

@@ -298,7 +298,16 @@ listingsRouter.post("/", async (req, res) => {
   // returns the listing that was already created instead of a duplicate.
   if (clientRequestId) {
     const existing = await prisma.listing.findUnique({ where: { clientRequestId }, include: listingInclude });
-    if (existing) return res.status(200).json(serializeListing(existing, undefined, undefined, { owner: true }));
+    if (existing) {
+      // Only a true repeat (same seller, same item) gets the earlier listing
+      // back. A different item under an old key means the app reused it (an
+      // older app kept it after publishing): ask for a fresh key instead of
+      // answering with the seller's previous listing.
+      if (existing.sellerId === parsed.data.sellerId && existing.title === parsed.data.title) {
+        return res.status(200).json(serializeListing(existing, undefined, undefined, { owner: true }));
+      }
+      return res.status(409).json({ error: "Please try publishing again.", code: "REQUEST_REUSED" });
+    }
   }
   const block = await listingBlock(parsed.data.sellerId);
   if (block) return res.status(block.status).json({ error: block.error, code: block.code });

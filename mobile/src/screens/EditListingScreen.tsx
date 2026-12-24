@@ -1,4 +1,5 @@
 import QuantityStepper from "../components/QuantityStepper";
+import FormScroll from "../components/FormScroll";
 import React, { useEffect, useMemo, useState } from "react";
 import { View, ScrollView, ActivityIndicator, Image, KeyboardAvoidingView, Platform } from "react-native";
 import { Text, TextInput } from "../i18n/Text";
@@ -239,7 +240,7 @@ export default function EditListingScreen() {
     <View style={styles.container}>
       {header}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        <FormScroll showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Photos</Text>
             <Text style={styles.helper}>The first photo is the cover. Tap a photo to make it the cover.</Text>
@@ -325,7 +326,7 @@ export default function EditListingScreen() {
             {deleting ? <ActivityIndicator color={colors.danger} /> : <Trash2 size={16} color={colors.danger} />}
             <Text style={styles.deleteText}>Delete listing</Text>
           </Tap>
-        </ScrollView>
+        </FormScroll>
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.sm) + spacing.xs }]}>
           <Tap style={styles.saveButton} onPress={() => save()} disabled={saving}>
             {saving ? <ActivityIndicator color="#fff" /> : (

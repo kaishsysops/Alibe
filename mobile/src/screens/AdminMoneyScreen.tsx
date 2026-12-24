@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
+import FormScroll from "../components/FormScroll";
 import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Platform, ScrollView, View, useWindowDimensions } from "react-native";
 import Switch from "../components/Switch";
 import { Text, TextInput } from "../i18n/Text";
@@ -319,7 +320,7 @@ function AdminMoneyScreenInner() {
     <View style={styles.container}>
       {isDesktopWeb ? <WebNavBar active="profile" /> : <ScreenHeader title="Payments and prices" />}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { paddingHorizontal: gutter }, page]} keyboardShouldPersistTaps="handled">
+        <FormScroll showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { paddingHorizontal: gutter }, page]} keyboardShouldPersistTaps="handled">
           {/* At a glance */}
           <View style={styles.stats}>
             {(
@@ -523,7 +524,7 @@ function AdminMoneyScreenInner() {
               {saveBar}
             </View>
           )}
-        </ScrollView>
+        </FormScroll>
       <MediaViewer uri={viewing} type="IMAGE" onClose={() => setViewing(null)} />
       </KeyboardAvoidingView>
     </View>

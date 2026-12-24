@@ -3,10 +3,15 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // useState that survives unmounts, navigation and app restarts. Used for
 // in-progress forms so going back never throws away what the user typed.
-export function usePersistentState<T>(key: string, initial: T) {
-  const [value, setValue] = useState<T>(initial);
+// `initial` may be a function: it's called again for every fresh start (on
+// clear), so values meant to be new each time, like a form's one-off request
+// id, really are new. A fixed object would hand the next form the last id,
+// and the server would treat the next listing as a repeat of the last one.
+export function usePersistentState<T>(key: string, initial: T | (() => T)) {
+  const makeRef = useRef<() => T>(typeof initial === "function" ? (initial as () => T) : () => initial);
+  const [value, setValue] = useState<T>(() => makeRef.current());
   const [hydrated, setHydrated] = useState(false);
-  const initialRef = useRef(initial);
+  const initialRef = { get current() { return makeRef.current(); } };
 
   useEffect(() => {
     let cancelled = false;

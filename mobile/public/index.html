@@ -23,11 +23,15 @@
       body {
         height: 100%;
       }
-      /* Under a translucent status bar iOS sizes the page as if the bar still
-         took space, leaving a black strip at the bottom (and the tab bar too
-         high). Grow the page by the bar's height to fill the screen. */
-      html.translucent-bar {
-        height: calc(100% + env(safe-area-inset-top));
+      /* Under a translucent status bar iOS can size the page as if the bar
+         still took space, leaving a black strip at the bottom. The home-screen
+         app has no browser bars, so 100vh is exactly the screen: the page
+         fills it without spilling past the bottom (an older fix added the
+         bar's height, which on newer iPhones pushed the tab bar, chat box and
+         Sell button below the screen). */
+      html.translucent-bar,
+      html.translucent-bar body {
+        height: 100vh;
       }
       /* These styles disable body scrolling if you are using <ScrollView> */
       body {

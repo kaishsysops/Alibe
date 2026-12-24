@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import FormScroll from "../components/FormScroll";
 import { View, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, Linking } from "react-native";
 import { Text, TextInput } from "../i18n/Text";
 import { Image } from "expo-image";
@@ -206,7 +207,7 @@ export default function EditStoreScreen() {
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       {header}
-      <ScrollView contentContainerStyle={[styles.scroll, { paddingHorizontal: gutter }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <FormScroll contentContainerStyle={[styles.scroll, { paddingHorizontal: gutter }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {/* The store page's own header, edited in place. */}
         <View style={styles.face}>
           <Tap style={styles.banner} onPress={() => pick("banner")} disabled={!!uploading} scaleTo={0.99} accessibilityLabel={form.bannerUrl ? "Change the banner" : "Add a banner"}>
@@ -471,7 +472,7 @@ export default function EditStoreScreen() {
           <ExternalLink size={16} color={colors.primaryText} />
           <Text style={styles.link}>See your store page</Text>
         </Tap>
-      </ScrollView>
+      </FormScroll>
       <View style={[styles.saveBar, { paddingBottom: Math.max(insets.bottom, spacing.md), paddingHorizontal: gutter }]}>
         <Tap style={[styles.save, (saving || !!uploading) && { opacity: 0.6 }]} onPress={() => save()} disabled={saving || !!uploading} scaleTo={0.97}>
           {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveText}>Save changes</Text>}

@@ -17,6 +17,10 @@ import { useLanguage } from "../i18n/LanguageContext";
 const ICONS: Record<string, typeof Home> = { HomeTab: Home, SearchTab: Search, SellTab: Plus, ChatsTab: MessageCircle, ProfileTab: User };
 
 export const TAB_BAR_HEIGHT = 64;
+// Distance from the bottom of the screen to the bar's top edge. A footer that
+// sits above the bar (the Sell button) pads by this plus a gap.
+export const tabBarBottom = (insetBottom: number) => Math.max(insetBottom - 10, 12);
+export const tabBarTop = (insetBottom: number) => tabBarBottom(insetBottom) + TAB_BAR_HEIGHT;
 const MARGIN = 20;
 const BUBBLE = 48;
 const SPRING = { damping: 18, stiffness: 220, mass: 0.9 };
@@ -136,7 +140,7 @@ export default function FloatingTabBar({ state, descriptors, navigation }: Botto
   return (
     <Animated.View
       pointerEvents={keyboardOpen ? "none" : "auto"}
-      style={[styles.bar, { bottom: Math.max(insets.bottom - 10, 12), borderColor: dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)" }, barStyle]}
+      style={[styles.bar, { bottom: tabBarBottom(insets.bottom), borderColor: dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)" }, barStyle]}
     >
       {GLASS && <BlurView intensity={70} tint={dark ? "dark" : "light"} style={StyleSheet.absoluteFill} />}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.card, opacity: GLASS ? 0.74 : 0.98 }]} />

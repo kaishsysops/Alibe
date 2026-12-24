@@ -9,6 +9,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import Tap from "../components/Tap";
 import { useTrustActions } from "../components/TrustSheets";
 import { useActionSheet } from "../components/Sheet";
+import { useKeyboardVisible } from "../hooks/useKeyboardVisible";
 import ChatThreadView, { useOtherParty } from "../components/ChatThreadView";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 
@@ -16,6 +17,8 @@ export default function ChatThreadScreen() {
   const styles = useStyles();
   const route = useRoute<any>();
   const insets = useSafeAreaInsets();
+  // With the keyboard up the home bar is hidden: no gap between box and keys.
+  const keyboardVisible = useKeyboardVisible();
   const { user } = useAuth();
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const other = useOtherParty(conversation, user?.id);
@@ -50,7 +53,7 @@ export default function ChatThreadScreen() {
       <ScreenHeader title={other?.name ?? "Chat"} subtitle={other?.username ? `@${other.username}` : undefined} right={menu} />
       {/* The whole thread (list + composer) lifts with the keyboard, so the
           input and the latest messages always stay visible. */}
-      <KeyboardAvoidingView style={{ flex: 1, paddingBottom: insets.bottom }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1, paddingBottom: keyboardVisible ? 0 : insets.bottom }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ChatThreadView conversationId={route.params.id} onLoaded={setConversation} />
       </KeyboardAvoidingView>
     </View>

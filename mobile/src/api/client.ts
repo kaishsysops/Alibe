@@ -74,6 +74,10 @@ let onSignedOut: (() => void) | null = null;
 // Last push token this device registered, so sign-out can unregister it.
 let devicePushToken: string | null = null;
 
+export function hasAuthToken() {
+  return !!authToken;
+}
+
 export function setAuthToken(token: string | null) {
   authToken = token;
 }
@@ -471,7 +475,28 @@ export type OfferStatus = "PENDING" | "ACCEPTED" | "DECLINED" | "COUNTERED" | "W
 export type Offer = { id: string; conversationId: string; listingId: string; fromId: string; amount: number; status: OfferStatus; createdAt: string };
 export type OrderStatus = "AWAITING_DISPATCH" | "DISPATCHED" | "DELIVERED" | "DISPUTED" | "CANCELLED";
 export type PayWith = "ALIBE_PAY" | "BANK_TRANSFER" | "CASH";
+// Ride Along (backend/src/routes/rideAlong.ts): what one side of an order sees.
+export type RideAlong = {
+  // A delivery still on its way (not pickup or ferry).
+  eligible: boolean;
+  // Seller only: whether their plan (Premium or Store) includes it.
+  canShare?: boolean;
+  active: boolean;
+  startedAt: string | null;
+  // Buyer only: the seller's latest position.
+  position: { lat: number; lng: number; accuracy: number | null; heading: number | null; updatedAt: string; stale: boolean } | null;
+  // Seller only: when their last position reached Alibe.
+  lastSentAt: string | null;
+  // Where to bring it (the buyer's optional pin).
+  drop: { lat: number; lng: number; note: string } | null;
+  distanceM: number | null;
+  etaMinutes: number | null;
+  sellerName: string;
+};
+
 export type Order = {
+  // Ride Along: whether the seller is sharing, and whether the buyer added a drop pin.
+  rideAlong?: { active: boolean; hasDrop: boolean };
   // Several items from one seller in one order (empty for a single item).
   items?: { listingId: string; title: string; image: string | null; price: number; quantity: number }[];
   // Buy now: the buyer ordered themselves, with pickup or delivery picked;
@@ -1013,6 +1038,14 @@ export const api = {
 
   orders: (userId: string, role?: "BUYING" | "SELLING") => request<Order[]>(`/orders/mine/${userId}${role ? `?role=${role}` : ""}`),
   order: (id: string, userId: string) => request<Order>(`/orders/${id}?userId=${userId}`),
+  rideAlong: (orderId: string) => request<RideAlong>(`/orders/${orderId}/ride-along`),
+  rideAlongSetDrop: (orderId: string, pin: { lat: number; lng: number; note?: string }) =>
+    request<RideAlong>(`/orders/${orderId}/ride-along/drop`, { method: "PUT", body: JSON.stringify(pin) }),
+  rideAlongClearDrop: (orderId: string) => request<RideAlong>(`/orders/${orderId}/ride-along/drop`, { method: "DELETE" }),
+  rideAlongStart: (orderId: string) => request<RideAlong>(`/orders/${orderId}/ride-along/start`, { method: "POST" }),
+  rideAlongStop: (orderId: string) => request<RideAlong>(`/orders/${orderId}/ride-along/stop`, { method: "POST" }),
+  rideAlongPosition: (orderId: string, p: { lat: number; lng: number; accuracy?: number | null; heading?: number | null }) =>
+    request<{ ok?: boolean }>(`/orders/${orderId}/ride-along/position`, { method: "POST", body: JSON.stringify(p) }),
   salesSummary: (userId: string) => request<{ month: { sold: number; orders: number; amount: number }; lastMonthAmount: number; toSend: number }>(`/orders/mine/${userId}/summary`),
   // Buy now: the buyer orders at the listed price (opens the chat too).
   buyNow: (listingId: string, buyerId: string, quantity?: number, delivery?: DeliveryOption) =>

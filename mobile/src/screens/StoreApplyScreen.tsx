@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import FormScroll from "../components/FormScroll";
 import { View, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
 import { Text, TextInput } from "../i18n/Text";
 import { Image } from "expo-image";
@@ -337,9 +338,9 @@ export default function StoreApplyScreen() {
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       {header}
-      <ScrollView contentContainerStyle={[styles.scroll, { paddingHorizontal: gutter }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <FormScroll contentContainerStyle={[styles.scroll, { paddingHorizontal: gutter }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {stage === "intro" ? intro : stage === "business" ? business : stage === "owner" ? owner : review}
-      </ScrollView>
+      </FormScroll>
       {primary && (
         <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.md), paddingHorizontal: gutter }]}>
           <View style={styles.barInner}>
