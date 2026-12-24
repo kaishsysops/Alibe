@@ -12,8 +12,8 @@ const withoutPush = (config) =>
   });
 
 // "Continue with Google" on iPhone: Google's sign-in needs the app's iOS
-// client id (extra.googleIosClientId in app.json; googleIosClientIdTest for
-// the free-signing copy, a different bundle id) and that id reversed as a URL
+// client id (extra.googleIosClientId in app.json; the free-signing copy uses
+// googleIosClientIdTest if set, else the same one) and that id reversed as a URL
 // scheme. No id, no plugin: the button just stays hidden (GoogleButton.tsx).
 const withGoogle = (config, iosClientId) => {
   if (!iosClientId) return { ...config, extra: { ...config.extra, googleIosClientId: undefined } };
@@ -33,6 +33,6 @@ module.exports = ({ config }) => {
       ios: { ...config.ios, bundleIdentifier: process.env.ALIBE_TEST_BUNDLE_ID || "online.alibe.phonetest" },
       plugins: [...(config.plugins || []).filter((p) => (Array.isArray(p) ? p[0] : p) !== "expo-notifications"), withoutPush],
     },
-    config.extra?.googleIosClientIdTest
+    config.extra?.googleIosClientIdTest ?? config.extra?.googleIosClientId
   );
 };

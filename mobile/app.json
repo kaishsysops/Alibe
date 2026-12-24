@@ -117,6 +117,9 @@
     "description": "Buy and sell anything across the Maldives, safely.",
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "extra": {
+      "googleIosClientId": "660515526310-0ca6gqbffr6qjgatb0bjdamtmk9k62jp.apps.googleusercontent.com"
     }
   }
 }
