@@ -5,7 +5,7 @@ import { Text, TextInput } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
-import { ImagePlus, ChevronLeft, ChevronRight, Check, TrendingUp, Star, X, Plus, Phone, ShieldCheck } from "lucide-react-native";
+import { ImagePlus, ChevronLeft, ChevronRight, Check, TrendingUp, Star, X, Plus, Phone, ShieldCheck, Pencil } from "lucide-react-native";
 import { api, Category, Atoll, Island, newClientId, errorMessage, Listing, ListingAttributes, DeliveryOption, uploadMedia, mediaUrl, SellerMe } from "../api/client";
 import { useAuth, DRAFT_PREFIX } from "../api/AuthContext";
 import { haptics } from "../utils/haptics";
@@ -47,7 +47,9 @@ const DELIVERY: Array<{ value: DeliveryOption; label: string; hint: string }> = 
   { value: "COURIER", label: "Courier", hint: "Local delivery on your island" },
 ];
 const MAX_FORM_WIDTH = contentWidth.form;
-const STEPS = ["Photos", "Details", "Category", "Location"];
+// Five short steps; the last is a full review on its own screen, so nothing
+// waits at the bottom of a long page where it could be missed.
+const STEPS = ["Photos", "Details", "Category", "Location", "Review"];
 
 type Draft = {
   step: number;
@@ -484,7 +486,7 @@ function SellForm() {
         </View>
       </View>
     );
-  } else {
+  } else if (step === 3) {
     stepContent = (
       <View>
         <Text style={styles.header}>Where is it?</Text>
@@ -540,10 +542,18 @@ function SellForm() {
           </>
         )}
 
-        <Text style={[styles.fieldLabel, { marginTop: spacing.lg }]}>Review</Text>
+      </View>
+    );
+  } else {
+    // Each line opens the step where it's set, to change it.
+    const edit = (to: number) => () => update({ step: to });
+    stepContent = (
+      <View>
+        <Text style={styles.header}>Check and publish</Text>
+        <Text style={styles.subheader}>This is what buyers will see. Tap anything to change it.</Text>
         <View style={styles.reviewCard}>
           {images.length > 0 && (
-            <View style={styles.reviewPhotoRow}>
+            <Tap style={styles.reviewPhotoRow} onPress={edit(1)} scaleTo={0.99} accessibilityLabel="Change the title or price">
               <ImageTile uri={images[coverIndex]} style={styles.reviewPhoto} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.reviewTitle} numberOfLines={2}>
@@ -551,19 +561,23 @@ function SellForm() {
                 </Text>
                 <Text style={styles.reviewPrice}>MVR {Number(price || 0).toLocaleString("en-US")}</Text>
               </View>
-            </View>
+              <Pencil size={16} color={colors.textMuted} />
+            </Tap>
           )}
-          {[
-            ["Category", selectedPath.map((c) => c.name).join(" › ") || undefined],
-            ["Condition", CONDITIONS.find((c) => c.value === condition)?.label],
-            ["Island", selectedIsland?.name],
-            ["Delivery", draft.deliveryOptions.map((o) => DELIVERY.find((d) => d.value === o)?.label).join(", ")],
-            ["Photos", `${images.length}`],
-          ].map(([label, value]) => (
-            <View key={label} style={styles.reviewRow}>
+          {(
+            [
+              ["Photos", `${images.length}`, 0],
+              ["Category", selectedPath.map((c) => c.name).join(" › ") || undefined, 2],
+              ["Condition", CONDITIONS.find((c) => c.value === condition)?.label, 1],
+              ["Island", selectedIsland?.name, 3],
+              ["Delivery", draft.deliveryOptions.map((o) => DELIVERY.find((d) => d.value === o)?.label).join(", "), 3],
+            ] as [string, string | undefined, number][]
+          ).map(([label, value, to]) => (
+            <Tap key={label} style={styles.reviewRow} onPress={edit(to)} scaleTo={0.99} accessibilityLabel={`${label}: ${value ?? "not set"}. Change`}>
               <Text style={styles.reviewLabel}>{label}</Text>
               <Text style={styles.reviewValue}>{value ?? "Not set"}</Text>
-            </View>
+              <ChevronRight size={15} color={colors.textMuted} style={rtlFlip} />
+            </Tap>
           ))}
         </View>
       </View>
@@ -815,9 +829,9 @@ const useStyles = makeStyles((colors) => ({
   reviewPhoto: { width: 64, height: 64, borderRadius: radius.sm, backgroundColor: colors.skeleton },
   reviewTitle: { fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.text },
   reviewPrice: { fontFamily: fonts.display, fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: colors.text, marginTop: 2 },
-  reviewRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 6 },
+  reviewRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 44, paddingVertical: 6 },
   reviewLabel: { fontSize: fontSize.sm, color: colors.textMuted },
-  reviewValue: { fontSize: fontSize.sm, color: colors.text, fontWeight: fontWeight.semibold },
+  reviewValue: { flex: 1, textAlign: "right", fontSize: fontSize.sm, color: colors.text, fontWeight: fontWeight.semibold },
   footerWrap: { paddingTop: spacing.sm + 4, backgroundColor: colors.background },
   nextButton: { backgroundColor: colors.primaryFill, borderRadius: radius.pill, height: controlHeight.primary, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.xs },
   nextButtonText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.lg },

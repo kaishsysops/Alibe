@@ -17,6 +17,7 @@ import {
   shareNatively,
   shareToFacebook,
   shareToInstagram,
+  shareInstagramStory,
   shareToViber,
   shareToWhatsApp,
   loadStoryFile,
@@ -84,6 +85,22 @@ export default function ShareSheet({
     }, 350);
   };
 
+  // Instagram on the phone apps: straight into the Story editor with the
+  // picture when there is one; otherwise (or without Instagram) as before.
+  const instagram = () => {
+    if (!payload) return;
+    if (Platform.OS === "web" || !storyImage) return run(shareToInstagram, canShareNatively() ? undefined : "Link copied. Paste it in an Instagram message.", "Instagram")();
+    onClose();
+    setTimeout(() => {
+      shareInstagramStory(payload, styleUrl(style))
+        .then((r) => {
+          if (r === "shared") toast.success("Link copied. Add it as a link sticker on your Story.");
+          else return shareToInstagram(payload);
+        })
+        .catch(() => toast.error("Couldn't open Instagram. Is it installed on this device?"));
+    }, 350);
+  };
+
   const run = (fn: (p: SharePayload) => unknown, after?: string, failApp?: string) => () => {
     if (!payload) return;
     try {
@@ -105,7 +122,7 @@ export default function ShareSheet({
       label: "Instagram",
       bg: INSTAGRAM_PINK,
       icon: <InstagramIcon size={24} color="#fff" />,
-      onPress: run(shareToInstagram, canShareNatively() ? undefined : "Link copied. Paste it in an Instagram message.", "Instagram"),
+      onPress: instagram,
     },
     { key: "copy", label: "Copy link", bg: colors.background, icon: <Link2 size={24} color={colors.text} />, onPress: run(copyLink, "Link copied. Paste it anywhere to share.") },
     ...(canShareNatively()

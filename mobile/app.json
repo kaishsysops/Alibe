@@ -56,7 +56,19 @@
           "color": "#FF6A00"
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "react-native-share",
+        {
+          "ios": [
+            "instagram",
+            "instagram-stories"
+          ],
+          "android": [
+            "com.instagram.android"
+          ]
+        }
+      ]
     ],
     "icon": "./assets/icon.png",
     "scheme": "alibe",

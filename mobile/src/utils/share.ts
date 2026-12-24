@@ -3,6 +3,7 @@ import * as Clipboard from "expo-clipboard";
 import * as Sharing from "expo-sharing";
 import { File, Paths } from "expo-file-system";
 import { Listing } from "../api/client";
+import { instagramStoriesReady, postInstagramStory } from "./instagramStory";
 
 // Public web address of the app, used in share links. Set
 // EXPO_PUBLIC_WEB_URL once it's hosted. Locally the web build is served by
@@ -102,6 +103,21 @@ export async function shareNatively(p: SharePayload): Promise<"shared" | "dismis
 
 // ---- Story picture (WhatsApp Status / Instagram Story) -----------------------
 
+async function downloadStory(imageUrl: string) {
+  const local = new File(Paths.cache, `alibe-story-${Date.now()}.png`);
+  return File.downloadFileAsync(imageUrl, local, { idempotent: true });
+}
+
+// Phone apps: open Instagram's Story editor with the picture in it. The link
+// is copied for the link sticker. "unavailable" when Instagram (or the Meta
+// app id it needs) isn't there, so the caller can use the share menu instead.
+export async function shareInstagramStory(p: SharePayload, imageUrl: string): Promise<"shared" | "unavailable"> {
+  if (Platform.OS === "web" || !(await instagramStoriesReady())) return "unavailable";
+  copyLink(p).catch(() => {});
+  const downloaded = await downloadStory(imageUrl);
+  return (await postInstagramStory(downloaded.uri, p.url)) ? "shared" : "unavailable";
+}
+
 // Fetched ahead of the tap: iPhone Safari only allows sharing straight from a
 // tap, and waiting on a download first makes it refuse.
 export async function loadStoryFile(imageUrl: string): Promise<globalThis.File | null> {
@@ -123,8 +139,7 @@ export async function loadStoryFile(imageUrl: string): Promise<globalThis.File |
 export async function shareStory(p: SharePayload, imageUrl: string, file: globalThis.File | null): Promise<"shared" | "saved" | "dismissed"> {
   if (Platform.OS !== "web") {
     copyLink(p).catch(() => {});
-    const local = new File(Paths.cache, `alibe-story-${Date.now()}.png`);
-    const downloaded = await File.downloadFileAsync(imageUrl, local, { idempotent: true });
+    const downloaded = await downloadStory(imageUrl);
     await Sharing.shareAsync(downloaded.uri, { mimeType: "image/png", UTI: "public.png", dialogTitle: p.title });
     return "shared";
   }
