@@ -10,9 +10,7 @@ import WebNavBar from "../components/WebNavBar";
 import { FadeIn } from "../components/Motion";
 import Tap from "../components/Tap";
 import PaymentLogos from "../components/PaymentLogos";
-import { AlibePayMark, PAY_INK, PAY_MINT, PaySeal, PayDoodles } from "../components/AlibePay";
-import Ribbon from "../components/Ribbon";
-import { useToast } from "../components/Toast";
+import { AlibePayMark, PAY_INK, PAY_MINT, PayDoodles } from "../components/AlibePay";
 import { useAuth } from "../api/AuthContext";
 import { useAlibePayVisible, useSite } from "../api/SiteContext";
 import { useResponsive } from "../hooks/useResponsive";
@@ -63,14 +61,6 @@ export default function AlibePayScreen() {
   const [open, setOpen] = useState<number | null>(null);
   const who = alibePay?.verifiedSellers ? "Verified sellers, Premium sellers and stores" : "Premium sellers and stores";
   const shop = () => navigation.navigate("Tabs", { screen: "SearchTab" });
-  // A little secret: poke the sample code and it answers back.
-  const toast = useToast();
-  const pokes = React.useRef(0);
-  const pokeCode = () => {
-    pokes.current += 1;
-    const lines = ["That's only a sample code.", "Still a sample. Your real one is on each order.", "4827 won't pay anyone. Promise."];
-    if (pokes.current === 1 || pokes.current % 3 === 0) toast.info(lines[Math.min(Math.floor(pokes.current / 3), lines.length - 1)]);
-  };
 
   const header = isDesktopWeb ? <WebNavBar /> : <ScreenHeader title="Alibe Pay" />;
   const pad = { paddingHorizontal: gutter, paddingBottom: insets.bottom + spacing.xl * 2 };
@@ -109,12 +99,10 @@ export default function AlibePayScreen() {
         <FadeIn>
           <View style={styles.hero}>
             <LinearGradient colors={[...PAY_INK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-            <PayDoodles />
             <View style={[styles.heroInner, wide && styles.heroInnerWide]}>
               <View style={[{ gap: spacing.md }, wide && { flex: 1.2 }]}>
                 <View style={styles.heroTop}>
                   <AlibePayMark size={18} inverse />
-                  {!wide && <PaySeal size={92} />}
                 </View>
                 <Text style={[styles.h1, wide && { fontSize: 48, lineHeight: 52 }]}>{wide ? "Get the item,\nor your money back." : "Get the item, or your money back."}</Text>
                 <Text style={styles.heroText}>Pay by card at no extra cost. Alibe keeps the money until the item is in your hands.</Text>
@@ -124,11 +112,10 @@ export default function AlibePayScreen() {
                 </Tap>
                 {!alibePay?.launched && <Text style={styles.staffNote}>Preview: Alibe Pay isn't launched yet, so only staff see this page.</Text>}
               </View>
-              <Tap style={[styles.codePanel, wide && { flex: 1, maxWidth: 380 }]} onPress={pokeCode} scaleTo={0.99} accessibilityLabel="Sample handover code 4 8 2 7">
-                {wide && <View style={styles.sealOnTicket}><PaySeal size={104} /></View>}
+              <View style={[styles.codePanel, wide && { flex: 1, maxWidth: 380 }]} accessibilityLabel="Example handover code 4 8 2 7">
                 <View style={[styles.notch, styles.notchLeft]} />
                 <View style={[styles.notch, styles.notchRight]} />
-                <Text style={styles.codeLabel}>Your handover code</Text>
+                <Text style={styles.codeLabel}>Example handover code</Text>
                 <View style={styles.codeRow} {...ltrProps}>
                   {["4", "8", "2", "7"].map((d, i) => (
                     <View key={i} style={styles.codeBox}>
@@ -137,12 +124,11 @@ export default function AlibePayScreen() {
                   ))}
                 </View>
                 <View style={styles.perforation} />
-                <Text style={styles.codeText}>Every order has one. Give it to the seller once you have the item. That's what pays them.</Text>
-              </Tap>
+                <Text style={styles.codeText}>Every order gets its own code, shown on the order. Give it to the seller once you have the item. That's what pays them.</Text>
+              </View>
             </View>
           </View>
         </FadeIn>
-        <Ribbon words={["Get the item", "Or your money back", "Not a laari before", "Every island"]} bg={PAY_MINT} color={INK} tilt={-2} size={15} style={{ marginHorizontal: -gutter - 8, marginTop: spacing.lg, marginBottom: spacing.sm }} />
 
         {/* Where the money is at each moment. */}
         <FadeIn delay={60}>
@@ -277,7 +263,6 @@ const useStyles = makeStyles((colors) => ({
   mintBtnText: { fontSize: fontSize.base, fontWeight: fontWeight.extrabold, color: INK },
   staffNote: { fontSize: fontSize.caption, color: PAY_MINT, fontWeight: fontWeight.semibold },
   heroTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  sealOnTicket: { position: "absolute", right: -18, top: -30, zIndex: 2 },
   notch: { position: "absolute", top: "50%", width: 22, height: 22, borderRadius: 11, backgroundColor: "#0C2419", marginTop: -11 },
   notchLeft: { left: -12 },
   notchRight: { right: -12 },

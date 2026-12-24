@@ -133,8 +133,16 @@ export default function SearchScreen() {
   }, [user]);
   // What people really searched this week (or, early on, what's being listed most).
   const [popular, setPopular] = useState<string[]>([]);
+  // "searches": what people are looking for. "listings": where most is for sale.
+  const [popularSource, setPopularSource] = useState<"searches" | "listings">("searches");
   useEffect(() => {
-    api.popularSearches().then((p) => setPopular(p.terms)).catch(() => {});
+    api
+      .popularSearches()
+      .then((p) => {
+        setPopular(p.terms);
+        setPopularSource(p.source);
+      })
+      .catch(() => {});
   }, []);
   const remember = (q: string) => {
     // A few searches get a reply as well as results (easter eggs).
@@ -745,7 +753,7 @@ export default function SearchScreen() {
       )}
       {popular.length > 0 && (
       <FadeIn delay={60} style={{ marginBottom: spacing.lg }}>
-        <Text style={styles.sectionTitle}>Popular right now</Text>
+        <Text style={styles.sectionTitle}>{popularSource === "searches" ? "Popular right now" : "Lots for sale in"}</Text>
         <View style={styles.wrapRow}>
           {popular.map((q) => (
             <Tap key={q} style={styles.suggestion} onPress={() => setQuery(q)} scaleTo={0.94}>

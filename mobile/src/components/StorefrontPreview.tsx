@@ -4,7 +4,6 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Store as StoreIcon, Watch, Headphones, Shirt, Users } from "lucide-react-native";
 import { Text } from "../i18n/Text";
-import Doodles from "./Doodles";
 import { Reveal } from "./Motion";
 import { SellerBadgeIcon } from "./Badges";
 import { mediaUrl } from "../api/client";
@@ -60,7 +59,6 @@ export default function StorefrontPreview({ name, logoUri, width = 300, float = 
       accessibilityLabel={`Preview of ${shown} on Alibe`}
     >
       <LinearGradient colors={[colors.primaryFill, colors.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cover}>
-        <Doodles color="#fff" opacity={0.16} cell={44} seed={shown.length + 3} />
       </LinearGradient>
       <View style={styles.body}>
         <View style={styles.logo}>

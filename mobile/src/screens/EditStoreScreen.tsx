@@ -16,7 +16,6 @@ import { useToast } from "../components/Toast";
 import ScreenHeader from "../components/ScreenHeader";
 import WebNavBar from "../components/WebNavBar";
 import Tap from "../components/Tap";
-import Doodles from "../components/Doodles";
 import { Skeleton, SkeletonGroup } from "../components/Skeleton";
 import { WhatsAppIcon, ViberIcon } from "../components/BrandIcons";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
@@ -215,7 +214,6 @@ export default function EditStoreScreen() {
               <Image source={{ uri: mediaUrl(form.bannerUrl) }} style={StyleFill} contentFit="cover" />
             ) : (
               <View style={[StyleFill, { backgroundColor: colors.primaryTint }]}>
-                <Doodles color={colors.primaryText} opacity={0.12} cell={56} seed={7} />
               </View>
             )}
             <View style={styles.bannerChip}>

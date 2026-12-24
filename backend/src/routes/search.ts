@@ -58,7 +58,9 @@ async function loadPopular(): Promise<{ terms: string[]; source: "searches" | "l
   // Newest listings first; on a quiet site, whatever has the most for sale.
   let fresh = await busiest(new Date(Date.now() - 14 * 86_400_000));
   if (fresh.length < 4) fresh = await busiest();
+  // Only categories with a few things in them: one lone listing isn't "busy".
   const names = fresh
+    .filter((f) => f._count._all >= 3)
     .map((f) => index.byId.get(f.categoryId))
     .filter((c): c is NonNullable<typeof c> => !!c && !!c.parentId && !c.hidden)
     .map((c) => c.name);

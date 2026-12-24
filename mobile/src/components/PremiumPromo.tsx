@@ -1,17 +1,15 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, Easing, Platform, StyleSheet, View } from "react-native";
+import React, { useCallback, useEffect, useState } from "react";
+import { StyleSheet, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient";
 import { Text } from "../i18n/Text";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { Crown, Rocket, Sparkles, ChevronRight, Infinity as InfinityIcon, BarChart3, X } from "lucide-react-native";
+import { Crown, Rocket, ChevronRight, Infinity as InfinityIcon, BarChart3, X } from "lucide-react-native";
 import { api, SellerMe } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import Tap from "./Tap";
 import Mascot from "./Mascot";
-import Doodles from "./Doodles";
 import { Reveal } from "./Motion";
-import { useReducedMotion } from "../hooks/useReducedMotion";
 import { makeStyles } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow, fonts } from "../theme/theme";
 import { rtlFlip } from "../utils/rtl";
@@ -38,34 +36,6 @@ export function useSellerStanding() {
   return me;
 }
 
-// A slow band of light that passes over the card every few seconds, like
-// light catching a metal card. Off with Reduce Motion.
-function Sheen({ width = 600 }: { width?: number }) {
-  const reduceMotion = useReducedMotion();
-  const x = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (reduceMotion) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.delay(2600),
-        Animated.timing(x, { toValue: 1, duration: 1500, easing: Easing.inOut(Easing.quad), useNativeDriver: Platform.OS !== "web" }),
-        Animated.timing(x, { toValue: 0, duration: 0, useNativeDriver: Platform.OS !== "web" }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [reduceMotion, x]);
-  if (reduceMotion) return null;
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={{ position: "absolute", top: -60, bottom: -60, width: 90, transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [-160, width + 60] }) }, { rotate: "18deg" }] }}
-    >
-      <LinearGradient colors={["rgba(255,236,190,0)", "rgba(255,236,190,0.16)", "rgba(255,236,190,0)"]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1 }} />
-    </Animated.View>
-  );
-}
-
 const INK = ["#14110A", "#2B2312"] as const;
 const GOLD = "#F2C46B";
 const HIDE_KEY = "alibe.premiumBannerHiddenUntil";
@@ -77,7 +47,6 @@ export default function PremiumPromo({ variant = "card", style }: { variant?: "c
   const styles = useStyles();
   const navigation = useNavigation<any>();
   const me = useSellerStanding();
-  const [width, setWidth] = useState(360);
   const [hidden, setHidden] = useState(variant === "banner");
   useEffect(() => {
     if (variant !== "banner") return;
@@ -96,9 +65,8 @@ export default function PremiumPromo({ variant = "card", style }: { variant?: "c
   if (variant === "banner") {
     return (
       <Reveal style={style}>
-        <Tap style={styles.banner} onPress={open} scaleTo={0.98} accessibilityLabel="Alibe Premium. See what you get" onLayout={(e: any) => setWidth(e.nativeEvent.layout.width)}>
+        <Tap style={styles.banner} onPress={open} scaleTo={0.98} accessibilityLabel="Alibe Premium. See what you get">
           <LinearGradient colors={[...INK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-          <Sheen width={width} />
           <Mascot pose="wave" size={46} color={GOLD} crown={GOLD} />
           <View style={{ flex: 1 }}>
             <Text style={styles.bannerStrong}>Alibe Premium</Text>
@@ -115,73 +83,52 @@ export default function PremiumPromo({ variant = "card", style }: { variant?: "c
     );
   }
 
+  // One plain card: what it is, what you get, what it costs. Perks are a
+  // short list, not a grid of little cards.
   const perks = [
-    { Icon: Rocket, title: `${me.premiumFreeBoosts} free boosts`, text: "Every month, 7 days each" },
-    { Icon: Sparkles, title: "Near the top", text: "Your 3 newest, for a week" },
-    { Icon: InfinityIcon, title: "No post limit", text: "Others stop at 30 a month" },
-    { Icon: BarChart3, title: "See who's looking", text: "Views and saves per item" },
+    { Icon: Rocket, text: `${me.premiumFreeBoosts} free boosts every month` },
+    { Icon: InfinityIcon, text: "No monthly limit on posts" },
+    { Icon: BarChart3, text: "Views and saves for each item" },
   ];
   return (
-    <Reveal style={style}>
-      <Tap style={styles.card} onPress={open} scaleTo={0.985} accessibilityLabel="Alibe Premium. See what you get" onLayout={(e: any) => setWidth(e.nativeEvent.layout.width)}>
+    <View style={style}>
+      <Tap style={styles.card} onPress={open} scaleTo={0.985} accessibilityLabel={`Alibe Premium, MVR ${price} a month. ${me.approved ? "See Premium" : "Get verified first"}`}>
         <LinearGradient colors={[...INK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-        <Doodles color={GOLD} opacity={0.06} icons={[Crown, Rocket, Sparkles, BarChart3]} cell={58} seed={9} />
-        <Sheen width={width} />
         <View style={styles.head}>
-          <View style={{ flex: 1, gap: 6 }}>
-            <View style={styles.tag}>
-              <Crown size={12} color="#14110A" fill="#14110A" />
-              <Text style={styles.tagText}>Alibe Premium</Text>
-            </View>
-            <Text style={styles.title}>Sell faster.{"\n"}Stand out.</Text>
-          </View>
-          <Mascot pose="celebrate" size={92} color={GOLD} crown={GOLD} />
-        </View>
-        <View style={styles.perks}>
-          {perks.map(({ Icon, title, text }, i) => (
-            <Reveal key={title} delay={120 + i * 90} style={styles.perkWrap}>
-              <View style={styles.perk}>
-                <Icon size={16} color={GOLD} />
-                <Text style={styles.perkTitle} numberOfLines={1}>
-                  {title}
-                </Text>
-                <Text style={styles.perkText} numberOfLines={2}>
-                  {text}
-                </Text>
-              </View>
-            </Reveal>
-          ))}
-        </View>
-        <View style={styles.foot}>
+          <Crown size={18} color={GOLD} fill={GOLD} />
+          <Text style={styles.title}>Alibe Premium</Text>
           <Text style={styles.price}>
             MVR {price.toLocaleString("en-US")}
             <Text style={styles.per}> a month</Text>
           </Text>
-          <View style={styles.cta}>
-            <Text style={styles.ctaText}>{me.approved ? "See Premium" : "Get verified first"}</Text>
-            <ChevronRight size={16} color="#14110A" style={rtlFlip} />
-          </View>
+        </View>
+        <View style={styles.perks}>
+          {perks.map(({ Icon, text }) => (
+            <View key={text} style={styles.perk}>
+              <Icon size={16} color={GOLD} />
+              <Text style={styles.perkText}>{text}</Text>
+            </View>
+          ))}
+        </View>
+        <View style={styles.cta}>
+          <Text style={styles.ctaText}>{me.approved ? "See Premium" : "Get verified first"}</Text>
+          <ChevronRight size={16} color="#14110A" style={rtlFlip} />
         </View>
       </Tap>
-    </Reveal>
+    </View>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
   card: { borderRadius: radius.lg, padding: spacing.md + 4, gap: spacing.md, overflow: "hidden", borderWidth: 1, borderColor: "rgba(242,196,107,0.35)", ...cardShadow },
-  head: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  tag: { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", paddingHorizontal: 9, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: GOLD },
-  tagText: { fontSize: fontSize.caption, fontWeight: fontWeight.extrabold, color: "#14110A" },
-  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 31, fontWeight: fontWeight.extrabold, color: "#FFF8E8", letterSpacing: -0.6 },
-  perks: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  perkWrap: { width: "48%", flexGrow: 1 },
-  perk: { padding: spacing.sm + 4, borderRadius: radius.md, backgroundColor: "rgba(255,248,232,0.06)", borderWidth: 1, borderColor: "rgba(242,196,107,0.18)", gap: 3 },
-  perkTitle: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold, color: "#FFF8E8", marginTop: 4 },
-  perkText: { fontSize: fontSize.caption, color: "rgba(255,248,232,0.65)", lineHeight: fontSize.caption * 1.35 },
-  foot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, flexWrap: "wrap" },
-  price: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: GOLD },
-  per: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: "rgba(255,248,232,0.6)" },
-  cta: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: spacing.md + 2, height: 42, borderRadius: 21, backgroundColor: GOLD },
+  head: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap" },
+  title: { flex: 1, fontFamily: fonts.display, fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: "#FFF8E8" },
+  price: { fontFamily: fonts.display, fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: GOLD },
+  per: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: "rgba(255,248,232,0.7)" },
+  perks: { gap: spacing.sm },
+  perk: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  perkText: { flex: 1, fontSize: fontSize.sm, color: "rgba(255,248,232,0.86)", lineHeight: fontSize.sm * 1.35 },
+  cta: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, height: 44, borderRadius: 22, backgroundColor: GOLD },
   ctaText: { color: "#14110A", fontSize: fontSize.sm, fontWeight: fontWeight.extrabold },
   banner: { flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, paddingVertical: spacing.sm, paddingLeft: spacing.sm + 2, paddingRight: spacing.lg + 8, borderRadius: radius.lg, overflow: "hidden", borderWidth: 1, borderColor: "rgba(242,196,107,0.35)" },
   bannerStrong: { fontFamily: fonts.display, fontSize: fontSize.md, fontWeight: fontWeight.extrabold, color: GOLD },

@@ -20,7 +20,6 @@ import { spacing, radius, fontSize, fontWeight, cardShadow, controlHeight, fonts
 import { useResponsive } from "../hooks/useResponsive";
 import { rtlFlip } from "../utils/rtl";
 import StorefrontPreview from "../components/StorefrontPreview";
-import Doodles from "../components/Doodles";
 import { FadeIn } from "../components/Motion";
 import { haptics } from "../utils/haptics";
 
@@ -158,7 +157,6 @@ export default function StoreApplyScreen() {
   const intro = (
     <>
       <View style={[styles.hero, isDesktopWeb && styles.heroWide]}>
-        <Doodles color={colors.primaryText} opacity={0.07} cell={60} seed={14} />
         <View style={[styles.heroCopy, isDesktopWeb && { flex: 1, alignSelf: "center" }]}>
           <Text style={styles.title}>Your shop,{"\n"}on every island.</Text>
           <Text style={styles.lead}>For registered businesses: a page with your name and logo, the Store badge, and room for everything you sell.</Text>

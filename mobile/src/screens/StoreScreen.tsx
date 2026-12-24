@@ -1,6 +1,6 @@
 import FollowButton from "../components/FollowButton";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, ActivityIndicator, RefreshControl, ScrollView, Linking } from "react-native";
+import { View, RefreshControl, ScrollView, Linking } from "react-native";
 import { TextInput } from "../i18n/Text";
 import ListingCard from "../components/ListingCard";
 import { openState } from "../utils/storeHours";
@@ -11,13 +11,13 @@ import { Store as StoreIcon, Share2, Calendar, MapPin, Pencil, Package, Search, 
 import { useToast } from "../components/Toast";
 import { FacebookIcon, InstagramIcon, TikTokIcon } from "../components/BrandIcons";
 import { directionsUrl, socialLabel, socialUrl, SocialKey } from "../utils/storeLinks";
-import { api, errorMessage, mediaUrl, thumbUrl, StorePage } from "../api/client";
+import { api, errorMessage, isNetworkError, mediaUrl, thumbUrl, StorePage } from "../api/client";
+import { RailSkeleton, Skeleton, SkeletonGroup } from "../components/Skeleton";
 import { useAuth } from "../api/AuthContext";
 import ScreenHeader from "../components/ScreenHeader";
 import WebNavBar from "../components/WebNavBar";
 import ProductGrid from "../components/ProductGrid";
 import EmptyState from "../components/EmptyState";
-import Doodles from "../components/Doodles";
 import { SellerBadgePill, RatingSummary } from "../components/Badges";
 import { ContactCard, hasContactOptions } from "../components/ContactButtons";
 import Tap from "../components/Tap";
@@ -45,6 +45,8 @@ export default function StoreScreen() {
   const { isDesktopWeb, gutter } = useResponsive();
   const [page, setPage] = useState<StorePage | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // No connection is not "this store isn't open": offer to try again.
+  const [offline, setOffline] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -56,7 +58,9 @@ export default function StoreScreen() {
     try {
       setPage(await api.storePage(slug));
       setError(null);
+      setOffline(false);
     } catch (e) {
+      setOffline(isNetworkError(e));
       setError(errorMessage(e));
     } finally {
       setRefreshing(false);
@@ -100,7 +104,6 @@ export default function StoreScreen() {
           <Image source={{ uri: mediaUrl(page.store.bannerUrl) }} style={fill} contentFit="cover" />
         ) : (
           <View style={[fill, { backgroundColor: colors.primaryTint }]}>
-            <Doodles color={colors.primaryText} opacity={0.12} cell={60} seed={11} />
           </View>
         )}
       </View>
@@ -272,7 +275,16 @@ export default function StoreScreen() {
     <View style={styles.container}>
       {isDesktopWeb ? <WebNavBar /> : <ScreenHeader title={page?.store.name ?? "Store"} />}
       {!page && !error ? (
-        <ActivityIndicator color={colors.primaryText} style={{ marginTop: spacing.xl }} />
+        <View style={{ padding: gutter, gap: spacing.md }}>
+          <SkeletonGroup>
+            <Skeleton height={140} rounded={radius.lg} />
+            <Skeleton height={20} width="55%" />
+            <Skeleton height={14} width="80%" />
+          </SkeletonGroup>
+          <RailSkeleton horizontalPadding={0} />
+        </View>
+      ) : error && offline && !page ? (
+        <EmptyState tone="error" title="Can't load this store" message="Check your connection and try again." actionLabel="Try again" onAction={load} />
       ) : error ? (
         <EmptyState mascot="sleep" icon={StoreIcon} title="This store isn't open" message={error} />
       ) : (

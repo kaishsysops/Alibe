@@ -43,7 +43,6 @@ import Mascot from "../components/Mascot";
 import { FadeIn } from "../components/Motion";
 import HomeSignoff from "../components/HomeSignoff";
 import { PriceBands, ShopByIsland, Guides, ShopPitch, ConditionBlocks, WaysToShop, PopularCategories, HomeFilter } from "../components/HomeContent";
-import Doodles from "../components/Doodles";
 import { EventCards, SeasonalGreeting, SeasonalMark, SeasonalSky, SiteBanners, useSeasonLook } from "../components/Seasonal";
 import { AlibePayLaunchPromo } from "../components/AlibePay";
 
@@ -258,7 +257,6 @@ export default function HomeScreen() {
             <>
               <SiteBanners place="home" style={[m, { marginTop: spacing.md }]} />
               <EventCards style={[m, { marginTop: spacing.md }]} />
-              <AlibePayLaunchPromo style={[m, { marginTop: spacing.md }]} />
             </>
           );
         case "tip":
@@ -324,7 +322,19 @@ export default function HomeScreen() {
           return <Guides pad={pad} {...(desktop ? { cardWidth: 320 } : {})} />;
       }
     };
-    return homeLayout.filter((s) => s.on).map((s) => <React.Fragment key={s.key}>{section(s.key)}</React.Fragment>);
+    // Items come first: the Alibe Pay promo waits until after the first row
+    // of items and the "New to Alibe?" tip until after the second, wherever
+    // the layout puts them, so Home never opens on a stack of promos.
+    const on = homeLayout.filter((s) => s.on && s.key !== "tip");
+    const rails = on.filter((s) => s.key.startsWith("rail")).map((s) => s.key);
+    const tipOn = homeLayout.some((s) => s.key === "tip" && s.on);
+    return on.map((s) => (
+      <React.Fragment key={s.key}>
+        {section(s.key)}
+        {s.key === rails[0] && <AlibePayLaunchPromo style={[m, { marginTop: spacing.md }]} />}
+        {tipOn && s.key === (rails[1] ?? rails[0]) && section("tip")}
+      </React.Fragment>
+    ));
   };
 
   if (isDesktopWeb) {
@@ -334,18 +344,23 @@ export default function HomeScreen() {
         <WebNavBar active="home" />
         <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}>
           <View style={[styles.desktopColumn, { paddingHorizontal: gutter }]}>
+            {firstName ? (
+              // Signed in: a greeting, not a landing page. Items come first.
+              <View style={styles.deskGreet}>
+                <SeasonalGreeting style={{ marginBottom: spacing.xs }} />
+                <Text style={styles.deskGreetTitle}>Welcome back, {firstName}.</Text>
+              </View>
+            ) : (
             <View style={styles.banner}>
-              <SeasonalSky cell={84} seed={11} fallback={<Doodles color={colors.primaryText} opacity={colors.scheme === "dark" ? 0.08 : 0.06} cell={84} seed={11} />} />
+              <SeasonalSky cell={84} seed={11} />
               <View style={styles.bannerText}>
                 <SeasonalGreeting style={{ marginBottom: spacing.sm }} />
-                <Text style={styles.bannerTitle}>{firstName ? `Welcome back, ${firstName}.` : "Buy and sell across every atoll."}</Text>
+                <Text style={styles.bannerTitle}>Buy and sell across every atoll.</Text>
                 <Text style={styles.bannerSubtitle}>Fresh listings from Malé to Addu, with chat, WhatsApp and Viber built in.</Text>
+                {/* One clear way in; Sell is already in the top bar. */}
                 <View style={styles.bannerActions}>
                   <Tap style={styles.bannerPrimary} onPress={() => goToSearch({})}>
                     <Text style={styles.bannerPrimaryText}>Browse listings</Text>
-                  </Tap>
-                  <Tap style={styles.bannerSecondary} onPress={() => navigation.navigate("SellTab")}>
-                    <Text style={styles.bannerSecondaryText}>Sell an item</Text>
                   </Tap>
                 </View>
               </View>
@@ -374,6 +389,7 @@ export default function HomeScreen() {
                 </View>
               )}
             </View>
+            )}
             <OrderNudge style={{ marginBottom: spacing.lg }} />
 
             <View style={{ flexDirection: "row" }}>
@@ -581,6 +597,8 @@ const useStyles = makeStyles((colors) => ({
     marginBottom: spacing.lg,
     minHeight: 260,
   },
+  deskGreet: { paddingTop: spacing.sm, paddingBottom: spacing.lg },
+  deskGreetTitle: { fontFamily: fonts.display, fontSize: 28, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.6 },
   bannerMascot: { width: "34%", alignItems: "center", justifyContent: "flex-end", paddingBottom: spacing.lg },
   bannerText: { flex: 1, padding: spacing.xl, justifyContent: "center" },
   bannerTitle: { fontFamily: fonts.display, fontSize: 36, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.8, lineHeight: 42, maxWidth: 480 },
@@ -588,8 +606,6 @@ const useStyles = makeStyles((colors) => ({
   bannerActions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.lg },
   bannerPrimary: { backgroundColor: colors.primaryFill, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm + 4 },
   bannerPrimaryText: { color: "#fff", fontWeight: fontWeight.bold, fontSize: fontSize.base },
-  bannerSecondary: { backgroundColor: colors.primaryTint, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm + 4 },
-  bannerSecondaryText: { color: colors.primaryText, fontWeight: fontWeight.bold, fontSize: fontSize.base },
   mosaic: { width: "44%", minHeight: 280, flexDirection: "row", gap: spacing.sm, padding: spacing.sm + 4, paddingLeft: 0 },
   mosaicCol: { flex: 1, gap: spacing.sm },
   mosaicTile: { flex: 1, borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.background },

@@ -5,12 +5,13 @@
 // life: no brand logos, real things people buy and sell here. Sized for where
 // they show (assets/photos, ~50 KB each).
 
-// A top-level category's photo when nothing in it has a photo yet.
+// A top-level category's photo when nothing in it has a photo yet. Only
+// photos of the things themselves: categories that would need posed stock
+// people (jobs, services, home) show their icon tile instead.
 export const CATEGORY_PHOTOS: Record<string, number> = {
   electronics: require("../../assets/photos/cat-electronics.jpg"),
   vehicles: require("../../assets/photos/cat-vehicles.jpg"),
   property: require("../../assets/photos/cat-property.jpg"),
-  "home-garden": require("../../assets/photos/cat-home-garden.jpg"),
   furniture: require("../../assets/photos/cat-furniture.jpg"),
   fashion: require("../../assets/photos/cat-fashion.jpg"),
   "health-beauty": require("../../assets/photos/cat-health-beauty.jpg"),
@@ -19,8 +20,6 @@ export const CATEGORY_PHOTOS: Record<string, number> = {
   "books-office": require("../../assets/photos/cat-books-office.jpg"),
   pets: require("../../assets/photos/cat-pets.jpg"),
   business: require("../../assets/photos/cat-business.jpg"),
-  services: require("../../assets/photos/cat-services.jpg"),
-  jobs: require("../../assets/photos/cat-jobs.jpg"),
   // Older top-level categories still in the database.
   "beauty-health": require("../../assets/photos/cat-health-beauty.jpg"),
   "boats-marine": require("../../assets/photos/cat-boats.jpg"),

@@ -19,18 +19,18 @@ export const categoryIcons: Record<string, { Icon: LucideIcon; color: string }> 
   "health-beauty": { Icon: HeartPulse, color: "#E8590C" },
   "baby-kids": { Icon: Baby, color: "#F06595" },
   "sports-hobbies": { Icon: Trophy, color: "#0B7285" },
-  "books-office": { Icon: BookOpen, color: "#6741D9" },
+  "books-office": { Icon: BookOpen, color: "#3D5A80" },
   pets: { Icon: PawPrint, color: "#C2410C" },
   business: { Icon: Factory, color: "#475569" },
   services: { Icon: Wrench, color: "#B8860B" },
-  jobs: { Icon: Briefcase, color: "#5B4FE9" },
+  jobs: { Icon: Briefcase, color: "#1E3A5F" },
   other: { Icon: Package, color: "#6B7280" },
   // Categories added by staff.
   "boats-marine": { Icon: Ship, color: "#0369A1" },
   "fishing-diving": { Icon: Fish, color: "#0891B2" },
   sports: { Icon: Dumbbell, color: "#0B7285" },
   "beauty-health": { Icon: Sparkles, color: "#DB2777" },
-  hobbies: { Icon: Guitar, color: "#7C3AED" },
+  hobbies: { Icon: Guitar, color: "#0F766E" },
 };
 
 // Icon names used in the category tree (backend/src/categoryTree.ts) and by staff.

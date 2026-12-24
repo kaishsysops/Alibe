@@ -10,7 +10,7 @@ import Doodles from "./Doodles";
 import Mascot, { MascotPose } from "./Mascot";
 import MaldivesMap from "./MaldivesMap";
 import StorefrontPreview from "./StorefrontPreview";
-import { PAY_INK, PAY_MINT, PayDoodles } from "./AlibePay";
+import { PAY_INK, PAY_MINT } from "./AlibePay";
 import { api, Atoll, Category } from "../api/client";
 import { categoryLook } from "../theme/categoryIcons";
 import type { CategoryTree } from "../utils/categoryTree";
@@ -94,7 +94,6 @@ export function PriceBands({ pad, onOpen, cardWidth = 150, grid }: { pad: number
           return (
             <Reveal key={n} from="right" delay={i * 70}>
             <Tap style={[styles.band, { width, backgroundColor: look.bg }]} onPress={() => onOpen(n)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`Things under MVR ${n.toLocaleString("en-US")}`}>
-              <Doodles color={look.doodle} opacity={0.12} cell={48} seed={30 + i} icons={i === 0 && season ? season.motifs : undefined} sparks={!(i === 0 && season)} twinkle={i === 0 && !!season} />
               <Text style={[styles.bandKicker, { color: look.ink }]}>Under</Text>
               <CountUp to={n} style={[styles.bandPrice, { color: look.ink }]} duration={700 + i * 150} />
               <View style={styles.bandFoot}>
@@ -129,7 +128,6 @@ function BoldBlocks({ blocks, width: cardWidth, pad, seed, grid }: { blocks: Blo
         return (
         <Reveal key={b.key} from="right" delay={i * 70}>
           <Tap style={[styles.band, styles.block, { width, backgroundColor: b.bg }]} onPress={b.onPress} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`${b.big}. ${b.line}`}>
-            <Doodles color={b.ink} opacity={0.1} cell={50} seed={seed + i} />
             <View style={styles.blockIcon} pointerEvents="none">
               <Pop delay={200 + i * 90} from={0.3}>
                 <b.Icon size={34} color={b.ink} strokeWidth={2.2} />
@@ -227,7 +225,6 @@ export function PopularCategories({ pad, categories, tree, onOpen, cardWidth = 1
           return (
             <Reveal key={c.id} from="right" delay={i * 70}>
               <Tap style={[styles.band, styles.block, { width, backgroundColor: bg }]} onPress={() => onOpen(c)} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`${c.name}, ${c.listingCount} for sale`}>
-                <Doodles color="#FFFFFF" opacity={0.1} cell={50} seed={100 + i} />
                 <View style={styles.blockIcon} pointerEvents="none">
                   <Pop delay={200 + i * 90} from={0.3}>
                     <look.Icon size={34} color="#FFFFFF" strokeWidth={2.2} />
@@ -335,7 +332,6 @@ export function Guides({ pad, cardWidth = 270 }: { pad: number; cardWidth?: numb
               accessibilityRole="link"
               accessibilityLabel={`${g.title}. ${g.text}`}
             >
-              {dark ? <PayDoodles opacity={0.08} /> : <Doodles color={colors.primaryText} opacity={0.06} cell={56} seed={g.key.length * 7} />}
               <View style={{ flex: 1, gap: 4, paddingRight: spacing.xs }}>
                 <Text style={[styles.guideTitle, dark && { color: "#fff" }]} numberOfLines={2}>
                   {g.title}
@@ -373,7 +369,6 @@ export function ShopPitch({ pad, wide = false }: { pad: number; wide?: boolean }
   return (
     <Reveal style={{ marginHorizontal: pad, marginVertical: spacing.md }}>
       <View style={[styles.shop, wide && styles.shopWide]}>
-        <Doodles color={colors.primaryText} opacity={0.07} cell={60} seed={21} />
         <View style={[styles.shopCopy, wide && { flex: 1 }]}>
           <Text style={[styles.shopTitle, wide && { fontSize: 34, lineHeight: 37 }]}>Run a shop?{"\n"}Open it on Alibe.</Text>
           <Text style={styles.shopText}>Buyers on every island, a page that's yours, and one link to share everywhere.</Text>

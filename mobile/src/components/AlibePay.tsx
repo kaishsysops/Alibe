@@ -65,44 +65,6 @@ export function AlibePayBadge() {
 export const PAY_INK = ["#0A1A13", "#0E2D1F"] as const;
 export const PAY_MINT = "#46E0A0";
 
-// The Alibe Pay seal: its promise set in a slowly turning ring around the
-// glyph, like a stamp on a receipt. Stands still with Reduce Motion on.
-export function PaySeal({ size = 116, words = "GET THE ITEM \u2022 OR YOUR MONEY BACK \u2022 " }: { size?: number; words?: string }) {
-  const reduceMotion = useReducedMotion();
-  const spin = React.useRef(new Animated.Value(0)).current;
-  React.useEffect(() => {
-    if (reduceMotion) return;
-    const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 24000, easing: Easing.linear, useNativeDriver: Platform.OS !== "web" }));
-    loop.start();
-    return () => loop.stop();
-  }, [reduceMotion, spin]);
-  const r = size / 2 - 13;
-  const c = size / 2;
-  const ring = `M ${c - r} ${c} a ${r} ${r} 0 1 1 ${2 * r} 0 a ${r} ${r} 0 1 1 ${-2 * r} 0`;
-  const fontPx = Math.max(8, size * 0.08);
-  return (
-    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }} accessibilityLabel="Get the item, or your money back">
-      {/* The ring text is English and always runs left to right, even in Dhivehi. */}
-      <Animated.View style={[StyleSheet.absoluteFill, { ...(Platform.OS !== "web" ? { direction: "ltr" } : {}), transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] }) }] } as any]}>
-        <Svg width={size} height={size}>
-          <Defs>
-            <Path id="paySealRing" d={ring} />
-          </Defs>
-          <Circle cx={c} cy={c} r={c - 1.5} stroke="rgba(70,224,160,0.45)" strokeWidth={1.2} fill="rgba(70,224,160,0.06)" />
-          <SvgText {...((Platform.OS !== "web" ? { direction: "ltr" } : {}) as any)} fill={PAY_MINT} fontSize={fontPx} fontWeight="800" letterSpacing={fontPx * 0.12} fontFamily={fonts.display}>
-            <TextPath href="#paySealRing" startOffset="0%">
-              {words}
-            </TextPath>
-          </SvgText>
-        </Svg>
-      </Animated.View>
-      <View style={{ width: size * 0.42, height: size * 0.42, borderRadius: size * 0.15, backgroundColor: PAY_MINT, alignItems: "center", justifyContent: "center", transform: [{ rotate: "-6deg" }] }}>
-        <PayGlyph size={size * 0.26} color="#0A1A13" />
-      </View>
-    </View>
-  );
-}
-
 // Alibe Pay's texture: the money's journey drawn as doodles, in mint.
 export const PAY_DOODLES = [CreditCard, Lock, PackageCheck, Banknote, ShieldCheck, KeyRound, Coins];
 export function PayDoodles({ opacity = 0.07 }: { opacity?: number }) {
@@ -148,17 +110,12 @@ export function AlibePayLaunchPromo({ style }: { style?: object }) {
   if (!alibePay?.promo) return null;
   const wide = width >= 760;
   return (
-    <Tap style={[styles.promo, style]} onPress={() => navigation.navigate("AlibePay")} scaleTo={0.99} accessibilityLabel="New: Alibe Pay. Get the item, or your money back. See how it works">
+    <Tap style={[styles.promo, style]} onPress={() => navigation.navigate("AlibePay")} scaleTo={0.99} accessibilityLabel="Alibe Pay. Get the item, or your money back. See how it works">
       <LinearGradient colors={[...PAY_INK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      <PayDoodles />
-      <View style={styles.promoGlow} />
       <View style={[styles.promoBody, wide && { flexDirection: "row", alignItems: "center" }]}>
         <View style={{ flex: wide ? 1 : undefined, gap: 6 }}>
           <View style={styles.promoTop}>
             <AlibePayMark size={15} inverse />
-            <View style={styles.newPill}>
-              <Text style={styles.newPillText}>NEW</Text>
-            </View>
           </View>
           <Text style={styles.promoTitle}>Get the item, or your money back.</Text>
           <View style={styles.promoCta}>
@@ -181,10 +138,7 @@ const useStyles = makeStyles((colors) => ({
   badgeText: { fontSize: fontSize.micro, fontWeight: fontWeight.extrabold, color: colors.success },
   promo: { borderRadius: radius.lg, overflow: "hidden", ...cardShadow },
   promoBody: { padding: spacing.md + 4, gap: spacing.md },
-  promoGlow: { position: "absolute", right: -40, top: -120, width: 320, height: 320, borderRadius: 160, backgroundColor: "rgba(70,224,160,0.10)" },
   promoTop: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  newPill: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: PAY_MINT },
-  newPillText: { fontSize: 11, fontWeight: fontWeight.extrabold, color: "#0A1A13", letterSpacing: 0.8 },
   promoTitle: { fontFamily: fonts.display, fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: "#fff", letterSpacing: -0.4, marginTop: 2 },
   promoCta: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start" },
   promoCtaText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: PAY_MINT },

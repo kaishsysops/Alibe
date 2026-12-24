@@ -13,7 +13,6 @@ import { useToast } from "../components/Toast";
 import { Skeleton } from "../components/Skeleton";
 import WebNavBar from "../components/WebNavBar";
 import Tap from "../components/Tap";
-import Doodles from "../components/Doodles";
 import { FadeIn } from "../components/Motion";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, tabBarClearance, cardShadow, fontSize, fontWeight, controlHeight, contentWidth, fonts } from "../theme/theme";
@@ -141,7 +140,6 @@ export default function ProfileScreen() {
   const content = (
     <View style={{ width: "100%", maxWidth: contentWidth.form, alignSelf: "center" }}>
       <View style={styles.headerCard}>
-        <Doodles color={colors.primaryText} opacity={colors.scheme === "dark" ? 0.1 : 0.08} cell={62} seed={4} />
         <View style={[styles.avatar, { backgroundColor: user?.avatarColor ?? colors.primary }]}>
           <Text style={styles.avatarText}>{(user?.name ?? "?").charAt(0).toUpperCase()}</Text>
           <AvatarPhoto uri={user?.avatarUrl} />
