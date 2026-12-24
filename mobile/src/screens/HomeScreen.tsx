@@ -43,7 +43,7 @@ import Mascot from "../components/Mascot";
 import { FadeIn } from "../components/Motion";
 import HomeSignoff from "../components/HomeSignoff";
 import { PriceBands, ShopByIsland, Guides, ShopPitch, ConditionBlocks, WaysToShop, PopularCategories, HomeFilter } from "../components/HomeContent";
-import { EventCards, SeasonalGreeting, SeasonalMark, SeasonalSky, SiteBanners, useSeasonLook } from "../components/Seasonal";
+import { EventCards, SeasonArt, SeasonGarland, SeasonalGreeting, SeasonalMark, SeasonalSky, SiteBanners, useSeasonLook } from "../components/Seasonal";
 import { AlibePayLaunchPromo } from "../components/AlibePay";
 
 const SELL_IMAGE = require("../../assets/photos/home-sell.jpg");
@@ -378,6 +378,7 @@ export default function HomeScreen() {
               {heroItems.length < 3 && (
                 // Not enough photos for the mosaic yet: the mascot says hi instead.
                 <View style={styles.bannerMascot}>
+                  <SeasonArt size={110} style={{ position: "absolute", top: -14, left: -96 }} />
                   <Mascot pose={new Date().getHours() < 5 ? "sleep" : "wave"} party={seasonLook?.party} size={170} />
                 </View>
               )}
@@ -455,6 +456,7 @@ export default function HomeScreen() {
       >
         <View style={[styles.hero, { paddingTop: insets.top + spacing.sm, paddingHorizontal: gutter }]}>
           <SeasonalSky seed={9} />
+          <SeasonGarland style={{ marginHorizontal: -gutter, marginTop: -spacing.sm, marginBottom: 2 }} />
           <View style={styles.heroTopRow}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Pressable onPress={tapWordmark} accessible={false}>
@@ -514,6 +516,7 @@ export default function HomeScreen() {
                   },
                 ]}
               >
+                <SeasonArt size={64} style={styles.greetArt} />
                 <Mascot pose={new Date().getHours() < 5 ? "sleep" : "wave"} party={seasonLook?.party} size={78} />
               </Animated.View>
             </Animated.View>
@@ -577,6 +580,8 @@ const useStyles = makeStyles((colors) => ({
   greetTitle: { fontFamily: fonts.display, fontSize: 30, lineHeight: 33, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.8 },
   greetSub: { fontSize: fontSize.base, color: colors.textMuted, marginTop: 6 },
   greetMascot: { marginBottom: -4, marginRight: -6 },
+  // The season's animation, floating over the mascot's shoulder.
+  greetArt: { position: "absolute", top: -50, right: 34 },
   signIn: { height: 40, paddingHorizontal: spacing.md + 2, borderRadius: radius.pill, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
   signInText: { color: "#fff", fontSize: fontSize.sm, fontWeight: fontWeight.bold },
   container: { flex: 1, backgroundColor: colors.background },

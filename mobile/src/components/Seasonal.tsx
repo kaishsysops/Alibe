@@ -17,6 +17,9 @@ import { haptics } from "../utils/haptics";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, cardShadow, fonts, mix, readableOn, readableOnAll } from "../theme/theme";
 import { rtlFlip } from "../utils/rtl";
+import type { ArtName } from "./season/art";
+import LottieArt from "./season/LottieArt";
+import SeasonLights from "./season/SeasonLights";
 
 type Look = {
   Icon: LucideIcon;
@@ -38,13 +41,54 @@ type Look = {
   party?: { hat: string; stripe: string; spark: string };
   /** Words in a chat message that set off the season's effect. */
   words?: RegExp;
+  /** The season's animation (public/seasons), in these colours (null: its own). */
+  art: { name: ArtName; palette?: string[] };
+  /** The one-off celebration: in chat, and when the season's mark is tapped. */
+  burst: { name: ArtName; palette: string[] };
+  /** Bulb colours for the string of lights along the top of screens. */
+  lights: string[];
 };
+
+const FLAG = ["#D21034", "#007E3A", "#F4F1EE"];
+const EID_WORDS = /eid mubarak|eid mubaarak|ޢީދު މުބާރަކް|ޢީދު/i;
 
 // Seasonal looks admins switch on by date (Admin > Promotions > Season).
 export const SEASON_LOOK: Record<SeasonTheme, Look> = {
-  RAMADAN: { Icon: Moon, color: "#C9A227", second: "#1F3A5F", filled: true, motifs: [Moon, Star, Sparkle], greeting: "Ramadan Mubarak", name: "Ramadan" },
-  EID: { Icon: Star, color: "#2E9D6E", second: "#C9A227", filled: true, motifs: [Star, Moon, Gift, Sparkle], greeting: "Eid Mubarak", name: "Eid" },
-  INDEPENDENCE: { Icon: Flag, color: "#D21034", second: "#007E3A", filled: false, motifs: [Flag, Moon, Waves, Star], greeting: "Happy Independence Day", name: "Independence Day" },
+  RAMADAN: {
+    Icon: Moon, color: "#C9A227", second: "#1F3A5F", filled: true, motifs: [Moon, Star, Sparkle], greeting: "Ramadan Mubarak", name: "Ramadan",
+    words: /ramadan (kareem|mubarak)|ramazan|ރަމަޟާން/i,
+    art: { name: "crescent" }, burst: { name: "sparkles", palette: ["#E2B93B", "#F6D77A", "#C9A227"] }, lights: ["#F2C14E", "#F6D77A", "#E2B93B"],
+  },
+  EID: {
+    Icon: Star, color: "#2E9D6E", second: "#C9A227", filled: true, motifs: [Star, Moon, Gift, Sparkle], greeting: "Eid Mubarak", name: "Eid al-Fitr",
+    words: EID_WORDS,
+    art: { name: "lantern" }, burst: { name: "confetti", palette: ["#2E9D6E", "#C9A227", "#5CC89A", "#F2C14E"] }, lights: ["#2E9D6E", "#F2C14E", "#5CC89A"],
+  },
+  EID_ADHA: {
+    Icon: MoonStar, color: "#2B8A7E", second: "#C9A227", filled: false, motifs: [MoonStar, Star, Gift, Sparkle], greeting: "Eid Mubarak", name: "Eid al-Adha",
+    words: EID_WORDS,
+    art: { name: "sheep" }, burst: { name: "confetti", palette: ["#2B8A7E", "#C9A227", "#6CC3B5", "#F2C14E"] }, lights: ["#2B8A7E", "#F2C14E", "#6CC3B5"],
+  },
+  MAWLID: {
+    Icon: Sparkles, color: "#3A7D44", second: "#C9A227", filled: false, motifs: [Sparkles, Moon, Star], greeting: "Mawlid Mubarak", name: "Mawlid",
+    words: /mawlid|mawlood|milad|މައުލޫދު/i,
+    art: { name: "incense" }, burst: { name: "sparkles", palette: ["#3A7D44", "#C9A227", "#8BC34A"] }, lights: ["#3A7D44", "#F2C14E", "#8BC34A"],
+  },
+  INDEPENDENCE: {
+    Icon: Flag, color: "#D21034", second: "#007E3A", filled: false, motifs: [Flag, Moon, Waves, Star], greeting: "Happy Independence Day", name: "Independence Day",
+    words: /independence day|happy independence|މިނިވަން/i,
+    art: { name: "flag" }, burst: { name: "fireworks", palette: FLAG }, lights: FLAG,
+  },
+  VICTORY: {
+    Icon: Flag, color: "#D21034", second: "#007E3A", filled: false, motifs: [Flag, Star, Waves], greeting: "Happy Victory Day", name: "Victory Day",
+    words: /victory day|ނަޞްރު/i,
+    art: { name: "flag" }, burst: { name: "fireworks", palette: FLAG }, lights: FLAG,
+  },
+  REPUBLIC: {
+    Icon: Flag, color: "#007E3A", second: "#D21034", filled: false, motifs: [Flag, Star, Moon], greeting: "Happy Republic Day", name: "Republic Day",
+    words: /republic day|ޖުމްހޫރީ/i,
+    art: { name: "flag" }, burst: { name: "fireworks", palette: FLAG }, lights: FLAG,
+  },
   // Midnight over the harbour: fireworks in gold, coral and lagoon blue.
   NEW_YEAR: {
     Icon: FireworkIcon,
@@ -58,6 +102,9 @@ export const SEASON_LOOK: Record<SeasonTheme, Look> = {
     chip: { bg: "#1D2B64", ink: "#F2C14E" },
     party: { hat: "#1D2B64", stripe: "#F2C14E", spark: "#F2A93B" },
     words: /happy new year|happy 20\d\d|new year|aa aharu|އާ އަހަރ/i,
+    art: { name: "fireworks", palette: ["#F2C14E", "#FF8A6B", "#6CC4FF", "#FF8FB8"] },
+    burst: { name: "fireworks", palette: ["#F2C14E", "#FF8A6B", "#6CC4FF", "#FF8FB8"] },
+    lights: ["#F2C14E", "#FF8A6B", "#6CC4FF", "#FF8FB8"],
   },
 };
 
@@ -345,9 +392,40 @@ const useStyles = makeStyles((colors) => ({
   eventCtaText: { fontSize: fontSize.sm, fontWeight: fontWeight.extrabold },
 }));
 
-// Fireworks across the whole chat when someone sends the season's words
-// ("Happy New Year"), the way messaging apps do. Watches the newest message;
-// returns the overlay to render last.
+// The season's lights strung along the top of a surface (screen headers,
+// the website's top bar, Home). Nothing when no season is on.
+export function SeasonGarland({ style }: { style?: object }) {
+  const look = useSeasonLook();
+  const { colors } = useTheme();
+  if (!look) return null;
+  return <SeasonLights colors={look.lights} wire={colors.scheme === "dark" ? "rgba(255,255,255,0.28)" : "rgba(60,50,40,0.32)"} style={style} />;
+}
+
+// The season's animation (the crescent, a lantern, the flag...), for Home.
+export function SeasonArt({ size = 84, style }: { size?: number; style?: object }) {
+  const look = useSeasonLook();
+  if (!look) return null;
+  return <LottieArt name={look.art.name} palette={look.art.palette} style={[{ width: size, height: size }, style]} />;
+}
+
+// The season's celebration over the whole screen, played once.
+export function SeasonBurst({ onDone }: { onDone: () => void }) {
+  const look = useSeasonLook();
+  useEffect(() => {
+    const t = setTimeout(onDone, 4500); // in case the animation never reports its end
+    return () => clearTimeout(t);
+  }, []);
+  if (!look) return null;
+  return (
+    <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} pointerEvents="none">
+      <LottieArt name={look.burst.name} palette={look.burst.palette} loop={false} fit="cover" onFinish={onDone} style={{ flex: 1 }} />
+    </View>
+  );
+}
+
+// The season's celebration across the whole chat when someone sends the
+// season's words ("Eid Mubarak", "Happy New Year"), the way messaging apps
+// do. Watches the newest message; returns the overlay to render last.
 export function useChatSeasonEffect(lastText: string | undefined, lastId: string | undefined) {
   const look = useSeasonLook();
   const reduceMotion = useReducedMotion();
@@ -359,16 +437,10 @@ export function useChatSeasonEffect(lastText: string | undefined, lastId: string
     if (seen.current === lastId) return;
     seen.current = lastId;
     // Only for a message that arrives while the chat is open, not old ones.
-    if (first || reduceMotion || !look?.words || !look.bursts || !lastText || !look.words.test(lastText)) return;
+    if (first || reduceMotion || !look?.words || !lastText || !look.words.test(lastText)) return;
     setOn(true);
     haptics.success();
-    const t = setTimeout(() => setOn(false), 4200);
-    return () => clearTimeout(t);
   }, [lastId]);
-  if (!on || !look?.bursts) return null;
-  return (
-    <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} pointerEvents="none">
-      <Fireworks colors={look.bursts.light.slice(0, 3).concat(look.bursts.dark[3])} seed={7} count={5} opacity={0.95} maxSize={170} />
-    </View>
-  );
+  if (!on || !look) return null;
+  return <SeasonBurst onDone={() => setOn(false)} />;
 }

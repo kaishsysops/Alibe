@@ -602,13 +602,16 @@ export type StaffMe = {
 };
 // Admin > Promotions (backend/src/promotions.ts). Dates are YYYY-MM-DD, inclusive.
 export type PromoKind = "BOOST" | "AD" | "STORE_PLAN" | "PREMIUM_PLAN";
-export type SeasonTheme = "RAMADAN" | "EID" | "INDEPENDENCE" | "NEW_YEAR";
+// Turned on by date (Hijri for the religious ones) unless an admin sets one.
+export type SeasonTheme = "RAMADAN" | "EID" | "EID_ADHA" | "MAWLID" | "INDEPENDENCE" | "VICTORY" | "REPUBLIC" | "NEW_YEAR";
 export type Banner = { id: string; startsOn: string; endsOn: string; message: string; tone: "INFO" | "SUCCESS" | "WARNING" | "CELEBRATE"; audience: "EVERYONE" | "SELLERS" | "BUYERS"; linkLabel?: string; link?: string };
 export type SiteEvent = { id: string; startsOn: string; endsOn: string; title: string; subtitle?: string; image?: string; searchText?: string; categorySlug?: string };
 export type Discount = { id: string; startsOn: string; endsOn: string; label: string; percent: number; appliesTo: PromoKind[] };
-export type Season = { theme: SeasonTheme; greeting?: string; startsOn: string; endsOn: string };
+export type Season = { theme: SeasonTheme; greeting?: string; startsOn: string; endsOn: string; auto?: boolean };
 export type StaffNotice = { id: string; startsOn: string; endsOn: string; message: string; tone: "INFO" | "WARNING" };
-export type Promotions = { banners: Banner[]; events: SiteEvent[]; discounts: Discount[]; season: Season | null; staffNotices: StaffNotice[] };
+export type Promotions = { banners: Banner[]; events: SiteEvent[]; discounts: Discount[]; season: Season | null; autoSeason?: boolean; staffNotices: StaffNotice[] };
+// The seasons coming up on their own dates (Admin > Promotions > Season).
+export type SeasonDates = { theme: SeasonTheme; startsOn: string; endsOn: string };
 // What the app shows right now.
 export type SiteNow = {
   banners: Banner[];
@@ -1015,7 +1018,7 @@ export const api = {
   siteNow: () => request<SiteNow>("/site/now"),
   adminAlibePay: () => request<AlibePaySettings>("/admin/alibe-pay"),
   saveAdminAlibePay: (body: { launched: boolean; verifiedSellers: boolean }) => request<AlibePaySettings>("/admin/alibe-pay", { method: "PUT", body: JSON.stringify(body) }),
-  adminPromotions: () => request<{ promotions: Promotions; today: string }>("/admin/promotions"),
+  adminPromotions: () => request<{ promotions: Promotions; today: string; seasonCalendar?: SeasonDates[] }>("/admin/promotions"),
   saveAdminPromotions: (p: Promotions) => request<{ promotions: Promotions }>("/admin/promotions", { method: "PUT", body: JSON.stringify(p) }),
   staffApplications: (status: "PENDING" | "APPROVED" | "REJECTED" = "PENDING") => request<SellerApplicationItem[]>(`/staff/applications?status=${status}`),
   decideApplication: (id: string, approve: boolean, reason?: string) => request<void>(`/staff/applications/${id}/decide`, { method: "POST", body: JSON.stringify({ approve, reason }) }),

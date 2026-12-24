@@ -1,4 +1,5 @@
 import { restock } from "./orders.js";
+import { seasonCalendar } from "../seasonCalendar.js";
 import { NextFunction, Request, Response } from "express";
 import { z } from "zod";
 import { prisma } from "../db.js";
@@ -723,7 +724,9 @@ adminRouter.post("/card-sales/:id/take-back", async (req, res) => {
 // ---- promotions: banners, events, discounts, season, staff notices ----------
 
 adminRouter.get("/promotions", async (_req, res) => {
-  res.json({ promotions: await loadPromotions(), today: todayMv() });
+  const today = todayMv();
+  // The automatic seasons coming up, so admins can see (and override) them.
+  res.json({ promotions: await loadPromotions(), today, seasonCalendar: seasonCalendar(today, 380) });
 });
 
 adminRouter.put("/promotions", async (req, res) => {

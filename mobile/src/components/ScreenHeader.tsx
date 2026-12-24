@@ -9,6 +9,7 @@ import { spacing, fontSize, fontWeight, fonts } from "../theme/theme";
 import Tap from "./Tap";
 import { useConsole } from "./ConsoleContext";
 import { rtlFlip } from "../utils/rtl";
+import { SeasonGarland } from "./Seasonal";
 
 export function useGoBack() {
   const navigation = useNavigation<any>();
@@ -67,6 +68,8 @@ export default function ScreenHeader({
       pointerEvents="box-none"
     >
       {floating && backdrop && <Animated.View pointerEvents="none" style={[styles.backdrop, { opacity: backdrop }]} />}
+      {/* The season's lights, hung just under the bar (not over photos). */}
+      {!floating && <SeasonGarland style={styles.garland} />}
       <BackButton variant={floating ? "floating" : "plain"} />
       <View style={styles.titleWrap} pointerEvents="none">
         {!!title && (
@@ -93,7 +96,9 @@ const useStyles = makeStyles((colors) => ({
     paddingBottom: spacing.xs,
     backgroundColor: colors.background,
     gap: spacing.xs,
+    zIndex: 5,
   },
+  garland: { position: "absolute", top: "100%", left: 0, right: 0, marginTop: -6 },
   backdrop: { position: "absolute", top: 0, left: 0, right: 0, bottom: -spacing.sm, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border },
   floatingBar: {
     position: "absolute",

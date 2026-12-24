@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { View, ScrollView, ActivityIndicator } from "react-native";
 import { Text, TextInput } from "../i18n/Text";
 import { Megaphone, CalendarDays, BadgePercent, Sparkles, MessageSquareWarning, Plus, Trash2, Save } from "lucide-react-native";
-import { api, Banner, Discount, errorMessage, Promotions, PromoKind, Season, SeasonTheme, SiteEvent, StaffNotice } from "../api/client";
+import { api, Banner, Discount, errorMessage, Promotions, PromoKind, Season, SeasonDates, SeasonTheme, SiteEvent, StaffNotice } from "../api/client";
 import { useToast } from "../components/Toast";
 import { useConsole } from "../components/ConsoleContext";
 import PhotoSlot from "../components/PhotoSlot";
@@ -26,6 +26,9 @@ const KIND_NAME: Record<PromoKind, string> = { BOOST: "Boosts", AD: "Ads", STORE
 const plusDays = (d: string, n: number) => new Date(new Date(`${d}T00:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10);
 const newId = () => Math.random().toString(36).slice(2, 10);
 
+// "Mon 9 Mar 2027" from YYYY-MM-DD.
+const fmtDay = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+
 export default function PromotionsScreen() {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -34,6 +37,7 @@ export default function PromotionsScreen() {
   const { refresh } = useConsole();
   const [doc, setDoc] = useState<Promotions | null>(null);
   const [today, setToday] = useState(new Date().toISOString().slice(0, 10));
+  const [calendar, setCalendar] = useState<SeasonDates[]>([]);
   const [tab, setTab] = useState<Tab>("BANNERS");
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -44,6 +48,7 @@ export default function PromotionsScreen() {
       .then((r) => {
         setDoc(r.promotions);
         setToday(r.today);
+        setCalendar(r.seasonCalendar ?? []);
         setDirty(false);
       })
       .catch((e) => toast.error(errorMessage(e)));
@@ -246,7 +251,28 @@ export default function PromotionsScreen() {
 
         {tab === "SEASON" && (
           <View style={{ gap: spacing.md }}>
-            <Text style={styles.help}>A mark beside the Alibe logo, a greeting and the season's touches at the top of Home, and event cards in the season colour, for the dates you set. New Year adds fireworks, a party hat on the mascot, and fireworks in chat when someone writes "Happy New Year". One at a time.</Text>
+            <Text style={styles.help}>A mark beside the Alibe logo, a greeting, lights along the top of every screen, the season's animation on Home, and a celebration in chat when someone writes the greeting ("Eid Mubarak"). One at a time.</Text>
+            <Tap style={styles.autoRow} onPress={() => change({ autoSeason: !(doc.autoSeason ?? true) })} scaleTo={0.98} accessibilityRole="switch" accessibilityState={{ checked: doc.autoSeason ?? true }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.itemTitle}>Turn seasons on by date</Text>
+                <Text style={styles.help}>Ramadan, both Eids and Mawlid follow the Islamic calendar; the national days and New Year their usual dates. A season you set below takes over for its dates.</Text>
+              </View>
+              <View style={[styles.toggle, (doc.autoSeason ?? true) && styles.toggleOn]}>
+                <View style={[styles.knob, (doc.autoSeason ?? true) && styles.knobOn]} />
+              </View>
+            </Tap>
+            {(doc.autoSeason ?? true) && calendar.length > 0 && (
+              <View style={styles.item}>
+                <Text style={styles.itemTitle}>Coming up</Text>
+                {calendar.slice(0, 8).map((c) => (
+                  <View key={c.theme + c.startsOn} style={styles.calRow}>
+                    <Text style={[styles.help, { flex: 1 }]}>{SEASON_LOOK[c.theme].name}</Text>
+                    <Text style={styles.help}>{c.startsOn === c.endsOn ? fmtDay(c.startsOn) : `${fmtDay(c.startsOn)} to ${fmtDay(c.endsOn)}`}</Text>
+                  </View>
+                ))}
+                <Text style={styles.help}>Islamic dates can move a day with the moon sighting; set the season by hand below if they do.</Text>
+              </View>
+            )}
             <View style={styles.seasonGrid}>
               {(Object.keys(SEASON_LOOK) as SeasonTheme[]).map((t) => {
                 const look = SEASON_LOOK[t];
@@ -342,6 +368,12 @@ const useStyles = makeStyles((colors) => ({
   add: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 46, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.primary, backgroundColor: colors.primaryTint },
   addText: { fontSize: fontSize.base, fontWeight: fontWeight.extrabold, color: colors.primaryText },
   seasonGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm + 4 },
+  autoRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  toggle: { width: 46, height: 28, borderRadius: 14, backgroundColor: colors.border, padding: 3 },
+  toggleOn: { backgroundColor: colors.primaryFill },
+  knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: "#fff" },
+  knobOn: { transform: [{ translateX: 18 }] },
+  calRow: { flexDirection: "row", gap: spacing.md, paddingVertical: 4 },
   seasonCard: { flexGrow: 1, flexBasis: 160, padding: spacing.md, gap: 4, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.card },
   seasonIcon: { width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center", marginBottom: 4 },
   saveBar: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.md, padding: spacing.md, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border },

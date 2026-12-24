@@ -14,7 +14,7 @@ import Tap from "./Tap";
 import AvatarPhoto from "./AvatarPhoto";
 import AlibeMark from "./AlibeMark";
 import { useConsole } from "./ConsoleContext";
-import { SeasonalMark } from "./Seasonal";
+import { SeasonalMark, SeasonGarland } from "./Seasonal";
 import { useGoBack } from "./ScreenHeader";
 import { rtlFlip } from "../utils/rtl";
 
@@ -146,6 +146,7 @@ function WebNavBarInner({ active, onSearch }: NavProps) {
           )}
         </View>
       </View>
+      <SeasonGarland style={{ position: "absolute", top: 64, left: 0, right: 0, marginTop: -4 }} />
       {showBack && (
         <View style={styles.backRow}>
           <Tap style={styles.back} onPress={goBack} scaleTo={0.95} accessibilityLabel="Go back">

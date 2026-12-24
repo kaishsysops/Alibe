@@ -6,7 +6,8 @@ import { cached, invalidate } from "./cache.js";
 //   banners       a message strip at the top of the app, for everyone, sellers or buyers
 //   events        a campaign card on Home ("Eid sale") that opens a search
 //   discounts     a percentage off boosts, ads and/or plans for a while
-//   season        a seasonal look: a mark beside the logo and a greeting
+//   season        a seasonal look across the app. Comes on by itself on its
+//                 dates (autoSeason); one set here overrides it for its dates
 //   staffNotices  messages from admins to everyone on the staff portal
 // Everything has dates; only what's running now is sent to the app.
 export const PROMOTIONS_KEY = "promotions";
@@ -16,7 +17,8 @@ const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Dates look like 2026-03-01
 const id = z.string().min(1).max(40);
 const dates = { id, startsOn: date, endsOn: date };
 
-export const SEASONS = ["RAMADAN", "EID", "INDEPENDENCE", "NEW_YEAR"] as const;
+import { autoSeasonOn, SEASONS } from "./seasonCalendar.js";
+export { SEASONS };
 
 export const promotionsSchema = z.object({
   banners: z
@@ -58,6 +60,8 @@ export const promotionsSchema = z.object({
     .max(10)
     .default([]),
   season: z.object({ theme: z.enum(SEASONS), greeting: z.string().trim().max(40).optional(), startsOn: date, endsOn: date }).nullable().default(null),
+  // Seasons on their own dates (Ramadan, Eid, national days, New Year).
+  autoSeason: z.boolean().default(true),
   staffNotices: z
     .array(z.object({ ...dates, message: z.string().trim().min(3).max(300), tone: z.enum(["INFO", "WARNING"]).default("INFO") }))
     .max(20)
@@ -95,7 +99,7 @@ export function promotionsError(issue: z.ZodIssue | undefined) {
   return where ? `${where}: ${name ? `${name} ` : ""}${what}` : what;
 }
 
-const EMPTY: Promotions = { banners: [], events: [], discounts: [], season: null, staffNotices: [] };
+const EMPTY: Promotions = { banners: [], events: [], discounts: [], season: null, autoSeason: true, staffNotices: [] };
 
 export async function loadPromotions(): Promise<Promotions> {
   const row = await prisma.appSetting.findUnique({ where: { key: PROMOTIONS_KEY } });
@@ -123,10 +127,15 @@ export const promotionsNow = () =>
       banners: running(p.banners, today),
       events: running(p.events, today),
       discounts: running(p.discounts, today),
-      season: p.season && p.season.startsOn <= today && today <= p.season.endsOn ? p.season : null,
+      season: p.season && p.season.startsOn <= today && today <= p.season.endsOn ? p.season : p.autoSeason ? autoNow(today) : null,
       staffNotices: running(p.staffNotices, today),
     };
   });
+
+function autoNow(today: string) {
+  const theme = autoSeasonOn(today);
+  return theme ? { theme, startsOn: today, endsOn: today, auto: true as const } : null;
+}
 
 // The biggest discount running for this kind of purchase (none: 0).
 export async function discountFor(kind: "BOOST" | "AD" | "STORE_PLAN" | "PREMIUM_PLAN") {
