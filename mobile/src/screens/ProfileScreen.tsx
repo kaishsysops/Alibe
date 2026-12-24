@@ -4,7 +4,7 @@ import { View, ScrollView, ActivityIndicator, Linking } from "react-native";
 import { Text } from "../i18n/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { LogOut, Archive, Heart, Phone, Mail, Palette, HelpCircle, Info, ChevronRight, Pencil, Trash2, MessageSquareText, Package, ShieldCheck, BellRing, Bell, Ban, SunMoon, Flag, Store, Megaphone, Wallet, Landmark, Users, Scale, Activity, UserCog, FolderTree, FileText, Languages, ShoppingBasket as StoreFront } from "lucide-react-native";
+import { Smartphone, LogOut, Archive, Heart, Phone, Mail, Palette, HelpCircle, Info, ChevronRight, Pencil, Trash2, MessageSquareText, Package, ShieldCheck, BellRing, Bell, Ban, SunMoon, Flag, Store, Megaphone, Wallet, Landmark, Users, Scale, Activity, UserCog, FolderTree, FileText, Languages, ShoppingBasket as StoreFront } from "lucide-react-native";
 import { api, errorMessage } from "../api/client";
 import { useAuth } from "../api/AuthContext";
 import { useFavorites } from "../api/FavoritesContext";
@@ -23,6 +23,7 @@ import { WhatsAppIcon, ViberIcon } from "../components/BrandIcons";
 import AvatarPhoto from "../components/AvatarPhoto";
 import { useAuthMethods } from "../hooks/useAuthMethods";
 import PremiumPromo from "../components/PremiumPromo";
+import { canInstallWebApp, openInstallPrompt } from "../components/InstallPrompt";
 import { rtlFlip } from "../utils/rtl";
 
 export default function ProfileScreen() {
@@ -127,6 +128,8 @@ export default function ProfileScreen() {
     {
       title: "Help",
       items: [
+        // Phone browsers: put the web app on the home screen until the store apps are out.
+        ...(canInstallWebApp() ? [{ icon: Smartphone, label: "Add Alibe to your home screen", onPress: openInstallPrompt }] : []),
         { icon: HelpCircle, label: "Help centre", onPress: () => navigation.navigate("Help") },
         { icon: ShieldCheck, label: "How Alibe keeps you safe", onPress: () => navigation.navigate("Safety") },
         { icon: Activity, label: "System status", onPress: () => navigation.navigate("Status") },
