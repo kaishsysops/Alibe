@@ -11,11 +11,13 @@ RUN test -n "$API_URL" && npx expo export --platform web --output-dir dist
 
 # Test on phone (Admin > Test on phone): the phone build too, openable in
 # Expo Go from a secret link. Skipped when deploy.sh doesn't pass the secret.
+# Plain JavaScript, not Hermes bytecode: bytecode only runs on the exact
+# engine it was compiled for, and Expo Go closes on a mismatch.
 ARG PUBLIC_URL
 ARG EXPO_TEST_TOKEN
 RUN mkdir -p /app/native && if [ -n "$EXPO_TEST_TOKEN" ] && [ -n "$PUBLIC_URL" ]; then \
       out=/app/native/$EXPO_TEST_TOKEN && \
-      EXPO_PUBLIC_API_BASE_URL="$PUBLIC_URL/api" npx expo export --platform ios --platform android --output-dir "$out" && \
+      EXPO_PUBLIC_API_BASE_URL="$PUBLIC_URL/api" npx expo export --platform ios --platform android --no-bytecode --output-dir "$out" && \
       npx expo config --type public --json > "$out/expo-config.json" && \
       node scripts/expo-test-manifest.mjs "$out" "$PUBLIC_URL/expo-test/$EXPO_TEST_TOKEN"; \
     fi
