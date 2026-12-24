@@ -2,7 +2,7 @@ import { openSignIn } from "../hooks/useSignInGate";
 import React from "react";
 import { Platform, View } from "react-native";
 import { NavigationContainer, DefaultTheme, useIsFocused } from "@react-navigation/native";
-import { FocusSettle } from "../components/Motion";
+import { FocusSettle, PageFade } from "../components/Motion";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { useAuth } from "../api/AuthContext";
@@ -128,11 +128,14 @@ const Tab = createBottomTabNavigator();
 
 // Each tab screen settles in (slight rise + fade) when you switch to it.
 function settle<P extends object>(Screen: React.ComponentType<P>) {
+  // Memoised, so switching tabs doesn't re-render the whole screen just to
+  // play the settle.
+  const Memo = React.memo(Screen) as unknown as React.ComponentType<P>;
   return function Settled(props: P) {
     const focused = useIsFocused();
     return (
       <FocusSettle focused={focused}>
-        <Screen {...props} />
+        <Memo {...props} />
       </FocusSettle>
     );
   };
@@ -169,7 +172,8 @@ function Tabs() {
       })}
       // Desktop web uses the top nav bar instead.
       tabBar={(props) => (isDesktopWeb ? null : <FloatingTabBar {...props} />)}
-      screenOptions={{ headerShown: false }}
+      // Tabs you've left stop re-rendering until you come back (phone apps).
+      screenOptions={{ headerShown: false, freezeOnBlur: true }}
     >
       <Tab.Screen name="HomeTab" component={HomeTabScreen} options={{ title: "Home" }} />
       <Tab.Screen name="SearchTab" component={SearchTabScreen} options={{ title: "Search" }} />
@@ -204,9 +208,19 @@ export default function RootNavigator() {
     >
       {/* Every pushed screen renders its own compact ScreenHeader, so native headers stay off. */}
       {/* iOS gets its native push (with the parallax and the edge swipe back);
-          Android and web slide in from the side, which matches Material's
-          forward motion better than Android's plain default fade. */}
-      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: Platform.OS === "ios" ? "default" : "slide_from_right", gestureEnabled: true }}>
+          Android gets the same smooth native slide ("ios_from_right", run
+          by the system, not JavaScript); the website fades each new page in.
+          Screens underneath stop re-rendering while covered. */}
+      <Stack.Navigator
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+          animation: Platform.OS === "android" ? "ios_from_right" : "default",
+          gestureEnabled: true,
+          freezeOnBlur: true,
+        }}
+        screenLayout={Platform.OS === "web" ? ({ children }) => <PageFade>{children}</PageFade> : undefined}
+      >
         {!user ? (
           <>
             {/* Guests start at the welcome screen but can look around: browsing,

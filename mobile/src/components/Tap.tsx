@@ -1,9 +1,11 @@
-import React, { useRef } from "react";
-import { Animated, Platform, Pressable, PressableProps, StyleProp, ViewStyle } from "react-native";
+import React from "react";
+import { Platform, Pressable, PressableProps, StyleProp, ViewStyle } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { tr, useLanguage } from "../i18n/LanguageContext";
 
-const useNativeDriver = Platform.OS !== "web";
+// A firm spring that settles without wobble: quick down, quick back.
+const PRESS = { damping: 26, stiffness: 520, mass: 0.6 } as const;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 type TapProps = Omit<PressableProps, "style"> & {
@@ -21,20 +23,21 @@ type TapProps = Omit<PressableProps, "style"> & {
 // The app's one pressable primitive: every tappable element springs down on
 // press-in and back on release, so every tap gets visible feedback.
 export default function Tap({ style, scaleTo = 0.96, nested, disabled, onPressIn, onPressOut, children, ...rest }: TapProps) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const opacity = useRef(new Animated.Value(1)).current;
+  // Runs on the UI thread in the phone apps, so a busy screen can't make a
+  // tap feel late.
+  const scale = useSharedValue(1);
+  const opacity = useSharedValue(1);
   const reduceMotion = useReducedMotion();
   useLanguage(); // re-render on a language switch so the spoken label follows it
+  const pressed = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }], opacity: opacity.value }));
 
   const animate = (toScale: number, toOpacity: number) => {
     // Reduce Motion: keep the opacity dip as feedback, drop the scale spring.
     // Android: Material controls don't shrink when pressed, they dim; so
     // Android gets the dim only and iOS and web keep the spring.
     if (reduceMotion || Platform.OS === "android") toScale = 1;
-    Animated.parallel([
-      Animated.spring(scale, { toValue: toScale, useNativeDriver, speed: 40, bounciness: toScale === 1 ? 8 : 0 }),
-      Animated.timing(opacity, { toValue: toOpacity, duration: 90, useNativeDriver }),
-    ]).start();
+    scale.value = withSpring(toScale, PRESS);
+    opacity.value = withTiming(toOpacity, { duration: toOpacity < 1 ? 60 : 140 });
   };
 
   return (
@@ -45,14 +48,14 @@ export default function Tap({ style, scaleTo = 0.96, nested, disabled, onPressIn
       disabled={disabled}
       accessibilityRole={rest.accessibilityRole ?? (nested && Platform.OS === "web" ? undefined : "button")}
       onPressIn={(e) => {
-        animate(scaleTo, 0.85);
+        animate(scaleTo, 0.88);
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
         animate(1, 1);
         onPressOut?.(e);
       }}
-      style={[style, { transform: [{ scale }], opacity }, Platform.OS === "web" && ({ cursor: disabled ? "default" : "pointer" } as any)]}
+      style={[style, pressed, Platform.OS === "web" && ({ cursor: disabled ? "default" : "pointer" } as any)]}
     >
       {children}
     </AnimatedPressable>

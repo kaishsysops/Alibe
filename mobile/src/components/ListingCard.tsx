@@ -5,7 +5,7 @@ import { Image } from "expo-image";
 import { Text } from "../i18n/Text";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { Heart, CheckCircle2, RotateCcw, Camera, MapPin, Pencil } from "lucide-react-native";
-import { Listing, mediaUrl, thumbUrl } from "../api/client";
+import { api, Listing, mediaUrl, thumbUrl } from "../api/client";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { spacing, radius, fontSize, fontWeight, fonts } from "../theme/theme";
 import { useFavorites } from "../api/FavoritesContext";
@@ -112,6 +112,10 @@ export default function ListingCard({
       style={[styles.card, width ? { width } : styles.cardDefaultWidth]}
       onPress={ibayItemId ? () => navigation.navigate("IbayItem", { id: ibayItemId }) : onPress}
       scaleTo={0.97}
+      // Start loading the item as the finger lands (or the pointer hovers),
+      // so it's ready when the screen opens.
+      onPressIn={ibayItemId ? undefined : () => api.prefetchListing(listing.id)}
+      {...(Platform.OS === "web" && !ibayItemId ? ({ onHoverIn: () => api.prefetchListing(listing.id) } as object) : {})}
       accessibilityLabel={ibayItemId ? `${listing.title}, from iBay` : undefined}
     >
       <View style={styles.imageWrap}>

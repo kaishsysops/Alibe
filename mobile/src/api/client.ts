@@ -190,6 +190,8 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 export type Page<T> = { items: T[]; hasMore: boolean };
 
+const listingFetches = new Map<string, { at: number; p: Promise<Listing> }>();
+
 // Lists the server sends a page at a time (X-Has-More says if there's more).
 async function requestPage<T>(path: string): Promise<Page<T>> {
   const res = await send(path);
@@ -873,17 +875,33 @@ export const api = {
   listingsByIds: (ids: string[]) => (ids.length ? request<Listing[]>(`/listings?${query({ ids: ids.join(",") })}`) : Promise.resolve([])),
   // Home's newest items and one row per category, built by the server.
   home: () => request<HomeFeed>("/listings/home"),
-  listing: (id: string) => request<Listing>(`/listings/${id}`),
+  // Opening an item: the card starts fetching it the moment a finger lands
+  // on it (or the pointer hovers), so by the time the screen opens the item
+  // is usually already here. A fetch is reused for 30 seconds.
+  listing: (id: string) => {
+    const hit = listingFetches.get(id);
+    if (hit && Date.now() - hit.at < 30_000) return hit.p;
+    const p = request<Listing>(`/listings/${id}`);
+    listingFetches.set(id, { at: Date.now(), p });
+    p.catch(() => listingFetches.delete(id));
+    return p;
+  },
+  /** Start loading an item before it's opened. */
+  prefetchListing: (id: string) => void api.listing(id).catch(() => {}),
   myListings: (sellerId: string, status?: Listing["status"]) =>
     request<Listing[]>(`/listings/mine/${sellerId}${status ? `?status=${status}` : ""}`),
   createListing: (data: ListingInput & { sellerId: string; clientRequestId: string }) =>
     request<Listing>("/listings", { method: "POST", body: JSON.stringify(data) }),
   // Premium: back to the top of "newest", once a day per item.
   bumpListing: (id: string) => request<{ bumpedAt: string }>(`/listings/${id}/bump`, { method: "POST" }),
-  updateListing: (id: string, sellerId: string, data: Partial<ListingInput>) =>
-    request<Listing>(`/listings/${id}`, { method: "PATCH", body: JSON.stringify({ ...data, sellerId }) }),
-  updateListingStatus: (id: string, sellerId: string, status: Listing["status"]) =>
-    request<Listing>(`/listings/${id}`, { method: "PATCH", body: JSON.stringify({ status, sellerId }) }),
+  updateListing: (id: string, sellerId: string, data: Partial<ListingInput>) => {
+    listingFetches.delete(id);
+    return request<Listing>(`/listings/${id}`, { method: "PATCH", body: JSON.stringify({ ...data, sellerId }) });
+  },
+  updateListingStatus: (id: string, sellerId: string, status: Listing["status"]) => {
+    listingFetches.delete(id);
+    return request<Listing>(`/listings/${id}`, { method: "PATCH", body: JSON.stringify({ status, sellerId }) });
+  },
   deleteListing: (id: string, sellerId: string) => request<void>(`/listings/${id}?sellerId=${encodeURIComponent(sellerId)}`, { method: "DELETE" }),
   requestOtp: (phone: string) => request<CodeRequest>("/auth/otp/request", { method: "POST", body: JSON.stringify({ phone }) }),
   verifyOtp: (phone: string, code: string, themeColor?: string, linkToken?: string) =>

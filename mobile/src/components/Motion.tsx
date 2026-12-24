@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { Animated, Easing, LayoutAnimation, Platform, StyleProp, UIManager, View, ViewStyle } from "react-native";
+import RAnimated, { Easing as REasing, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from "react-native-reanimated";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { Text } from "../i18n/Text";
 
@@ -25,41 +26,45 @@ export function animateLayout() {
   });
 }
 
+// Entrances are quick (about a fifth of a second) and never hold content
+// back for long: staggers stop at STAGGER_CAP, so the tenth item in a list
+// doesn't wait a second to appear. They run on the UI thread (Reanimated) in
+// the phone apps, so a busy screen can't make them stutter.
+const STAGGER_CAP = 140;
+const EASE_OUT = REasing.bezier(0.22, 1, 0.36, 1);
+
 // Fades and rises content into place on mount. Stagger siblings with `delay`.
 export function FadeIn({ delay = 0, distance = 14, style, children }: { delay?: number; distance?: number; style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
   const reduceMotion = useReducedMotion();
   const open = useContext(EntranceGate);
-  const v = useRef(new Animated.Value(0)).current;
+  const v = useSharedValue(reduceMotion ? 1 : 0);
+  const rise = Math.min(distance, 8);
   useEffect(() => {
-    if (reduceMotion) return v.setValue(1);
+    if (reduceMotion) return void (v.value = 1);
     if (!open) return;
-    Animated.timing(v, { toValue: 1, duration: 380, delay, easing: Easing.out(Easing.cubic), useNativeDriver }).start();
+    v.value = withDelay(Math.min(delay, STAGGER_CAP), withTiming(1, { duration: 220, easing: EASE_OUT }));
   }, [reduceMotion, open]);
-  return (
-    <Animated.View style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [distance, 0] }) }] }]}>
-      {children}
-    </Animated.View>
-  );
+  const a = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * rise }] }));
+  return <RAnimated.View style={[style, a]}>{children}</RAnimated.View>;
 }
 
-// Springs content from small to full size on mount: checkmarks, digits, dots.
+// Springs content from a little smaller to full size on mount: checkmarks,
+// digits, dots. Settles without wobbling.
 export function Pop({ delay = 0, from = 0.4, style, children }: { delay?: number; from?: number; style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
   const reduceMotion = useReducedMotion();
   const open = useContext(EntranceGate);
-  const v = useRef(new Animated.Value(0)).current;
+  const v = useSharedValue(reduceMotion ? 1 : 0);
+  // Never from tiny: a big jump in size reads as a glitch, not a pop.
+  const start = Math.max(from, 0.82);
   useEffect(() => {
-    if (reduceMotion) return v.setValue(1);
+    if (reduceMotion) return void (v.value = 1);
     if (!open) return;
-    Animated.spring(v, { toValue: 1, delay, friction: 5, tension: 160, useNativeDriver }).start();
+    v.value = withDelay(Math.min(delay, STAGGER_CAP * 2), withSpring(1, { damping: 22, stiffness: 380, mass: 0.7 }));
   }, [reduceMotion, open]);
-  return (
-    <Animated.View style={[style, { opacity: v.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [from, 1] }) }] }]}>
-      {children}
-    </Animated.View>
-  );
+  const a = useAnimatedStyle(() => ({ opacity: Math.min(1, v.value * 2.5), transform: [{ scale: start + (1 - start) * v.value }] }));
+  return <RAnimated.View style={[style, a]}>{children}</RAnimated.View>;
 }
 
-// Horizontal "no" shake for a wrong entry. Returns the style and a trigger.
 export function useShake() {
   const reduceMotion = useReducedMotion();
   const x = useRef(new Animated.Value(0)).current;
@@ -114,7 +119,7 @@ export function Float({ distance = 6, children }: { distance?: number; children:
 // Plays a quick settle-in each time a tab screen gains focus.
 export function FocusSettle({ focused, children }: { focused: boolean; children: React.ReactNode }) {
   const reduceMotion = useReducedMotion();
-  const v = useRef(new Animated.Value(1)).current;
+  const v = useSharedValue(1);
   const first = useRef(true);
   useEffect(() => {
     if (!focused) return;
@@ -122,14 +127,25 @@ export function FocusSettle({ focused, children }: { focused: boolean; children:
       first.current = false;
       return;
     }
-    v.setValue(0);
-    Animated.timing(v, { toValue: 1, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver }).start();
+    // A quick settle, not a fade from half-transparent: the tab is there at
+    // once and just finishes arriving.
+    v.value = 0;
+    v.value = withTiming(1, { duration: 160, easing: EASE_OUT });
   }, [focused, reduceMotion]);
-  return (
-    <Animated.View style={{ flex: 1, opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }), transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
-      {children}
-    </Animated.View>
-  );
+  const a = useAnimatedStyle(() => ({ opacity: 0.85 + 0.15 * v.value, transform: [{ translateY: (1 - v.value) * 4 }] }));
+  return <RAnimated.View style={[{ flex: 1 }, a]}>{children}</RAnimated.View>;
+}
+
+// Website: a new page fades in quickly instead of snapping in (the phone
+// apps have the native push). Going back shows the page already there.
+export function PageFade({ children }: { children: React.ReactNode }) {
+  const reduceMotion = useReducedMotion();
+  const v = useSharedValue(reduceMotion ? 1 : 0);
+  useEffect(() => {
+    if (!reduceMotion) v.value = withTiming(1, { duration: 170, easing: EASE_OUT });
+  }, []);
+  const a = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * 6 }] }));
+  return <RAnimated.View style={[{ flex: 1 }, a]}>{children}</RAnimated.View>;
 }
 
 // Celebration for a finished delivery: the icon springs in while two rings
@@ -218,29 +234,26 @@ export function useInView(ref: React.RefObject<any>, margin = "0px 0px -6% 0px")
 // ease-out. Content is fully opaque from the first frame (never hidden
 // waiting for the reveal), so nothing goes missing if the in-view check never
 // fires. `from` "right" nudges it in sideways (cards in a horizontal row).
-// Keep it for signature pieces; plain rows and headings don't need it.
 export function Reveal({ delay = 0, from = "below", style, children }: { delay?: number; from?: "below" | "right"; style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
   const reduceMotion = useReducedMotion();
   const open = useContext(EntranceGate);
   const ref = useRef<any>(null);
   const seen = useInView(ref);
-  const v = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
+  const v = useSharedValue(reduceMotion ? 1 : 0);
+  const side = from === "right";
   useEffect(() => {
-    if (reduceMotion) return v.setValue(1);
+    if (reduceMotion) return void (v.value = 1);
     if (!open || !seen) return;
-    Animated.timing(v, { toValue: 1, delay, duration: 520, easing: Easing.out(Easing.exp), useNativeDriver }).start();
+    v.value = withDelay(Math.min(delay, STAGGER_CAP), withTiming(1, { duration: 280, easing: EASE_OUT }));
   }, [reduceMotion, open, seen]);
-  const shift = v.interpolate({ inputRange: [0, 1], outputRange: [from === "right" ? 18 : 12, 0] });
+  const a = useAnimatedStyle(() => {
+    const shift = (1 - v.value) * (side ? 14 : 10);
+    return { transform: [side ? { translateX: shift } : { translateY: shift }] };
+  });
   return (
-    <Animated.View
-      ref={ref}
-      style={[
-        style,
-        { transform: [from === "right" ? { translateX: shift } : { translateY: shift }] },
-      ]}
-    >
+    <RAnimated.View ref={ref} style={[style, a]}>
       {children}
-    </Animated.View>
+    </RAnimated.View>
   );
 }
 
