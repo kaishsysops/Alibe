@@ -241,7 +241,14 @@ export async function uploadMedia(localUri: string, mimeType: string, onProgress
   const ext = mimeType.split("/")[1]?.replace("quicktime", "mov").replace("jpeg", "jpg") ?? "bin";
   const form = new FormData();
   if (Platform.OS === "web") {
-    const blob = await (await fetch(localUri)).blob();
+    // A website photo is a page-lifetime "blob:" link; once it has gone
+    // (the page reloaded) say so plainly instead of the general error.
+    let blob: Blob;
+    try {
+      blob = await (await fetch(localUri)).blob();
+    } catch {
+      throw new ApiError(0, "A photo couldn't be read. Remove it and add it again.");
+    }
     form.append("file", new File([blob], `upload.${ext}`, { type: mimeType }));
   } else {
     form.append("file", { uri: localUri, name: `upload.${ext}`, type: mimeType } as any);

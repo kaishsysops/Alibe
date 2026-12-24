@@ -32,6 +32,7 @@ import FirstTimeTip from "../components/FirstTimeTip";
 import PostAsPicker from "../components/PostAsPicker";
 import { SiteBanners } from "../components/Seasonal";
 import { rtlFlip } from "../utils/rtl";
+import { isLocalPhoto, rememberPicked, STALE_PHOTOS_MESSAGE, stalePhotos, uploadNow } from "../utils/pickedPhotos";
 
 const CONDITIONS: Array<{ value: Listing["condition"]; label: string; hint: string }> = [
   { value: "NEW", label: "New", hint: "Unused, in original packaging" },
@@ -220,8 +221,32 @@ function SellForm() {
       quality: 0.7,
     });
     if (result.canceled) return;
-    update({ images: [...images, ...result.assets.map((a) => a.uri)].slice(0, MAX_IMAGES) });
+    const picked = result.assets.slice(0, Math.max(0, MAX_IMAGES - images.length));
+    rememberPicked(picked.map((a) => a.uri));
+    update({ images: [...images, ...picked.map((a) => a.uri)] });
+    // On the website, upload each photo now so the saved draft survives a
+    // reload (utils/pickedPhotos.ts). One that fails is tried again on Publish.
+    for (const asset of picked) {
+      if (!uploadNow(asset.uri)) continue;
+      uploadMedia(asset.uri, asset.mimeType ?? "image/jpeg")
+        .then(({ url }) => setDraft((d) => ({ ...d, images: d.images.map((x) => (x === asset.uri ? url : x)) })))
+        .catch(() => {});
+    }
   };
+
+  // A draft restored after the website reloaded can hold photos that are gone.
+  useEffect(() => {
+    if (!hydrated) return;
+    const stale = stalePhotos(draft.images);
+    if (!stale.length) return;
+    setDraft((d) => {
+      const cover = d.images[d.coverIndex];
+      const kept = d.images.filter((x) => !stale.includes(x));
+      return { ...d, images: kept, coverIndex: Math.max(0, kept.indexOf(cover)) };
+    });
+    toast.info(STALE_PHOTOS_MESSAGE);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
 
   const removeImage = (index: number) =>
     setDraft((d) => ({
@@ -252,7 +277,7 @@ function SellForm() {
       const ordered = [images[coverIndex], ...images.filter((_, i) => i !== coverIndex)];
       const uploaded: string[] = [];
       for (const [i, uri] of ordered.entries()) {
-        if (uri.startsWith("/uploads/") || uri.startsWith("http")) {
+        if (!isLocalPhoto(uri)) {
           uploaded.push(uri);
           continue;
         }

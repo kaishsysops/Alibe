@@ -25,6 +25,7 @@ import { usePersistentState } from "../hooks/usePersistentState";
 import { IslandField } from "../components/IslandPicker";
 import PostAsPicker from "../components/PostAsPicker";
 import { useSellerStanding } from "../components/PremiumPromo";
+import { isLocalPhoto, rememberPicked, STALE_PHOTOS_MESSAGE, stalePhotos, uploadNow } from "../utils/pickedPhotos";
 
 const CONDITIONS: Array<{ value: Listing["condition"]; label: string }> = [
   { value: "NEW", label: "New" },
@@ -123,8 +124,29 @@ export default function EditListingScreen() {
       selectionLimit: Math.max(1, MAX_IMAGES - form.images.length),
       quality: 0.7,
     });
-    if (!result.canceled) set({ images: [...form.images, ...result.assets.map((a) => a.uri)].slice(0, MAX_IMAGES) });
+    if (result.canceled) return;
+    const picked = result.assets.slice(0, Math.max(0, MAX_IMAGES - form.images.length));
+    rememberPicked(picked.map((a) => a.uri));
+    set({ images: [...form.images, ...picked.map((a) => a.uri)] });
+    // On the website, upload each photo now so the saved draft survives a
+    // reload (utils/pickedPhotos.ts). One that fails is tried again on Save.
+    for (const asset of picked) {
+      if (!uploadNow(asset.uri)) continue;
+      uploadMedia(asset.uri, asset.mimeType ?? "image/jpeg")
+        .then(({ url }) => setForm((f) => ({ ...f, images: f.images.map((x) => (x === asset.uri ? url : x)) })))
+        .catch(() => {});
+    }
   };
+
+  // A draft restored after the website reloaded can hold photos that are gone.
+  useEffect(() => {
+    if (!hydrated) return;
+    const stale = stalePhotos(form.images);
+    if (!stale.length) return;
+    setForm((f) => ({ ...f, images: f.images.filter((x) => !stale.includes(x)) }));
+    toast.info(STALE_PHOTOS_MESSAGE);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
 
   const [save, saving] = useSingleFlight(async () => {
     if (!user) return;
@@ -134,7 +156,7 @@ export default function EditListingScreen() {
     try {
       const images: string[] = [];
       for (const uri of form.images) {
-        if (uri.startsWith("/uploads/") || uri.startsWith("http")) images.push(uri);
+        if (!isLocalPhoto(uri)) images.push(uri);
         else images.push((await uploadMedia(uri, uri.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg")).url);
       }
       await api.updateListing(id, user.id, {
