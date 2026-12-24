@@ -370,7 +370,7 @@ export default function SearchScreen() {
 
   const goToSeller = (s: SellerSearchResult) => {
     remember(query);
-    // A store opens its store page; everyone else their profile.
+    // A store result opens the store; a person their own profile.
     if (s.store) navigation.navigate("Store", { slug: s.store.slug });
     else navigation.navigate("SellerProfile", { id: s.id });
   };

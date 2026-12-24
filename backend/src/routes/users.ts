@@ -37,17 +37,45 @@ usersRouter.get("/", async (req, res) => {
     take: SELLER_SEARCH_LIMIT,
   });
   const [ratings, badges] = await Promise.all([ratingsFor(users.map((u) => u.id)), sellerBadges(users.map((u) => u.id))]);
-  // Open stores first: someone typing a shop's name wants the shop.
-  const ordered = [...users].sort((a, b) => Number(!!badges.get(b.id)?.store) - Number(!!badges.get(a.id)?.store));
-  res.json(
-    ordered.map((u) => ({
-      ...publicUser(u),
+  // Only what was searched for: a person found by their name or @username
+  // shows as that person, a store found by its name as that store. The two
+  // are never joined here, so a store can stay apart from its owner (a store
+  // result carries nothing about the person behind it).
+  const needle = q.toLowerCase();
+  const has = (v: string | null | undefined) => !!v && v.toLowerCase().includes(needle);
+  const stores = users.flatMap((u) => {
+    const b = badges.get(u.id);
+    if (!b?.store || !has(b.store.name)) return [];
+    return [{
+      id: `store:${b.store.slug}`,
+      name: b.store.name,
+      username: null,
+      avatarUrl: null,
+      avatarColor: null,
+      verified: b.verified,
+      createdAt: u.createdAt,
       activeListingsCount: u._count.listings,
       rating: ratings.get(u.id) ?? { average: 0, count: 0 },
-      badge: badges.get(u.id)?.badge ?? null,
-      store: badges.get(u.id)?.store ?? null,
-    })),
-  );
+      badge: b.badge,
+      store: b.store,
+    }];
+  });
+  const people = users
+    .filter((u) => has(u.name) || has(u.username))
+    .map((u) => {
+      const b = badges.get(u.id);
+      return {
+        ...publicUser(u),
+        activeListingsCount: u._count.listings,
+        rating: ratings.get(u.id) ?? { average: 0, count: 0 },
+        // The store badge would point at their store; as a person they show
+        // only what's theirs (Premium, verified).
+        badge: b?.badge === "STORE" ? (b.verified ? "VERIFIED" : null) : b?.badge ?? null,
+        store: null,
+      };
+    });
+  // Stores first: someone typing a shop's name wants the shop.
+  res.json([...stores, ...people].slice(0, SELLER_SEARCH_LIMIT));
 });
 
 usersRouter.get("/:id", async (req, res) => {
