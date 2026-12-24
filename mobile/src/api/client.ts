@@ -975,6 +975,7 @@ export const api = {
     request<{ items: IbayItem[]; total: number; hasMore: boolean; showcaseOn: boolean }>(`/admin/ibay?q=${encodeURIComponent(q)}&page=${page}`),
   adminFeatures: () => request<Features>("/admin/features"),
   adminMonitoring: () => request<MonitoringReport>("/admin/monitoring"),
+  adminTestOnPhone: () => request<{ ready: false } | { ready: true; link: string; qrSvg: string; version: string | null }>("/admin/test-on-phone"),
   saveAdminFeatures: (f: Features) => request<Features>("/admin/features", { method: "PUT", body: JSON.stringify(f) }),
   adminHomeLayout: () => request<{ layout: Array<{ key: string; on: boolean }>; recommended: Array<{ key: string; on: boolean }> }>("/admin/home-layout"),
   saveAdminHomeLayout: (layout: Array<{ key: string; on: boolean }>) =>

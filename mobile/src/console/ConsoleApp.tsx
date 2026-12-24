@@ -30,6 +30,7 @@ import AdminIbayScreen from "../screens/AdminIbayScreen";
 import FeaturesScreen from "./FeaturesScreen";
 import StatusScreen from "./StatusScreen";
 import HomeLayoutScreen from "./HomeLayoutScreen";
+import TestOnPhoneScreen from "./TestOnPhoneScreen";
 
 // admin.alibe.online and portal.alibe.online: the same app bundle, opened on
 // a staff address. Sign in, then the sections this person's roles allow.
@@ -50,6 +51,7 @@ const SCREENS: Record<SectionKey, React.ComponentType<any>> = {
   Features: FeaturesScreen,
   Status: StatusScreen,
   HomeLayout: HomeLayoutScreen,
+  TestOnPhone: TestOnPhoneScreen,
 };
 
 // Each section sits inside the shell (sidebar + title).

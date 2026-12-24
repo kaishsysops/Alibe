@@ -145,6 +145,8 @@ done
 domains=$(env_get DOMAINS)
 first_domain=$(printf '%s' "$domains" | cut -d, -f1 | tr -d ' ')
 env_set PUBLIC_URL "https://$first_domain"
+# The secret in the Test on phone link (Admin > Test on phone).
+[ -n "$(env_get EXPO_TEST_TOKEN)" ] || env_set EXPO_TEST_TOKEN "$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
 
 if [ -z "$(env_get POSTGRES_PASSWORD)" ]; then
   env_set POSTGRES_PASSWORD "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"

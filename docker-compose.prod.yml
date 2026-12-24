@@ -11,6 +11,8 @@ x-backend-env: &backend-env
   WEB_ORIGIN: "${PUBLIC_URL:?missing - run ./deploy.sh to set it}"
   # The git commit being run, shown on /status.
   APP_VERSION: ${APP_VERSION:-unknown}
+  # The secret in the Test on phone link (Admin > Test on phone).
+  EXPO_TEST_TOKEN: ${EXPO_TEST_TOKEN:-}
   CORS_ORIGINS: ${CORS_ORIGINS:-}
   # The web container's nginx sits in front and adds X-Forwarded-For.
   TRUST_PROXY: ${TRUST_PROXY:-1}
@@ -114,6 +116,9 @@ services:
         # Same address the page came from (IP, alibe.online, beta...): one
         # build works on every domain, with no CORS.
         API_URL: /api
+        # Test on phone: the phone build under a secret link (Expo Go).
+        PUBLIC_URL: ${PUBLIC_URL:-}
+        EXPO_TEST_TOKEN: ${EXPO_TEST_TOKEN:-}
     container_name: alibe-web
     restart: unless-stopped
     # No depends_on: nginx finds the backend by name when needed, so restarting

@@ -1,4 +1,5 @@
 import { restock } from "./orders.js";
+import QRCode from "qrcode";
 import { seasonCalendar } from "../seasonCalendar.js";
 import { NextFunction, Request, Response } from "express";
 import { z } from "zod";
@@ -722,6 +723,19 @@ adminRouter.post("/card-sales/:id/take-back", async (req, res) => {
 });
 
 // ---- promotions: banners, events, discounts, season, staff notices ----------
+
+// Test on phone: the link Expo Go opens for the latest build on the live site
+// (Dockerfile.web makes it on every deploy), and its QR code. The link holds
+// a secret, so only admins see it.
+adminRouter.get("/test-on-phone", async (_req, res) => {
+  const token = process.env.EXPO_TEST_TOKEN;
+  const site = process.env.WEB_ORIGIN?.split(",")[0]?.trim();
+  if (!token || !site) return res.json({ ready: false });
+  const host = site.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const link = `exps://${host}/expo-test/${token}/manifest`;
+  const qrSvg = await QRCode.toString(link, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
+  res.json({ ready: true, link, qrSvg, version: process.env.APP_VERSION ?? null });
+});
 
 adminRouter.get("/promotions", async (_req, res) => {
   const today = todayMv();
