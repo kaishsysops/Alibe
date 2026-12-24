@@ -344,18 +344,11 @@ export default function HomeScreen() {
         <WebNavBar active="home" />
         <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false}>
           <View style={[styles.desktopColumn, { paddingHorizontal: gutter }]}>
-            {firstName ? (
-              // Signed in: a greeting, not a landing page. Items come first.
-              <View style={styles.deskGreet}>
-                <SeasonalGreeting style={{ marginBottom: spacing.xs }} />
-                <Text style={styles.deskGreetTitle}>Welcome back, {firstName}.</Text>
-              </View>
-            ) : (
             <View style={styles.banner}>
               <SeasonalSky cell={84} seed={11} />
               <View style={styles.bannerText}>
                 <SeasonalGreeting style={{ marginBottom: spacing.sm }} />
-                <Text style={styles.bannerTitle}>Buy and sell across every atoll.</Text>
+                <Text style={styles.bannerTitle}>{firstName ? `Welcome back, ${firstName}.` : "Buy and sell across every atoll."}</Text>
                 <Text style={styles.bannerSubtitle}>Fresh listings from Malé to Addu, with chat, WhatsApp and Viber built in.</Text>
                 {/* One clear way in; Sell is already in the top bar. */}
                 <View style={styles.bannerActions}>
@@ -389,7 +382,6 @@ export default function HomeScreen() {
                 </View>
               )}
             </View>
-            )}
             <OrderNudge style={{ marginBottom: spacing.lg }} />
 
             <View style={{ flexDirection: "row" }}>
@@ -597,8 +589,6 @@ const useStyles = makeStyles((colors) => ({
     marginBottom: spacing.lg,
     minHeight: 260,
   },
-  deskGreet: { paddingTop: spacing.sm, paddingBottom: spacing.lg },
-  deskGreetTitle: { fontFamily: fonts.display, fontSize: 28, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.6 },
   bannerMascot: { width: "34%", alignItems: "center", justifyContent: "flex-end", paddingBottom: spacing.lg },
   bannerText: { flex: 1, padding: spacing.xl, justifyContent: "center" },
   bannerTitle: { fontFamily: fonts.display, fontSize: 36, fontWeight: fontWeight.extrabold, color: colors.text, letterSpacing: -0.8, lineHeight: 42, maxWidth: 480 },
