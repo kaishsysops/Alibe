@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no, viewport-fit=cover" />
     <title>%WEB_TITLE%</title>
     <!--
       Home-screen app on iPhone: iOS picks the status bar style once, at launch,
@@ -32,6 +32,32 @@
       /* These styles disable body scrolling if you are using <ScrollView> */
       body {
         overflow: hidden;
+      }
+      /* Feel like an app, not a web page: no text selection or "Copy / Look
+         Up" bubble when holding a button or picture (text marked selectable,
+         like bank details, and every input still select), no "Save image"
+         or link-preview pop-up on a long press, no picture dragging, no
+         double-tap zoom delay, and no page bounce past the top or bottom.
+         maximum-scale=1 (viewport above) stops iOS zooming in on a text
+         box when it's tapped. */
+      html {
+        touch-action: manipulation;
+        overscroll-behavior: none;
+      }
+      body {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      input,
+      textarea,
+      [contenteditable="true"] {
+        -webkit-user-select: text;
+        user-select: text;
+        -webkit-touch-callout: default;
+      }
+      img {
+        -webkit-user-drag: none;
       }
       /* These styles make the root element full-height */
       #root {
