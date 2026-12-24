@@ -10,15 +10,17 @@ import { haptics } from "../utils/haptics";
 // staying in touch (empty listings, alerts), "bag" is an order on its way, and
 // "celebrate" is a real milestone (a first post, a finished sale).
 // Source artwork: assets/brand/mascot-*.svg (the first four). "search",
-// "oops", "sleep" and "delivery" (on a dhoni) were drawn here in the same line.
+// "oops", "sleep" and "delivery" (on a dhoni) were drawn here in the same line,
+// and so were "love" (a heart: saved things), "camera" (adding photos),
+// "safe" (a shield: Alibe Pay, staying safe) and "paid" (a note: money in).
 //
 // Motion: a few gentle cycles when it appears, then it rests (no endless
 // loops). Tap it and it hops; tap it five times quickly and it celebrates.
 // Reduce Motion: it stands still and only the hop's haptic remains.
 
-export type MascotPose = "wave" | "phone" | "bag" | "celebrate" | "search" | "oops" | "sleep" | "delivery";
+export type MascotPose = "wave" | "phone" | "bag" | "celebrate" | "search" | "oops" | "sleep" | "delivery" | "love" | "camera" | "safe" | "paid";
 type Face = "happy" | "look" | "worry" | "sleep";
-const FACE: Record<MascotPose, Face> = { wave: "happy", phone: "happy", bag: "happy", celebrate: "happy", search: "look", oops: "worry", sleep: "sleep", delivery: "happy" };
+const FACE: Record<MascotPose, Face> = { wave: "happy", phone: "happy", bag: "happy", celebrate: "happy", search: "look", oops: "worry", sleep: "sleep", delivery: "happy", love: "happy", camera: "look", safe: "happy", paid: "happy" };
 // Where the eyes sit, as a share of the drawing, so a blink squashes them in place.
 const EYES = "50% 39.7%";
 
@@ -250,6 +252,7 @@ export default function Mascot({ pose = "wave", size = 120, color, crown, party 
             {shown === "wave" && <Arm d="M64 142 Q36 158 34 186" hand={[34, 192]} color={ink} />}
             {shown === "phone" && <Arm d="M176 142 Q204 148 190 170" hand={[188, 172]} color={ink} />}
             {shown === "bag" && <Arm d="M64 142 Q36 158 34 186" hand={[34, 192]} color={ink} />}
+            {(shown === "love" || shown === "camera" || shown === "safe" || shown === "paid") && <Arm d="M64 142 Q36 158 34 186" hand={[34, 192]} color={ink} />}
           </Svg>
         </View>
 
@@ -309,6 +312,55 @@ export default function Mascot({ pose = "wave", size = 120, color, crown, party 
         <Layer size={size} style={{ transformOrigin: EYES, transform: [{ scaleY: blink }] }}>
           <Eyes face={face} color={ink} />
         </Layer>
+
+        {shown === "love" && (
+          <>
+            <Layer size={size} style={{ transformOrigin: RIGHT_SHOULDER, transform: [rot(-6, 6)] }}>
+              <Arm d="M176 142 Q210 138 214 108" hand={[214, 102]} color={ink} />
+              <Path d="M222 96 C204 84 198 70 208 63 C215 58 222 63 222 70 C222 63 229 58 236 63 C246 70 240 84 222 96 Z" fill={ink} stroke={ink} strokeWidth={4} strokeLinejoin="round" />
+            </Layer>
+            <Layer size={size} style={twinkle}>
+              <Path d={sparkle(246, 48, 7)} fill={ink} />
+              <Path d={sparkle(196, 46, 5)} fill={ink} />
+            </Layer>
+          </>
+        )}
+
+        {shown === "camera" && (
+          <Layer size={size} style={{ transformOrigin: RIGHT_SHOULDER, transform: [rot(-4, 4)] }}>
+            <Arm d="M176 142 Q206 150 204 128" hand={[204, 122]} color={ink} />
+            <G fill="none" stroke={ink} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round">
+              <Rect x={188} y={90} width={56} height={38} rx={7} />
+              <Path d="M200 90 l5 -8 h16 l5 8" strokeWidth={7} />
+              <Circle cx={216} cy={109} r={10} strokeWidth={7} />
+            </G>
+            <Path d="M236 100 h0" stroke={ink} strokeWidth={7} strokeLinecap="round" />
+          </Layer>
+        )}
+
+        {shown === "safe" && (
+          <Layer size={size} style={{ transformOrigin: RIGHT_SHOULDER, transform: [rot(-4, 4)] }}>
+            <Arm d="M176 142 Q206 152 206 132" hand={[206, 126]} color={ink} />
+            <Path d="M222 76 L248 85 V108 Q248 130 222 142 Q196 130 196 108 V85 Z" fill="none" stroke={ink} strokeWidth={8} strokeLinejoin="round" />
+            <Path d="M210 108 l8 8 l15 -17" fill="none" stroke={ink} strokeWidth={7.5} strokeLinecap="round" strokeLinejoin="round" />
+          </Layer>
+        )}
+
+        {shown === "paid" && (
+          <>
+            <Layer size={size} style={{ transformOrigin: RIGHT_SHOULDER, transform: [rot(-10, 12)] }}>
+              <Arm d="M176 142 Q214 134 218 98" hand={[218, 92]} color={ink} />
+              <G fill="none" stroke={ink} strokeLinecap="round" strokeLinejoin="round">
+                <Rect x={202} y={52} width={48} height={30} rx={5} strokeWidth={7} />
+                <Circle cx={226} cy={67} r={6.5} strokeWidth={6} />
+              </G>
+            </Layer>
+            <Layer size={size} style={twinkle}>
+              <Circle cx={192} cy={44} r={7} fill="none" stroke={ink} strokeWidth={5.5} />
+              <Path d={sparkle(246, 104, 7)} fill={ink} />
+            </Layer>
+          </>
+        )}
 
         {shown === "search" && (
           <Layer size={size} style={{ transformOrigin: RIGHT_SHOULDER, transform: [rot(-8, 8)] }}>

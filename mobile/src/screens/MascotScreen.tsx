@@ -22,6 +22,10 @@ const POSES: { pose: MascotPose; name: string; when: string }[] = [
   { pose: "celebrate", name: "Party", when: "Cheers when you sell or get something." },
   { pose: "sleep", name: "Napping", when: "Dozes when a seller is away, or it's very late." },
   { pose: "oops", name: "Oops", when: "Scratches its head when something goes wrong." },
+  { pose: "love", name: "Love it", when: "Holds on to the things you save." },
+  { pose: "camera", name: "Say cheese", when: "Helps you take good photos of what you sell." },
+  { pose: "safe", name: "Safe hands", when: "Keeps your money safe until the item's with you." },
+  { pose: "paid", name: "Paid", when: "Waves the money in when a sale is done." },
 ];
 
 export default function MascotScreen() {
